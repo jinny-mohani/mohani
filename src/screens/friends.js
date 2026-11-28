@@ -106,7 +106,7 @@ function ProfilePicker({ current, photo, onPick }) {
   const upload = async (e) => {
     const file = e.currentTarget.files && e.currentTarget.files[0];
     if (!file) return;
-    try { setSel(await resizeImage(file, 600)); } catch (err) { toast(err.message); }
+    try { setSel(await resizeImage(file, 600, 0.8, { keepAlpha: true })); } catch (err) { toast(err.message); }
   };
   const isPhoto = sel && typeof sel === 'object';
   const ownPhoto = isPhoto ? sel.dataUrl : /^https?:/.test(String(sel)) ? sel : '';

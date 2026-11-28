@@ -17,7 +17,7 @@ function Character({ member, height = 84 }) {
   const src = profileSrc(member.profile);
   return html`<span class="character" style=${`height:${height}px`}>
     <span class="character__fallback">${(member.name || '?').slice(0, 1)}</span>
-    ${src && html`<img src=${src} alt="" onError=${(e) => (e.currentTarget.style.display = 'none')} />`}
+    ${src && html`<img src=${src} alt="" onLoad=${(e) => e.currentTarget.parentElement.classList.add('is-loaded')} onError=${(e) => (e.currentTarget.style.display = 'none')} />`}
   </span>`;
 }
 

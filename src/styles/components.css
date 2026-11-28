@@ -40,7 +40,7 @@
   padding: 10px 8px calc(20px + var(--safe-bottom));
   background: var(--color-bg);
   border-top: 1px solid var(--color-divider);
-  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  border-radius: 26px 26px 0 0; /* 11.28: 위 양쪽 26 */
 }
 .tabbar a {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap-xs);
@@ -373,7 +373,7 @@
 /* ───── 가운데 팝업 ───── */
 .dialog {
   position: fixed; left: 50%; top: 50%; z-index: 40; transform: translate(-50%, -50%);
-  width: calc(min(100vw, var(--app-max)) - 32px); max-height: 85dvh; overflow-y: auto;
+  width: calc(min(100vw, var(--app-max)) - 40px); max-height: 85dvh; /* 좌우 여백 20 → 360에서 320 (피그마 친구 팝업) */ overflow-y: auto;
   padding: 24px 20px 28px; border-radius: 24px; background: var(--color-bg);
   animation: fade-in var(--dur) var(--ease);
 }
@@ -516,3 +516,7 @@ button.status::after { content: ''; position: absolute; inset: -8px; } /* 터치
 .screen:has(.fab) { padding-bottom: calc(164px + var(--safe-bottom)); }
 .screen--sub:has(.fab--sub) { padding-bottom: calc(88px + var(--safe-bottom)); }
 .screen--tint .sub-header { background: var(--color-bg-tint); } /* 02: 위쪽도 바탕과 같은 회색 */
+
+/* 프로필 그림이 뜨면 뒤의 이름 첫 글자·회색 동그라미를 숨겨요 — 배경이 투명한 PNG를 올려도 글자가 비쳐 보이지 않게 (11.28) */
+.is-loaded > .avatar__initial, .is-loaded > .character__fallback { visibility: hidden; }
+.avatar.is-loaded { background: transparent; }

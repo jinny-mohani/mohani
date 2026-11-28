@@ -232,7 +232,7 @@ export async function saveRow(table, row, opts = {}) {
 
 /** 대표 이미지·사진 올리기 → 주소 */
 export async function uploadPhoto(dataUrl, mimeType) {
-  const res = await api.upload({ code: state.current, data: dataUrl, mimeType, name: 'photo-' + Date.now() + '.jpg' });
+  const res = await api.upload({ code: state.current, data: dataUrl, mimeType, name: 'photo-' + Date.now() + (mimeType === 'image/png' ? '.png' : '.jpg') });
   return res.url;
 }
 

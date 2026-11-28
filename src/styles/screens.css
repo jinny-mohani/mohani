@@ -185,12 +185,13 @@
 .check-card .tags { margin-top: 12px; }
 
 /* 03-8 친구 프로필 */
-.friend-pop { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--gap-s); padding-top: 8px; }
-.friend-pop .character { width: 160px; margin-bottom: var(--gap-s); }
+/* 03-8 친구 팝업 (11.28 피그마 '친구 팝업'): 캐릭터 160×150 → 8 → 이름 22 Bold → 6 → 간단 소개(초록 16 Medium) → 14 → 소개 14/22 grey-800 */
+.friend-pop { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.friend-pop .character { width: 160px; height: 150px !important; margin-bottom: 8px; }
 .friend-pop .character__fallback { width: 120px; height: 120px; font-size: 44px; }
-.friend-pop h2 { font-size: var(--fs-heading); line-height: var(--lh-heading); font-weight: var(--fw-bold); }
-.friend-pop__rel { padding: 2px 12px; border-radius: var(--radius-full); background: var(--color-surface); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-sub); }
-.friend-pop p { margin-top: var(--gap-s); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text); white-space: pre-line; }
+.friend-pop h2 { font-size: 22px; line-height: 26px; font-weight: var(--fw-bold); }
+.friend-pop__rel { margin-top: 6px; font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-medium); color: var(--color-point); }
+.friend-pop p { margin-top: 14px; font-size: var(--fs-small); line-height: 22px; color: var(--grey-800); white-space: pre-line; }
 
 /* ───── 11 친구들 ───── */
 .member-row {

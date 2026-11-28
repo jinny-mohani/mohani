@@ -232,6 +232,7 @@ export function Avatar({ member, size = 40, className = '' }) {
       src=${src}
       alt=""
       loading="lazy"
+      onLoad=${(e) => e.currentTarget.parentElement.classList.add('is-loaded')}
       onError=${(e) => (e.currentTarget.style.display = 'none')}
     />`}
   </span>`;
