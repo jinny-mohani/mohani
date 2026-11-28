@@ -88,7 +88,7 @@ export function Home({ data, me }) {
             <button class="home-section__head" onClick=${() => go('/places')}>
               <h2>장소</h2><${Icon} name="select-right" size=${18} stroke=${1.4} label="전체 보기" />
             </button>
-            <button class="check-card check-card__empty" style="width:100%" onClick=${() => openOverlay(html`<${PlaceForm} />`)}>+ 가고 싶은 장소를 등록해 보세요</button>
+            <button class="home-add" onClick=${() => openOverlay(html`<${PlaceForm} />`)}><${Icon} name="plus" size=${18} />가고 싶은 장소를 등록해 보세요</button>
           </section>`}
     </div>
   </main>`;

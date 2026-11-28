@@ -255,6 +255,7 @@ const data = {
   const ps = posts.filter((p) => p.action === 'save' && p.table === 'places').pop();
   console.log('place saved photos:', ps && ps.row.photos, '| toast:', await page.textContent('.toast').catch(() => ''));
   await page.goto(B + '?t=CODE#/friends'); await page.waitForSelector('.friends'); await shot('11-friends');
+  await page.click('[aria-label="내 프로필 보기"]'); await page.waitForSelector('.dialog'); await shot('11-0-me-popup'); console.log('me card opens popup:', !!(await page.$('.dialog')), '| edit modal:', !!(await page.$('.modal'))); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   await page.click('[aria-label="내 프로필 수정"]'); await page.waitForSelector('.modal'); await shot('11-1-profile');
   await page.click('[aria-label="프로필 사진 바꾸기"]'); await page.waitForSelector('.char-grid'); await shot('11-2-picker');
   console.log('taken chars:', await page.$$eval('.char--taken', (r) => r.length));

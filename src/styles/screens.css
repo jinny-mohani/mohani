@@ -71,6 +71,7 @@
   min-height: var(--hit); margin-top: -12px; text-align: left; /* 눌리는 높이 44, 보이는 제목 줄은 20 */
 }
 .home-section__head h2 { font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-bold); color: var(--color-text); }
+.home .home-section__head h2 { font-size: var(--fs-title); } /* 11.28: 홈 섹션 제목 16 → 18 Bold (줄 간격 20 그대로) */
 .home-section__head .icon { color: var(--grey-800); } /* 피그마 ico/chevron 회전 (11.22) */
 
 /* ── 03 홈 예약 (11.28 확정): 항공권·숙소 카드를 옆으로 넘기고, 누르면 펼쳐요 ── */
@@ -651,17 +652,19 @@
 /* ───── 11 친구들 ───── */
 .friends-title { display: flex; align-items: center; justify-content: space-between; }
 .friends-title > span { display: flex; gap: 8px; }
-.friends-count { margin-top: -12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-700); }
-.friends { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-.friend { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px 20px; border: 1px solid var(--color-card-border); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: var(--shadow-card); }
+/* 11.28 피그마 '수정항목': 머리 높이 72(버튼은 위아래로 걸침), 첫 카드까지 8, 'N명이 함께 가요' 줄 삭제 */
+.friends-title { padding-bottom: 20px; }
+.friends-title > span { margin: -6px 0; }
+.friends { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.friend { display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid var(--color-card-border); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: 0 5px 16px rgba(34, 34, 34, 0.08); }
 .friend__top { display: flex; align-items: center; gap: 24px; padding-left: 12px; }
-.friend__body { flex: 1; min-width: 0; padding-right: 20px; }
+.friend__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-right: 20px; }
 .friend__name { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-.friend__name b { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-semibold); } /* 11.22: 18 / 600 */
+.friend__name b { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-bold); } /* 11.28: 18 / Bold */
 .me-label { padding: 0 8px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); }
-.friend__edit { position: absolute !important; top: 0; right: 0; }
+.friend__edit { position: absolute !important; top: 4px; right: 6px; } /* 연필 32 동그라미 자리(위 10 · 오른쪽 12)에 맞춘 44 누르는 영역 */
 .friend__rel { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-900); } /* 간단 소개 (11.28) */
-.friend__intro { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-600); white-space: pre-line; } /* 소개 #909090 (11.28) */
+.friend__intro { padding: 0 4px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-600); white-space: pre-line; } /* 소개 #909090 (11.28) */
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* 11-1 · 11-2 */

@@ -13,11 +13,11 @@ import { FriendProfile } from './home.js';
 
 function FriendRow({ m, isMe }) {
   const rel = [m.isOwner && '개설자', m.relation && m.relation !== '개설자' && m.relation].filter(Boolean).join(' · ');
-  // 친구를 누르면 03-8 프로필 팝업 (소개 전체), 나는 내 프로필 수정
-  const open = () => openOverlay(isMe ? html`<${ProfileEdit} />` : html`<${FriendProfile} member=${m} />`);
+  // 카드를 누르면 03-8 프로필 팝업 (나도 같음). 내 정보 수정은 연필 버튼만 (11.28)
+  const open = () => openOverlay(html`<${FriendProfile} member=${m} />`);
   // 피그마 11.22 '친구글-목록': 흰 카드 · 큰 프로필(80) 옆에 이름·소개, 아래에 긴 소개
   return html`<li class="friend">
-    <button class="friend__open" aria-label=${isMe ? '내 프로필 수정' : m.name + ' 프로필 보기'} onClick=${open}></button>
+    <button class="friend__open" aria-label=${(isMe ? '내' : m.name) + ' 프로필 보기'} onClick=${open}></button>
     <div class="friend__top">
       <${Avatar} member=${m} size=${80} />
       <div class="friend__body">
@@ -48,7 +48,6 @@ export function Friends({ data, me }) {
       </span>
     </header>
     <div class="page">
-      <p class="friends-count">${members.length}명이 함께 가요</p>
       <ul class="friends">${sorted.map((m) => html`<${FriendRow} key=${m.id} m=${m} isMe=${m.id === me} />`)}</ul>
     </div>
   </main>`;
