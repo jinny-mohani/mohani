@@ -189,7 +189,7 @@
 .friend-pop { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .friend-pop .character { width: 160px; height: 150px !important; margin-bottom: 8px; }
 .friend-pop .character__fallback { width: 120px; height: 120px; font-size: 44px; }
-.friend-pop h2 { font-size: 22px; line-height: 26px; font-weight: var(--fw-bold); }
+.friend-pop h2 { font-size: var(--fs-name); line-height: var(--lh-name); font-weight: var(--fw-bold); }
 .friend-pop__rel { margin-top: 6px; font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-medium); color: var(--color-point); }
 .friend-pop p { margin-top: 14px; font-size: var(--fs-small); line-height: 22px; color: var(--grey-800); white-space: pre-line; }
 
