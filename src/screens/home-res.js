@@ -60,7 +60,7 @@ function Ticket({ r, photo, empty, label, children, extra }) {
 const Arc = () => html`<span class="tk-arc" aria-hidden="true">
   <svg viewBox="0 0 100 40" preserveAspectRatio="none">
     <path d="M3 34 Q50 -6 97 34" fill="none" stroke="var(--color-border-strong)" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
-    <path d="M3 34 Q50 -6 97 34" fill="none" stroke="var(--color-point)" stroke-width="2" pathLength="100" stroke-dasharray="52 100" vector-effect="non-scaling-stroke" />
+    <path d="M3 34 Q28.85 12 54.7 14.2" fill="none" stroke="var(--color-point)" stroke-width="2" vector-effect="non-scaling-stroke" />
   </svg>
   <i class="tk-arc__from"></i><i class="tk-arc__to"></i>
   <span class="tk-arc__plane"><${Icon} name="airplane" size=${18} bold /></span>
