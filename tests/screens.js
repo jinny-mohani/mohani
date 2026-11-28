@@ -146,9 +146,12 @@ const data = {
   await page.click('text=입장하기'); await page.waitForSelector('.home-hero'); await shot('03-home');
   { // 03 홈 예약 카드: 펼치기 · 옆으로 넘기기 (11.28)
     await page.evaluate(() => document.querySelector('.tk').scrollIntoView({ block: 'start' }));
-    await page.click('.tk >> nth=0'); await page.waitForTimeout(400); await shot('03-1-home-ticket-open');
-    const open = await page.$$eval('.tk', (els) => els.map((e) => e.classList.contains('tk--open')));
-    await page.click('.tk__more >> nth=0'); await page.waitForTimeout(350);
+    // 11.28: 항공권은 누르면 시트 (상태 라벨 → 고르기 시트가 위에 겹침)
+    await page.click('.tk--btn >> nth=0'); await page.waitForSelector('.sheet .fs'); await page.waitForTimeout(300); await shot('03-1-home-flight-sheet');
+    const sheetTitle = await page.textContent('.sheet__head h2');
+    await page.click('.sheet .fs .status'); await page.waitForTimeout(300); const sheets = await page.$$eval('.sheet', (x) => x.length);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    const open = { sheetTitle, statusSheetOnTop: sheets === 2, closed: !(await page.$('.sheet')) };
     await page.$eval('.tk-row', (el) => (el.scrollLeft = 400)); await page.waitForTimeout(400); await shot('03-2-home-ticket-swipe');
     console.log('home tickets open:', open, '| dots:', await page.$$eval('.tk-dots:not(.hc-dots) i', (d) => d.map((x) => x.className).join(',')));
     await page.evaluate(() => document.querySelector('.home-etc').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await shot('03-5-home-etc');

@@ -1,9 +1,14 @@
 // 03 홈 — 항공권 · 숙소 · 기타 예약 (11.28 확정: 프로토타입 '수정파일-1123')
-// 항공권·숙소는 사진 위 흰 정보 판 카드를 옆으로 넘겨 보고, 누르면 아래로 펼쳐져요. 기타 예약은 사진 카드를 옆으로 (11.28 피그마 '홈_기타예약').
+// 항공권·숙소는 사진 위 흰 정보 판 카드를 옆으로 넘겨 봐요. 항공권은 누르면 아래에서 '항공권 시트'(11.28 확정), 숙소는 누르면 아래로 펼쳐져요. 기타 예약은 사진 카드를 옆으로 (11.28 피그마 '홈_기타예약').
 import { html, useState } from '../vendor/preact-htm.js';
-import { Icon, StatusLabel } from '../ui/components.js';
+import { Icon, Sheet, StatusLabel, Button } from '../ui/components.js';
 import { go } from '../router.js';
-import { openOverlay } from '../overlay.js';
+import { openOverlay, closeOverlay } from '../overlay.js';
+import { useStore } from '../store.js';
+import { deleteWithUndo } from '../save.js';
+import { shareInfo } from '../share.js';
+import { toast } from '../ui/toast.js';
+import { pickStatus } from './reservations.js';
 import { formatDay, formatTime, durationText, nightsBetween, rangeText } from '../date.js';
 import { memberName } from '../members.js';
 import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, flightBg, sortReservations, sized, withSqm } from '../reservation-util.js';
@@ -75,26 +80,72 @@ function FlightTicket({ data, r }) {
   const { flightNo } = parseFlight(r.title);
   const dur = durationText(r.startAt, r.endAt);
   const done = r.status === DONE;
-  const terminal = r.fromTerminal || r.toTerminal ? [r.fromTerminal || '–', r.toTerminal || '–'].join(' → ') : '';
+  // 11.28: 펼치기 대신 누르면 항공권 시트 (상세 화면까지 가지 않아도 돼요)
+  return html`<button class="tk tk--btn" onClick=${() => openOverlay(html`<${FlightSheet} id=${r.id} />`)} aria-label=${r.title + ' 자세히 보기'}>
+    <img class="tk__bg" src=${sized(flightBg(r), 800)} alt="" loading="lazy" />
+    <span class="tk__panel tk__panel--flat">
+      <span class="tk__top">
+        <span class="tk__when">${[r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · ')}</span>
+        ${done
+          ? dur && html`<span class="tk__dur"><${Icon} name="clock" size=${14} stroke=${2} />${dur}</span>`
+          : html`<${StatusLabel} status=${r.status} />`}
+      </span>
+      <span class="tk-route">
+        <span class="tk-route__end"><b>${from.code || from.name || '출발'}</b><small>${[formatTime(r.startAt), from.code && from.name].filter(Boolean).join(' ')}</small></span>
+        <${Arc} />
+        <span class="tk-route__end tk-route__end--to"><b>${to.code || to.name || '도착'}</b><small>${[formatTime(r.endAt), to.code && to.name].filter(Boolean).join(' ')}</small></span>
+      </span>
+      <span class="tk__rule"></span>
+      <${Cells} items=${[['항공편', flightNo || r.title], ['터미널', terminalText(r)], ['좌석', r.seat]]} />
+    </span>
+  </button>`;
+}
+
+const terminalText = (r) => (r.fromTerminal || r.toTerminal ? [r.fromTerminal || '–', r.toTerminal || '–'].join(' → ') : '');
+
+/** 항공권 시트 (11.28 확정 — 프로토타입 '항공권 시트'): 경로 · 정보 칸 · 상태 · 메모 + 수정/복사/삭제.
+ *  수정·상태 변경 뒤에도 최신 내용을 보이도록 스토어에서 id로 다시 찾아요 */
+function FlightSheet({ id }) {
+  const { data } = useStore();
+  const r = data && data.reservations.find((x) => x.id === id && !x.deleted);
+  if (!r) return html`<${Sheet} title="항공권"><p class="muted" style="padding:8px 0 24px">지워졌거나 없는 항공권이에요.</p><//>`;
+  const from = parseAirport(r.fromAirport);
+  const to = parseAirport(r.toAirport);
+  const { airline, flightNo } = parseFlight(r.title);
   const who = memberName(data, r.assignee);
-  return html`<${Ticket} r=${r} photo=${flightBg(r)} label=${r.title}
-    extra=${html`
-      <span class="tk-box">${[['기종', r.aircraft], ['예약번호', r.bookingNo], ['담당', who]].map(([k, v]) => html`<span><small>${k}</small><b>${v || '–'}</b></span>`)}</span>
-      ${r.vendor && html`<span class="tk-chips"><span>예약처 · ${r.vendor}</span></span>`}
-      <${Memo} text=${r.memo} />`}>
-    <span class="tk__top">
-      <span class="tk__when">${[r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · ')}</span>
-      ${done
-        ? dur && html`<span class="tk__dur"><${Icon} name="clock" size=${14} stroke=${2} />${dur}</span>`
-        : html`<${StatusLabel} status=${r.status} />`}
-    </span>
-    <span class="tk-route">
-      <span class="tk-route__end"><b>${from.code || from.name || '출발'}</b><small>${[formatTime(r.startAt), from.code && from.name].filter(Boolean).join(' ')}</small></span>
-      <${Arc} />
-      <span class="tk-route__end tk-route__end--to"><b>${to.code || to.name || '도착'}</b><small>${[formatTime(r.endAt), to.code && to.name].filter(Boolean).join(' ')}</small></span>
-    </span>
-    <span class="tk__rule"></span>
-    <${Cells} items=${[['항공편', flightNo || r.title], ['터미널', terminal], ['좌석', r.seat]]} />
+  const edit = () => openOverlay(html`<${ReservationForm} type="항공권" row=${r} />`); // 저장하면 폼이 닫히고 이 시트로 돌아와요
+  const copy = () => shareInfo(r.title, [
+    [r.direction, formatDay(r.startAt)].filter(Boolean).join(' · '),
+    [from.code || from.name, formatTime(r.startAt)].filter(Boolean).join(' ') + ' → ' + [to.code || to.name, formatTime(r.endAt)].filter(Boolean).join(' '),
+    r.bookingNo && '예약번호 ' + r.bookingNo,
+  ], '항공권 정보를 복사했어요'); // 폰은 공유 창(카톡 등), PC는 복사
+  const remove = () => closeOverlay(() => deleteWithUndo('reservations', r.id, r.title).catch(() => toast('삭제하지 못했어요 · 다시 시도해 주세요')));
+  return html`<${Sheet} title=${[r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · ')} label=${r.title}
+    footer=${html`<${Button} onClick=${edit}>수정<//>
+      <div class="fs-minor">
+        <button onClick=${copy}><${Icon} name="share-2" size=${16} />공유</button>
+        <button class="fs-minor__del" onClick=${remove}><${Icon} name="trash" size=${16} />삭제</button>
+      </div>`}>
+    <div class="fs">
+      <span class="tk-route fs-route">
+        <span class="tk-route__end"><b>${from.code || from.name || '출발'}</b></span>
+        <${Arc} />
+        <span class="tk-route__end tk-route__end--to"><b>${to.code || to.name || '도착'}</b></span>
+      </span>
+      <p class="fs-sub">
+        <span>${[formatTime(r.startAt), from.code && from.name].filter(Boolean).join(' ')}</span>
+        <span>${durationText(r.startAt, r.endAt)}</span>
+        <span>${[formatTime(r.endAt), to.code && to.name].filter(Boolean).join(' ')}</span>
+      </p>
+      <div class="fs-box">
+        ${[['항공편', flightNo || r.title], ['터미널', terminalText(r)], ['좌석', r.seat], ['기종', r.aircraft], ['예약번호', r.bookingNo], ['담당', who]]
+          .map(([k, v]) => html`<span><small>${k}</small><b>${v || '–'}</b></span>`)}
+      </div>
+      <div class="fs-line"><small>상태</small><span><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span></div>
+      ${airline && html`<div class="fs-line"><small>항공사</small><span>${airline}</span></div>`}
+      ${r.vendor && html`<div class="fs-line"><small>예약처</small><span>${r.vendor}</span></div>`}
+      ${r.memo && html`<p class="fs-memo"><${Icon} name="file-text" size=${16} /><span>${r.memo}</span></p>`}
+    </div>
   <//>`;
 }
 

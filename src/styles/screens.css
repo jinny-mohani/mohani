@@ -84,6 +84,26 @@
 .tk-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--grey-300); transition: width var(--dur), background var(--dur); }
 .tk-dots i.on { width: 16px; background: var(--color-primary); }
 
+/* 홈 항공권 카드 (11.28): 펼치기 없이 누르면 시트 */
+.tk--btn { width: 100%; min-height: 232px; text-align: left; }
+.tk .tk__panel--flat { padding-bottom: 12px; cursor: inherit; }
+/* 항공권 시트 */
+.fs-route { margin-top: 0; }
+.fs-route .tk-route__end b { font-size: 28px; line-height: 36px; }
+.fs-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; font-size: var(--fs-helper); line-height: var(--lh-helper); color: var(--grey-700); }
+.fs-box { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--grey-50); }
+.fs-box > span { display: flex; flex-direction: column; min-width: 0; }
+.fs-box small { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-faint); }
+.fs-box b { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-line { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--color-surface); font-size: var(--fs-small); line-height: var(--lh-small); }
+.fs-box + .fs-line { margin-top: 8px; }
+.fs-line > small { flex: 0 0 56px; font-size: var(--fs-small); color: var(--color-text-faint); }
+.fs-line > span { flex: 1; min-width: 0; }
+.fs-memo { display: flex; gap: 8px; padding: 12px 0 4px; font-size: var(--fs-small); line-height: 22px; color: var(--grey-800); white-space: pre-line; }
+.fs-memo .icon { flex-shrink: 0; margin-top: 3px; color: var(--grey-500); }
+.fs-minor { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+.fs-minor button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; font-size: var(--fs-small); color: var(--grey-700); }
+.fs-minor .fs-minor__del { color: var(--color-text-faint); }
 .tk { position: relative; display: flex; flex-direction: column; min-height: 268px; padding: 6px 6px 0; border-radius: 20px; overflow: hidden; background: var(--color-divider); }
 .tk--empty { background: linear-gradient(160deg, var(--grey-100), var(--grey-300)); }
 .tk__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

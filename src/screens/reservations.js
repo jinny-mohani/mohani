@@ -21,7 +21,7 @@ const openForm = (type, row) => openOverlay(html`<${ReservationForm} type=${type
 const STATUS_BOLD = { '예약 전': 'clock-circle', '예약 완료': 'check-circle', 보류: 'pause-circle' }; // 고르기 팝업용 채운 아이콘
 
 /** StatusLabel을 누르면 상태 선택 메뉴 (피그마 컴포넌트 설명) */
-function pickStatus(r) {
+export function pickStatus(r) {
   openOverlay(html`<${Sheet} title="예약 상태">
     <ul class="choice-list">
       ${STATUSES.map((s) => html`<li key=${s}>
