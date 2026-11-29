@@ -108,7 +108,7 @@ export function Schedule({ data, query }) {
                     <button class="tl__res" onClick=${() => (r.type === '항공권' ? openOverlay(html`<${FlightSheet} id=${r.id} />`) : go('/reservations/' + r.id))}>
                       <span class="tl__res-title">
                         <${Icon} name=${r.type === '기타' ? OTHER_ICON[r.subType] || 'ticket' : TYPE_ICON[r.type]} size=${16} />
-                        <b>${r.title}</b>${r.type !== '항공권' && html`<${StatusLabel} status=${r.status} />`}
+                        <b>${r.title}</b>${r.type === '기타' && html`<${StatusLabel} status=${r.status} />`}
                       </span>
                       <span class="tl__sub">예약 정보에서 가져왔어요</span>
                     </button>

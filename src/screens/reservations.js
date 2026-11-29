@@ -13,7 +13,7 @@ import {
   parseAirport, parseFlight, withSqm, firstPhoto, flightBg, photoList, sortReservations, sized,
 } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
-import { FlightTicket, FlightSheet } from './home-res.js';
+import { FlightTicket, FlightSheet, StayTicket } from './home-res.js';
 import { openPhotos } from '../ui/viewer.js';
 import { HeroDetail, InfoRows } from '../ui/hero-detail.js';
 
@@ -58,12 +58,6 @@ function PhotoItem({ r, icon, kind, date, tags }) {
   </div>`;
 }
 
-function StayCard({ r }) {
-  const nights = nightsBetween(r.startAt, r.endAt);
-  const inT = r.checkInTime || formatTime(r.startAt);
-  const date = [formatDay(r.startAt) && `${formatDay(r.startAt)} – ${formatDay(r.endAt)}`, nights && nights + '박'].filter(Boolean).join(' · ') || '날짜 미정';
-  return html`<${PhotoItem} r=${r} icon="bed-double" date=${date} tags=${[r.roomType, withSqm(r.roomSize), inT && '체크인 ' + inT].filter(Boolean)} />`;
-}
 
 function OtherCard({ data, r }) {
   const who = memberName(data, r.assignee);
@@ -91,7 +85,7 @@ function AllRow({ data, r }) {
         ${who && html`<span class="all-row__who">담당 : ${who}</span>`}
       </span>
     </button>
-    ${r.type !== '항공권' && html`<span class="all-row__status"><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span>`}
+    ${r.type === '기타' && html`<span class="all-row__status"><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span>`}
   </div>`;
 }
 
@@ -131,7 +125,7 @@ export function Reservations({ data, query }) {
             : html`<ul class=${'res-list res-list--' + filter}>
                 ${list.map((r) => html`<li key=${r.id}>
                   ${filter === '항공권' ? html`<${FlightTicket} r=${r} />`
-                    : filter === '숙소' ? html`<${StayCard} r=${r} />`
+                    : filter === '숙소' ? html`<${StayTicket} r=${r} />`
                     : html`<${OtherCard} data=${data} r=${r} />`}
                 </li>`)}
               </ul>`}`
@@ -205,7 +199,7 @@ export function ReservationDetail({ data, id }) {
         onBack=${() => back('/reservations?type=' + r.type)} onMore=${more}>
       <div class="place-detail__head">
         <h1 class="place-detail__title">${r.title}</h1>
-        <p class="place-detail__sub place-detail__sub--row">${kind}<${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></p>
+        <p class="place-detail__sub place-detail__sub--row">${kind}${r.type === '기타' && html`<${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} />`}</p>
       </div>
       <div class="place-detail__acts">
         ${r.mapUrl && html`<a class="round-btn round-btn--point" href=${r.mapUrl} target="_blank" rel="noopener" aria-label="구글 지도에서 보기"><${Icon} name="map" size=${20} /></a>`}
@@ -239,7 +233,6 @@ export function ReservationDetail({ data, id }) {
         ? html`<div class="flight-detail">
             <span class="photo-card__top">
               <span class="status status--done">${r.direction || '항공권'}${r.startAt ? ' · ' + formatDay(r.startAt) : ''}</span>
-              <${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} />
             </span>
             <img class="flight-detail__img" src=${flightBg(r)} alt="" />
             <span class="flight-panel">

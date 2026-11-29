@@ -155,7 +155,7 @@ function dayParts(v) {
 
 /** 홈 숙소 카드 (11.29 피그마 '숙박'): 숙소 사진(없으면 기본 그림) 위에 Check-in · Check-out 큰 날짜, 아래 흰 판에 이름 · N박 · 객실 · 예약번호 · 지도.
  *  누르면 지금처럼 숙소 상세 화면으로 */
-function StayTicket({ r }) {
+export function StayTicket({ r }) {
   const nights = nightsBetween(r.startAt, r.endAt);
   const [d1, w1] = dayParts(r.startAt);
   const [d2, w2] = dayParts(r.endAt);

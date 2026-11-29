@@ -57,8 +57,8 @@ function toRow(type, f) {
     memo: f.memo.trim(),
     cost: String(f.cost).trim(),
   };
+  if (type !== '기타') delete base.status; // 11.29: 항공권·숙소는 예약 상태를 쓰지 않아요 (예전 값은 시트에 그대로)
   if (type === '항공권') {
-    delete base.status; // 11.29: 항공권은 예약 상태를 쓰지 않아요 (예전 값은 시트에 그대로)
     const code = airlineCode(f.airline);
     const flightNo = f.flightNum ? (code || '') + String(f.flightNum).trim() : '';
     return {
@@ -213,7 +213,7 @@ export function ReservationForm({ type, row }) {
       <${TextField} title="지도 링크" placeholder="https://maps.app.goo.gl/…" value=${f.mapUrl} onInput=${set('mapUrl')}
         help="구글 지도 앱에서 공유 → 링크 복사로 붙여 넣어요" />
       <${TextField} title="주소" placeholder="예) 제주 서귀포시 성산읍 일출로 00" value=${f.address} onInput=${set('address')} />
-      ${bookingNo}${status}${assignee}${photos}
+      ${bookingNo}${assignee}${photos}
       <${Collapsible} title="추가 정보" sub="예약처 · 비용 · 객실 · 메모" open=${more} onToggle=${() => setMore(!more)}>
         ${vendor}${cost}
         <${TextField} title="객실 형태" placeholder="예) 오션뷰 디럭스 2인실" value=${f.roomType} onInput=${set('roomType')} />
