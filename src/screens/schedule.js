@@ -6,7 +6,7 @@ import {
   Fab, FieldLabel } from '../ui/components.js';
 import { go, replace } from '../router.js';
 import { openOverlay, closeOverlay, replaceOverlay } from '../overlay.js';
-import { getState, refresh, myName } from '../store.js';
+import { getState, refresh, myName, newId } from '../store.js';
 import { api } from '../api.js';
 import { saveLater, deleteWithUndo } from '../save.js';
 import { tripDays, dayDate, datePart, formatDay, formatTime, rangeText } from '../date.js';
@@ -87,13 +87,13 @@ export function Schedule({ data, query }) {
           options=${Array.from({ length: days }, (_, i) => ({ value: i + 1, label: 'Day ' + (i + 1) }))}
           onChange=${(v) => { setEditing(false); replace('/schedule?day=' + v); }}
         />
-        ${items.length > 1 &&
+        ${rows.length > 1 &&
         (editing
           ? html`<button class="day-bar__act day-bar__act--done" onClick=${() => setEditing(false)}>완료</button>`
           : html`<button class="day-bar__act" onClick=${() => setEditing(true)}><${Icon} name="arrow-up-down" size=${20} />순서 편집</button>`)}
       </div>
       ${editing
-        ? html`<${ReorderList} data=${data} day=${day} items=${items} onDone=${() => setEditing(false)} />`
+        ? html`<${ReorderList} data=${data} day=${day} rows=${rows} onDone=${() => setEditing(false)} />`
         : rows.length
           ? html`<ol class="timeline">
               ${rows.map((row, i) => {
@@ -122,7 +122,7 @@ export function Schedule({ data, query }) {
                   <span class=${'tl__rail' + (last ? ' tl__rail--last' : '')}><i></i></span>
                   <div class="tl__body">
                     <button class="tl__edit" aria-label=${p ? p.name + ' 장소 보기' : (s.placeName || '일정') + ' 수정'}
-                      onClick=${() => (p ? go((p.isRes ? '/reservations/' : '/places/') + p.id) : openOverlay(html`<${ScheduleForm} day=${day} row=${s} />`))}></button>
+                      onClick=${() => (p && p.isRes && p.r.type === '항공권' ? openOverlay(html`<${FlightSheet} id=${p.id} />`) : p ? go((p.isRes ? '/reservations/' : '/places/') + p.id) : openOverlay(html`<${ScheduleForm} day=${day} row=${s} />`))}></button>
                     <span class="tl__title">${p ? p.name : s.placeName || '일정'}</span>
                     ${sub && html`<span class="tl__sub">${sub}</span>`}
                   </div>
@@ -137,9 +137,12 @@ export function Schedule({ data, query }) {
   </main>`;
 }
 
-/** 08-4 순서 편집: 오른쪽 손잡이를 길게 눌러 끌면 순서가 바뀌어요 */
-function ReorderList({ data, day, items, onDone }) {
-  const [list, setList] = useState(items);
+/** 08-4 순서 편집: 오른쪽 손잡이를 길게 눌러 끌면 순서가 바뀌어요.
+ *  11.29 A안: 예약에서 자동으로 들어온 줄(배·렌터카 등)도 함께 보이고 옮길 수 있어요.
+ *  순서를 바꾸면 그 예약 줄은 일정 항목으로 저장돼(일정 추가에서 예약을 고른 것과 같음) 다음부터 그 자리에 있어요 */
+function ReorderList({ data, day, rows }) {
+  const initial = rows.map((x) => (x.kind === 'item' ? { key: x.s.id, s: x.s } : { key: 'res:' + x.r.id, r: x.r }));
+  const [list, setList] = useState(initial);
   const [dragId, setDragId] = useState(null);
   const listRef = useRef(null);
   const latest = useRef(list); // 끌기가 끝날 때 최신 순서를 쓰려고
@@ -154,14 +157,14 @@ function ReorderList({ data, day, items, onDone }) {
   };
   const move = (e) => {
     if (!dragId || !listRef.current) return;
-    const rows = Array.from(listRef.current.children);
+    const els = Array.from(listRef.current.children);
     const y = e.clientY;
-    const from = list.findIndex((x) => x.id === dragId);
-    let to = rows.findIndex((el) => {
+    const from = list.findIndex((x) => x.key === dragId);
+    let to = els.findIndex((el) => {
       const r = el.getBoundingClientRect();
       return y < r.top + r.height / 2;
     });
-    if (to < 0) to = rows.length - 1;
+    if (to < 0) to = els.length - 1;
     if (to !== from) {
       const next = [...list];
       const [it] = next.splice(from, 1);
@@ -173,28 +176,41 @@ function ReorderList({ data, day, items, onDone }) {
     if (!dragging.current) return;
     dragging.current = false;
     setDragId(null);
-    const ids = latest.current.map((x) => x.id);
-    if (ids.join() === items.map((x) => x.id).join()) return; // 바뀐 게 없음
+    const now = latest.current;
+    if (now.map((x) => x.key).join() === initial.map((x) => x.key).join()) return; // 바뀐 게 없음
+    const code = getState().current;
     try {
-      await api.reorder({ code: getState().current, table: 'schedule', ids, day, by: myName() });
+      // 자동 예약 줄은 일정 항목으로 저장한 뒤 순서를 매겨요
+      const ids = [];
+      for (const x of now) {
+        if (x.s) { ids.push(x.s.id); continue; }
+        const id = newId('schedule');
+        await api.save({ code, table: 'schedule', row: { id, day, placeId: x.r.id, placeName: '', transport: '', memo: '' }, by: myName() });
+        x.s = { id, placeId: x.r.id }; // 같은 화면에서 또 옮겨도 다시 만들지 않게
+        ids.push(id);
+      }
+      await api.reorder({ code, table: 'schedule', ids, day, by: myName() });
       refresh();
     } catch (err) {
       toast('순서를 저장하지 못했어요 · 다시 시도해 주세요');
     }
   };
 
+  let num = 0;
   return html`<div>
     <p class="muted" style="margin:8px 0 12px">오른쪽 손잡이를 끌면 순서가 바뀌어요</p>
     <ol class="reorder" ref=${listRef} onPointerMove=${move} onPointerUp=${end} onPointerCancel=${end}>
-      ${list.map((s, i) => {
-        const p = placeOf(data, s);
-        return html`<li class=${'reorder__row' + (dragId === s.id ? ' reorder__row--drag' : '')} key=${s.id}>
-          <span class="tl__time">${i + 1}</span>
+      ${list.map((x, i) => {
+        const p = x.r ? resAsPlace(x.r) : placeOf(data, x.s);
+        const name = p ? p.name : x.s.placeName || '일정';
+        if (!x.r) num++;
+        return html`<li class=${'reorder__row' + (x.r ? ' reorder__row--res' : '') + (dragId === x.key ? ' reorder__row--drag' : '')} key=${x.key}>
+          <span class="tl__time">${x.r ? html`<${Icon} name=${x.r.type === '항공권' ? 'plane' : x.r.type === '기타' ? OTHER_ICON[x.r.subType] || 'ticket' : TYPE_ICON[x.r.type]} size=${16} />` : num}</span>
           <span class="reorder__body">
-            <b>${p ? p.name : s.placeName || '일정'}</b>
-            <small>${p ? placeLine(p) : s.transport}</small>
+            <b>${name}</b>
+            <small>${x.r ? '예약 정보에서 가져왔어요' : p ? placeLine(p) : x.s.transport}</small>
           </span>
-          <button class="reorder__handle" aria-label=${(p ? p.name : s.placeName) + ' 순서 바꾸기'} onPointerDown=${start(s.id)}
+          <button class="reorder__handle" aria-label=${name + ' 순서 바꾸기'} onPointerDown=${start(x.key)}
             onKeyDown=${(e) => {
               // 키보드: 위/아래 화살표로 한 칸씩
               const k = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
