@@ -12,6 +12,7 @@ import { saveLater, deleteWithUndo } from '../save.js';
 import { tripDays, dayDate, datePart, formatDay, formatTime, rangeText } from '../date.js';
 import { TYPE_ICON, OTHER_ICON, firstPhoto, sized } from '../reservation-util.js';
 import { toast } from '../ui/toast.js';
+import { FlightSheet } from './home-res.js';
 
 const TRANSPORTS = ['도보', '렌터카', '버스', '택시'];
 const PLACE_CATEGORIES = ['음식점', '즐길거리', '쇼핑', '디저트'];
@@ -104,10 +105,10 @@ export function Schedule({ data, query }) {
                   return html`<li class="tl tl--res" key=${'r' + r.id}>
                     <span class="tl__time" aria-hidden="true"></span>
                     <span class=${'tl__rail' + (last ? ' tl__rail--last' : '')}><i></i></span>
-                    <button class="tl__res" onClick=${() => go('/reservations/' + r.id)}>
+                    <button class="tl__res" onClick=${() => (r.type === '항공권' ? openOverlay(html`<${FlightSheet} id=${r.id} />`) : go('/reservations/' + r.id))}>
                       <span class="tl__res-title">
                         <${Icon} name=${r.type === '기타' ? OTHER_ICON[r.subType] || 'ticket' : TYPE_ICON[r.type]} size=${16} />
-                        <b>${r.title}</b><${StatusLabel} status=${r.status} />
+                        <b>${r.title}</b>${r.type !== '항공권' && html`<${StatusLabel} status=${r.status} />`}
                       </span>
                       <span class="tl__sub">예약 정보에서 가져왔어요</span>
                     </button>

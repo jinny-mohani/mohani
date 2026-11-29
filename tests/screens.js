@@ -218,7 +218,7 @@ const data = {
   await page.click('.period-times >> text=오후 4시'); await page.waitForTimeout(250);
   console.log('period picked:', await page.textContent('[aria-label="날짜 시간"]'), '| closed:', !(await page.$('.period-tabs')));
   await page.click('[aria-label="닫기"]'); await page.waitForTimeout(200);
-  await page.click('.tabbar >> text=일정'); await page.waitForSelector('.timeline'); await shot('08-schedule');
+  await page.click('.tabbar >> text=일정'); await page.waitForSelector('.timeline'); await shot('08-schedule'); await page.click('.tl__res >> nth=0'); await page.waitForTimeout(400); console.log('schedule flight opens sheet:', !!(await page.$('.sheet .fs-rows')), '| url:', page.url().split('#')[1]); await shot('08-0-schedule-flight-sheet'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   console.log('timeline:', JSON.stringify(await page.$$eval('.tl', (r) => r.map((x) => x.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)))));
   await page.click('text=순서 편집'); await shot('08-4-reorder');
   const h = await page.$$('.reorder__handle'); const b0 = await h[0].boundingBox(); const b2 = await h[2].boundingBox();
