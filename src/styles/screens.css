@@ -112,9 +112,21 @@
 .sky__air { display: flex; align-items: center; gap: 5px; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-medium); white-space: nowrap; overflow: hidden; }
 .sky__air b { font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; }
 .sky__air i { flex-shrink: 0; width: 3px; height: 3px; border-radius: 2px; background: var(--color-border-strong); }
-.sky .sky__share { pointer-events: auto; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--grey-700); }
+.sky .sky__share, .stay-card .sky__share { pointer-events: auto; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--grey-700); }
 .sky--sheet { min-height: 156px; justify-content: flex-start; }
 .sky--sheet > * { pointer-events: none; }
+/* ── 홈 숙소 카드 (11.29 피그마 '숙박'): 사진 위 아래로 어두워지는 막(글씨가 잘 보이게) + Check-in/out 큰 날짜 + 흰 판 ── */
+.stay-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 230px; border-radius: 20px; overflow: hidden; background: #3a2a1c center / cover no-repeat; color: var(--white); }
+.stay-card::before { content: ''; position: absolute; left: 0; right: 0; top: 19px; bottom: 0; background: linear-gradient(180deg, rgba(17, 17, 17, 0) 0%, rgba(17, 17, 17, 1) 97%); pointer-events: none; }
+.stay-card > *:not(.sky__open) { position: relative; z-index: 1; pointer-events: none; }
+.stay-card__ends { display: flex; justify-content: space-between; gap: 8px; padding: 0 16px 13px; }
+.stay-card .sky__end small { font-size: var(--fs-helper); line-height: 16px; }
+.stay-card__name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.stay-card__name b { min-width: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stay-card__name em { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; background: var(--color-point-weak); font-style: normal; font-size: 11px; line-height: 16px; font-weight: var(--fw-bold); color: var(--color-point); }
+.stay-card__sub { color: var(--grey-700); }
+.stay-card .sky__share { pointer-events: auto; }
+
 /* ── 항공권 시트 (11.29 A안) ── */
 .fs-rows { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
 .fs-row { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: var(--fs-body); line-height: 22px; }
@@ -129,53 +141,6 @@
 .fs-foot { display: flex; align-items: center; gap: 14px; }
 .fs-foot .round-btn { flex-shrink: 0; }
 .fs-foot__map { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; background: var(--color-point); color: var(--color-on-point); font-weight: var(--fw-bold); }
-.tk { position: relative; display: flex; flex-direction: column; min-height: 268px; padding: 6px 6px 0; border-radius: 20px; overflow: hidden; background: var(--color-divider); }
-.tk--empty { background: linear-gradient(160deg, var(--grey-100), var(--grey-300)); }
-.tk__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tk__ph { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; color: var(--grey-400); }
-.tk__panel { position: relative; display: flex; flex-direction: column; padding: 12px 14px 0; border-radius: 16px; background: var(--color-bg); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); cursor: pointer; }
-.tk__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; font-size: var(--fs-caption); line-height: var(--lh-caption); }
-.tk__when { color: var(--color-text-faint); font-weight: var(--fw-medium); }
-.tk__dur { display: inline-flex; align-items: center; gap: 4px; color: var(--color-point); font-weight: var(--fw-bold); }
-.tk__name { min-width: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tk-route { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 8px; margin-top: 8px; }
-.tk-route__end { display: flex; flex-direction: column; min-width: 0; }
-.tk-route__end--to { align-items: flex-end; text-align: right; }
-.tk-route__end b { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-extrabold, 800); letter-spacing: -0.3px; white-space: nowrap; }
-.tk-route__end--date b { font-size: var(--fs-heading); line-height: var(--lh-heading); }
-.tk-route__end small { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-faint); white-space: nowrap; }
-.tk-arc { position: relative; display: block; height: 40px; margin-bottom: 14px; }
-.tk-arc > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.tk-arc__from { position: absolute; left: -1px; bottom: 2px; width: 8px; height: 8px; border-radius: 4px; background: var(--color-point); }
-.tk-arc__to { position: absolute; right: -2px; bottom: 1px; width: 10px; height: 10px; border-radius: 5px; border: 2px solid var(--color-border-strong); background: var(--color-bg); }
-.tk-arc__plane { position: absolute; left: 55%; top: 3px; margin-left: -9px; color: var(--color-text); transform: rotate(84deg); }
-.tk-nights { position: relative; display: flex; align-items: center; justify-content: center; height: 40px; margin-bottom: 14px; }
-.tk-nights::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px dashed var(--color-border); }
-.tk-nights span { position: relative; padding: 2px 10px; border-radius: 12px; background: var(--color-point-weak); color: var(--color-point); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-bold); }
-.tk__rule { display: block; height: 1px; margin: 10px 0 8px; background: var(--color-divider); }
-.tk-cells { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-.tk-cells > span { display: flex; flex-direction: column; min-width: 0; }
-.tk-cells > span:nth-child(2) { align-items: center; text-align: center; }
-.tk-cells > span:nth-child(3) { align-items: flex-end; text-align: right; }
-.tk-cells small, .tk-box small { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-faint); }
-.tk-cells b { max-width: 100%; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tk__more { display: flex; justify-content: center; align-items: center; height: 28px; margin: 0 -14px; color: var(--color-icon-faint); }
-.tk__more .icon { transition: transform var(--dur); }
-.tk--open .tk__more .icon { transform: rotate(180deg); }
-/* 펼친 내용: 높이를 부드럽게 (grid 0fr → 1fr) */
-.tk__extra { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s ease; }
-.tk--open .tk__extra { grid-template-rows: 1fr; }
-.tk__extra > div { min-height: 0; overflow: hidden; }
-.tk__extra-in { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
-.tk-box { display: flex; padding: 10px 0; border-radius: var(--radius-m); background: var(--grey-50); }
-.tk-box > span { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.tk-box b { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-bold); }
-.tk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tk-chips > * { padding: 2px 8px; border-radius: 8px; background: var(--color-surface); color: var(--grey-700); font-size: var(--fs-caption); line-height: 20px; }
-.tk-chips a { color: var(--color-text); font-weight: var(--fw-semibold); text-decoration: none; }
-.tk-memo { display: flex; gap: 6px; font-size: var(--fs-helper); line-height: var(--lh-helper); color: var(--grey-700); white-space: pre-line; }
-.tk-memo .icon { flex-shrink: 0; margin-top: 2px; color: var(--grey-500); }
-.tk__link { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 44px; margin: 0 -14px -10px; border-top: 1px solid var(--color-divider); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); color: var(--grey-800); }
 .home-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 64px; border: 1px dashed var(--color-border); border-radius: var(--radius-card); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-sub); }
 /* 기타 예약 (11.28 피그마): 200 폭 사진 카드를 옆으로. 사진 200×160(모서리 15) + 상태 라벨, 제목 16 Bold, 날짜 14 */
 .home-etc { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--page-x)); padding: 0 var(--page-x); scroll-padding: 0 var(--page-x); }
@@ -186,7 +151,7 @@
 .home-etc__status { position: absolute; right: 2px; bottom: 2px; }
 .home-etc__title { margin-top: 10px; font-size: var(--fs-body); line-height: 22px; font-weight: var(--fw-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-etc__date { margin-top: 4px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-700); }
-@media (prefers-reduced-motion: reduce) { .tk__extra, .tk__more .icon, .tk-dots i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tk-dots i { transition: none; } }
 
 /* ── 03 홈 체크 리스트 (11.28 확정): 카드를 옆으로 넘기고, 순서 점은 카드 위에 고정 ── */
 .hc-dots { margin: 0 0 12px; }

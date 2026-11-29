@@ -8,7 +8,7 @@ import { useStore } from '../store.js';
 import { deleteWithUndo } from '../save.js';
 import { copyText } from '../share.js';
 import { toast } from '../ui/toast.js';
-import { formatDay, formatTime, durationText, nightsBetween, rangeText } from '../date.js';
+import { formatDay, formatTime, durationText, nightsBetween, rangeText, parseDate } from '../date.js';
 import { memberName } from '../members.js';
 import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, sortReservations, sized, withSqm } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
@@ -38,40 +38,8 @@ function Swipe({ items }) {
   </div>`;
 }
 
-/** 카드 틀: 누르면 펼치기 / 접기 (카드마다 따로 — 사용자 결정 11.28). 링크·버튼을 누르면 펼치지 않아요 */
-function Ticket({ r, photo, empty, label, children, extra }) {
-  const [open, setOpen] = useState(false);
-  const toggle = (e) => {
-    if (e.target.closest('a, .tk__link')) return;
-    setOpen(!open);
-  };
-  return html`<div class=${'tk' + (photo ? '' : ' tk--empty') + (open ? ' tk--open' : '')}>
-    ${photo ? html`<img class="tk__bg" src=${sized(photo, 800)} alt="" loading="lazy" />` : html`<span class="tk__ph"><${Icon} name=${empty} size=${48} stroke=${1.2} /></span>`}
-    <div class="tk__panel" onClick=${toggle}>
-      ${children}
-      <div class="tk__extra" aria-hidden=${open ? null : 'true'}><div><div class="tk__extra-in">
-        ${extra}
-        <button class="tk__link" tabindex=${open ? null : '-1'} onClick=${() => go('/reservations/' + r.id)}>자세히 보기<${Icon} name="chevron-right" size=${16} /></button>
-      </div></div></div>
-      <button class="tk__more" aria-expanded=${open ? 'true' : 'false'} aria-label=${label + (open ? ' 접기' : ' 펼치기')}>
-        <${Icon} name="chevron-down" size=${18} />
-      </button>
-    </div>
-  </div>`;
-}
 
-/** 비행기 곡선: 출발(초록 점) → 지나온 길(초록) → 비행기 → 남은 길(회색 점선) → 도착(회색 원) */
-const Arc = () => html`<span class="tk-arc" aria-hidden="true">
-  <svg viewBox="0 0 100 40" preserveAspectRatio="none">
-    <path d="M3 34 Q50 -6 97 34" fill="none" stroke="var(--color-border-strong)" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
-    <path d="M3 34 Q28.85 12 54.7 14.2" fill="none" stroke="var(--color-point)" stroke-width="2" vector-effect="non-scaling-stroke" />
-  </svg>
-  <i class="tk-arc__from"></i><i class="tk-arc__to"></i>
-  <span class="tk-arc__plane"><${Icon} name="airplane" size=${18} bold /></span>
-</span>`;
 
-const Cells = ({ items }) => html`<span class="tk-cells">${items.map(([k, v]) => html`<span><small>${k}</small><b>${v || '–'}</b></span>`)}</span>`;
-const Memo = ({ text }) => text && html`<p class="tk-memo"><${Icon} name="file-text" size=${16} />${text}</p>`;
 
 /** 터미널 짧게: '국제선 T2' → 'T2' */
 const shortTerm = (t) => String(t || '').replace(/^국제선\s*/, '').replace(/^국내선$/, '국내선');
@@ -178,32 +146,38 @@ export function FlightSheet({ id }) {
   <//>`;
 }
 
-function StayTicket({ data, r }) {
+/** 12.08 / 토요일 (숙소 카드의 큰 날짜·요일) */
+function dayParts(v) {
+  const d = parseDate(v);
+  if (!d) return ['', ''];
+  return [`${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`, '일월화수목금토'[d.getDay()] + '요일'];
+}
+
+/** 홈 숙소 카드 (11.29 피그마 '숙박'): 숙소 사진(없으면 기본 그림) 위에 Check-in · Check-out 큰 날짜, 아래 흰 판에 이름 · N박 · 객실 · 예약번호 · 지도.
+ *  누르면 지금처럼 숙소 상세 화면으로 */
+function StayTicket({ r }) {
   const nights = nightsBetween(r.startAt, r.endAt);
-  const day = (s) => formatDay(s).split(' ');  // ['12.19', '(토)']
-  const [d1, w1] = day(r.startAt);
-  const [d2, w2] = day(r.endAt);
+  const [d1, w1] = dayParts(r.startAt);
+  const [d2, w2] = dayParts(r.endAt);
   const inT = r.checkInTime || formatTime(r.startAt);
   const outT = formatTime(r.endAt);
-  return html`<${Ticket} r=${r} photo=${firstPhoto(r)} empty="bed-double" label=${r.title}
-    extra=${html`
-      ${(r.address || r.mapUrl) && html`<span class="tk-chips">
-        ${r.address && html`<span>${r.address}</span>`}
-        ${r.mapUrl && html`<a href=${r.mapUrl} target="_blank" rel="noopener">지도 보기</a>`}
-      </span>`}
-      <${Memo} text=${r.memo} />`}>
-    <span class="tk__top tk__top--name">
-      <b class="tk__name">${r.title}</b>
-      ${r.status !== DONE && html`<${StatusLabel} status=${r.status} />`}
+  const photo = firstPhoto(r) || 'images/stay/default.jpg';
+  const mapUrl = r.mapUrl || ((r.address || r.title) && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address || r.title));
+  const sub = [r.roomType, r.bookingNo].filter(Boolean);
+  return html`<div class="stay-card" style=${`background-image:url('${sized(photo, 800)}')`}>
+    <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>
+    <span class="stay-card__ends">
+      <span class="sky__end"><small>Check-in</small><b>${d1 || '--.--'}</b><span>${[w1, inT].filter(Boolean).join(' ')}</span></span>
+      <span class="sky__end sky__end--to"><small>Check-out</small><b>${d2 || '--.--'}</b><span>${[w2, outT].filter(Boolean).join(' ')}</span></span>
     </span>
-    <span class="tk-route">
-      <span class="tk-route__end tk-route__end--date"><b>${d1 || '날짜 미정'}</b><small>${[w1, inT && '체크인 ' + inT].filter(Boolean).join(' ')}</small></span>
-      <span class="tk-nights">${nights > 0 && html`<span>${nights}박</span>`}</span>
-      <span class="tk-route__end tk-route__end--to tk-route__end--date"><b>${d2 || ''}</b><small>${[w2, outT && '체크아웃 ' + outT].filter(Boolean).join(' ')}</small></span>
+    <span class="sky__info">
+      <span class="sky__info-text">
+        <span class="stay-card__name"><b>${r.title}</b>${nights > 0 && html`<em><${Icon} name="bed-double" size=${12} stroke=${2} />${nights}박</em>`}</span>
+        ${sub.length > 0 && html`<span class="sky__air stay-card__sub">${sub.map((t, k) => html`${k > 0 && html`<i></i>`}${t}`)}</span>`}
+      </span>
+      ${mapUrl && html`<a class="sky__share" href=${mapUrl} target="_blank" rel="noopener" aria-label=${r.title + ' 지도 보기'}><${Icon} name="map" size=${20} stroke=${1.3} /></a>`}
     </span>
-    <span class="tk__rule"></span>
-    <${Cells} items=${[['방', r.roomType], ['크기', withSqm(r.roomSize)], ['담당', memberName(data, r.assignee)]]} />
-  <//>`;
+  </div>`;
 }
 
 /** 아직 없을 때: 바로 추가 */
@@ -225,7 +199,7 @@ export function HomeReservations({ data }) {
     <section class="home-section home-section--wide">
       <${Head} title="숙소" count=${stays.length} to="/reservations?type=숙소" />
       ${stays.length
-        ? html`<${Swipe} items=${stays.map((r) => html`<${StayTicket} key=${r.id} data=${data} r=${r} />`)} />`
+        ? html`<${Swipe} items=${stays.map((r) => html`<${StayTicket} key=${r.id} r=${r} />`)} />`
         : html`<${AddBox} type="숙소" text="숙소를 등록해 보세요" />`}
     </section>
     ${others.length > 0 && html`<section class="home-section">

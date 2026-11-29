@@ -145,7 +145,7 @@ const data = {
   await page.click('.member-card >> nth=1'); await shot('01-1-selected');
   await page.click('text=입장하기'); await page.waitForSelector('.home-hero'); await shot('03-home');
   { // 03 홈 예약 카드: 펼치기 · 옆으로 넘기기 (11.28)
-    await page.evaluate(() => document.querySelector('.tk').scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => document.querySelector('.sky--card').scrollIntoView({ block: 'start' }));
     // 11.28: 항공권은 누르면 시트 (상태 라벨 → 고르기 시트가 위에 겹침)
     await page.click('.sky__open >> nth=0'); await page.waitForSelector('.sheet .fs-rows'); await page.waitForTimeout(300); await shot('03-1-home-flight-sheet');
     const sheetTitle = await page.textContent('.sheet__head h2');
@@ -160,7 +160,7 @@ const data = {
     await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.$eval('.tk-row', (el) => (el.scrollLeft = 400)); await page.waitForTimeout(400); await shot('03-2-home-ticket-swipe');
     console.log('home tickets open:', open, '| dots:', await page.$$eval('.tk-dots:not(.hc-dots) i', (d) => d.map((x) => x.className).join(',')));
-    await page.evaluate(() => document.querySelector('.home-etc').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await shot('03-5-home-etc');
+    await page.evaluate(() => document.querySelector('.home-etc').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('.stay-card').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await shot('03-4-home-stay'); await shot('03-5-home-etc');
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   await page.click('.check-row >> nth=0'); await page.waitForTimeout(200);
