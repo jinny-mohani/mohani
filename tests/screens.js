@@ -222,11 +222,11 @@ const data = {
   await page.click('[aria-label="닫기"]'); await page.waitForTimeout(200);
   await page.click('.tabbar >> text=일정'); await page.waitForSelector('.timeline'); await shot('08-schedule'); await page.click('.tl__res >> nth=0'); await page.waitForTimeout(400); console.log('schedule flight opens sheet:', !!(await page.$('.sheet .fs-rows')), '| url:', page.url().split('#')[1]); await shot('08-0-schedule-flight-sheet'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   console.log('timeline:', JSON.stringify(await page.$$eval('.tl', (r) => r.map((x) => x.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)))));
-  await page.click('text=순서 편집'); await shot('08-4-reorder');
+  // 11.29: 순서 편집 모드 없이 목록에서 바로 손잡이로 옮겨요
+  await shot('08-4-reorder');
   const h = await page.$$('.reorder__handle'); const b0 = await h[0].boundingBox(); const b2 = await h[2].boundingBox();
   await page.mouse.move(b0.x + 20, b0.y + 20); await page.mouse.down(); await page.mouse.move(b2.x + 20, b2.y + 40, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300);
   console.log('reorder posted:', JSON.stringify((posts.filter((p) => p.action === 'reorder').pop() || {}).ids));
-  await page.click('text=완료');
   await page.click('[aria-label="일정 추가"]'); await page.waitForSelector('.modal'); await shot('08-1-schedule-form');
   await shot('08-1-schedule-form-kinds');
   await page.click('.pick-kinds >> text=숙소'); await page.waitForSelector('.sheet'); await shot('08-2-1-stay-picker');

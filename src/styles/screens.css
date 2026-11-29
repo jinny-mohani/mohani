@@ -537,6 +537,8 @@
 .reorder__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .reorder__body b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); }
 .reorder__body small { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); }
+.tl > .reorder__handle { flex-shrink: 0; margin: -10px -10px 0 0; } /* 11.29: 연필 자리에 순서 손잡이 */
+.tl--drag { position: relative; z-index: 2; border-radius: var(--radius-m); background: var(--color-bg); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); }
 .reorder__handle { display: flex; align-items: center; justify-content: center; width: var(--hit); height: var(--hit); color: var(--color-text-faint); cursor: grab; touch-action: none; }
 
 /* 08-1 장소 고르기 */
@@ -709,7 +711,6 @@
 /* 추가 버튼: 큰 제목 줄 오른쪽 끝 (사진 목록에 묻히지 않게, 알림에 가리지 않게) */
 .big-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-.tl__pencil { flex-shrink: 0; margin: -12px -12px 0 0; color: var(--color-text-faint); }
 
 .friend { position: relative; }
 .friend__open { position: absolute; inset: 0; z-index: 0; } /* 줄 전체를 누르면 프로필 */
