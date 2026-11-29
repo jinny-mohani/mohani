@@ -123,7 +123,7 @@ const flightShare = async (r) => {
   } else copyText(text, '항공권 정보를 복사했어요'); // PC는 복사
 };
 
-function FlightTicket({ r }) {
+export function FlightTicket({ r }) {
   const { airline, flightNo } = parseFlight(r.title);
   const open = () => openOverlay(html`<${FlightSheet} id=${r.id} />`);
   // 11.29 피그마 '홈_항공권': 하늘 카드 + 아래 흰 판(구분 · 날짜 · 항공사 · 편명 · 공유)
@@ -142,7 +142,7 @@ function FlightTicket({ r }) {
 
 /** 항공권 시트 (11.29 확정 A안): 자주 쓰는 '출발 공항 지도'·공유는 아래, 예약번호 복사는 그 줄 옆, 가끔 쓰는 수정·삭제는 위 ⋯ 안.
  *  수정·상태 변경 뒤에도 최신 내용을 보이도록 스토어에서 id로 다시 찾아요 */
-function FlightSheet({ id }) {
+export function FlightSheet({ id }) {
   const { data } = useStore();
   const r = data && data.reservations.find((x) => x.id === id && !x.deleted);
   if (!r) return html`<${Sheet} title="항공권"><p class="muted" style="padding:8px 0 24px">지워졌거나 없는 항공권이에요.</p><//>`;

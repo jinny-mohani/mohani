@@ -13,6 +13,7 @@ import {
   parseAirport, parseFlight, withSqm, firstPhoto, flightBg, photoList, sortReservations, sized,
 } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
+import { FlightTicket, FlightSheet } from './home-res.js';
 import { openPhotos } from '../ui/viewer.js';
 import { HeroDetail, InfoRows } from '../ui/hero-detail.js';
 
@@ -37,43 +38,6 @@ export function pickStatus(r) {
 
 /* ───── 카드 ───── */
 
-/** 05-1 항공권 카드: 정사각형 사진 위에 흰 정보 패널 */
-function FlightCard({ r }) {
-  const from = parseAirport(r.fromAirport);
-  const to = parseAirport(r.toAirport);
-  const { flightNo } = parseFlight(r.title);
-  const photo = flightBg(r);
-  const cells = [flightNo || r.title, r.aircraft, r.seat].filter(Boolean);
-  return html`<div class="res-item">
-    <button class="photo-card" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 상세 보기'}>
-      ${photo ? html`<img src=${sized(photo, 800)} alt="" loading="lazy" />` : html`<span class="photo-card__empty"><${Icon} name="plane" size=${40} /></span>`}
-      <span class="photo-card__top">
-        <span class="status status--done">${r.direction || '항공권'}${r.startAt ? ' · ' + formatDay(r.startAt) : ''}</span>
-        <${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} />
-      </span>
-      <span class="flight-panel">
-        <span class="flight-panel__route">
-          <span class="flight-panel__end">
-            <small>${formatTime(r.startAt)}</small>
-            <b>${from.code || from.name || '출발'}</b>
-            <small>${[from.code && from.name, r.fromTerminal].filter(Boolean).join(' · ')}</small>
-          </span>
-          <span class="flight-panel__mid">
-            <span class="flight-panel__plane"><${Icon} name="plane" size=${14} stroke=${1.75} /></span>
-            <small>${durationText(r.startAt, r.endAt)}</small>
-          </span>
-          <span class="flight-panel__end flight-panel__end--to">
-            <small>${formatTime(r.endAt)}</small>
-            <b>${to.code || to.name || '도착'}</b>
-            <small>${[to.code && to.name, r.toTerminal].filter(Boolean).join(' · ')}</small>
-          </span>
-        </span>
-        ${cells.length > 0 && html`<span class="flight-panel__cells">${cells.map((c) => html`<span>${c}</span>`)}</span>`}
-      </span>
-    </button>
-    ${r.memo && html`<p class="res-item__memo">${r.memo}</p>`}
-  </div>`;
-}
 
 /** 05-2 숙소 · 05-3 기타 카드 (11.28 확정): 사진 한 줄(좌우 여백 20, 320:220) + 아래에 이름 · 날짜 · 태그 · 메모.
  *  상태 라벨은 사진 오른쪽 아래, 기타 종류는 사진 왼쪽 위 */
@@ -118,7 +82,8 @@ function AllRow({ data, r }) {
   const photo = r.type === '항공권' ? flightBg(r) : firstPhoto(r);
   const icon = r.type === '기타' ? OTHER_ICON[r.subType] || 'ticket' : TYPE_ICON[r.type] || 'ticket';
   return html`<div class="all-row">
-    <button class="all-row__main" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 상세 보기'}>
+    <button class="all-row__main" aria-label=${r.title + ' 상세 보기'}
+      onClick=${() => (r.type === '항공권' ? openOverlay(html`<${FlightSheet} id=${r.id} />`) : go('/reservations/' + r.id))}>
       <span class="all-row__thumb">${photo ? html`<img src=${sized(photo, 300)} alt="" loading="lazy" />` : html`<${Icon} name=${icon} size=${32} />`}</span>
       <span class="all-row__text">
         <span class="all-row__title">${r.title}</span>
@@ -126,7 +91,7 @@ function AllRow({ data, r }) {
         ${who && html`<span class="all-row__who">담당 : ${who}</span>`}
       </span>
     </button>
-    <span class="all-row__status"><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span>
+    ${r.type !== '항공권' && html`<span class="all-row__status"><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span>`}
   </div>`;
 }
 
@@ -165,7 +130,7 @@ export function Reservations({ data, query }) {
               })}</div>`
             : html`<ul class=${'res-list res-list--' + filter}>
                 ${list.map((r) => html`<li key=${r.id}>
-                  ${filter === '항공권' ? html`<${FlightCard} r=${r} />`
+                  ${filter === '항공권' ? html`<${FlightTicket} r=${r} />`
                     : filter === '숙소' ? html`<${StayCard} r=${r} />`
                     : html`<${OtherCard} data=${data} r=${r} />`}
                 </li>`)}

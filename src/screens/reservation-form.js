@@ -9,7 +9,7 @@ import { back } from '../router.js';
 import { datePart, timePart, joinDateTime } from '../date.js';
 import { activeMembers } from '../members.js';
 import { toast } from '../ui/toast.js';
-import { OTHER_KINDS, SEATS, STATUSES, TERMINALS, photoList, parseFlight, withSqm } from '../reservation-util.js';
+import { OTHER_KINDS, SEATS, STATUSES, TERMINALS, normTerminal, photoList, parseFlight, withSqm } from '../reservation-util.js';
 import { AIRPORTS, AIRLINES, airlineCode } from '../airports.js';
 import { SelectField, OptionSheet, DateField, TimeField, DateRangeField, PeriodField } from '../ui/pickers.js';
 
@@ -31,7 +31,8 @@ function initial(type, row) {
     status: r.status || '예약 전',
     assignee: r.assignee || (getState().me || ''),
     vendor: r.vendor || '',
-    fromTerminal: r.fromTerminal || '',
+    fromTerminal: normTerminal(r.fromTerminal),
+    toTerminal: normTerminal(r.toTerminal),
     seat: r.seat || '',
     memo: r.memo || '',
     mapUrl: r.mapUrl || '',
@@ -57,6 +58,7 @@ function toRow(type, f) {
     cost: String(f.cost).trim(),
   };
   if (type === '항공권') {
+    delete base.status; // 11.29: 항공권은 예약 상태를 쓰지 않아요 (예전 값은 시트에 그대로)
     const code = airlineCode(f.airline);
     const flightNo = f.flightNum ? (code || '') + String(f.flightNum).trim() : '';
     return {
@@ -70,6 +72,7 @@ function toRow(type, f) {
       startAt: joinDateTime(f.date, f.startTime),
       endAt: f.endTime ? joinDateTime(f.date, f.endTime) : '',
       fromTerminal: f.fromTerminal,
+      toTerminal: f.toTerminal,
       seat: f.seat,
     };
   }
@@ -191,10 +194,11 @@ export function ReservationForm({ type, row }) {
           <${TimeField} label="도착 시간" value=${f.endTime} onChange=${set('endTime')} placeholder="도착 시간" />
         </div>
       </div>
-      ${bookingNo}${status}${assignee}
+      ${bookingNo}${assignee}
       <${Collapsible} title="추가 정보" sub="예약처 · 터미널 · 좌석 · 메모" open=${more} onToggle=${() => setMore(!more)}>
         ${vendor}
-        <${ChipField} title="터미널" options=${[...TERMINALS.map((t) => ({ value: t, label: t, toggle: true }))]} value=${f.fromTerminal} onChange=${set('fromTerminal')} />
+        <${ChipField} title=${'출발 터미널' + (f.fromAirport ? ' · ' + f.fromAirport : '')} options=${TERMINALS.map((t) => ({ value: t, label: t, toggle: true }))} value=${f.fromTerminal} onChange=${set('fromTerminal')} />
+        <${ChipField} title=${'도착 터미널' + (f.toAirport ? ' · ' + f.toAirport : '')} options=${TERMINALS.map((t) => ({ value: t, label: t, toggle: true }))} value=${f.toTerminal} onChange=${set('toTerminal')} />
         <${ChipField} title="좌석" options=${SEATS.map((t) => ({ value: t, label: t, toggle: true }))} value=${f.seat} onChange=${set('seat')} />
         ${memo}
       <//>`;

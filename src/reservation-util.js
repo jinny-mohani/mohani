@@ -7,7 +7,9 @@ export const STATUSES = ['예약 전', '예약 완료', '보류'];
 export const STATUS_ICON = { '예약 전': 'clock', '예약 완료': 'check', 보류: 'pause' };
 export const OTHER_KINDS = ['렌터카', '투어', '체험', '입장권'];
 export const OTHER_ICON = { 렌터카: 'car', 투어: 'bus', 체험: 'ticket', 입장권: 'ticket' };
-export const TERMINALS = ['국내선', '국제선 T1', '국제선 T2'];
+export const TERMINALS = ['T1', 'T2', 'T3', '국내선']; // 11.29: 출발·도착 공항마다 고르니 어느 공항에도 맞게 짧게
+/** 예전 값 '국제선 T1' → 'T1' */
+export const normTerminal = (t) => String(t || '').replace(/^국제선\s*/, '');
 export const SEATS = ['이코노미', '프리미엄 이코노미', '비즈니스'];
 
 /** 'ICN 인천' → { code: 'ICN', name: '인천' } / '인천' → { code: '', name: '인천' } */

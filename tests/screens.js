@@ -189,7 +189,7 @@ const data = {
   await page.click('[aria-label="출발 공항"]'); await page.fill('.sheet input[aria-label="검색"]', 'kix'); await shot('07-1-airport-picker'); await page.click('.opt >> nth=0');
   await page.click('[aria-label="도착 공항"]'); await page.click('.sheet >> text=인천');
   await pickDate('날짜', 26); await shot('07-1-flight-form-top');
-  await page.click('text=펼치기'); await page.waitForTimeout(100); await shot('07-1-1-flight-form');
+  await page.click('text=펼치기'); await page.waitForTimeout(100); await shot('07-1-1-flight-form'); await page.evaluate(() => { const b = document.querySelector('.modal__body') || document.querySelector('.modal'); b.scrollTop = b.scrollHeight; }); await page.waitForTimeout(100); await shot('07-1-2-flight-form-more'); console.log('flight form terminals:', await page.$$eval('.modal .field__label', (l) => l.map((x) => x.textContent.trim()).filter((t) => /터미널|상태/.test(t))));
   await page.click('.modal >> text=저장하기'); await page.waitForTimeout(400);
   const saved = posts.filter((p) => p.action === 'save' && p.table === 'reservations').pop();
   console.log('flight saved:', JSON.stringify({ title: saved.row.title, from: saved.row.fromAirport, dir: saved.row.direction, assignee: saved.row.assignee }));
