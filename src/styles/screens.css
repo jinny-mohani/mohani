@@ -623,6 +623,7 @@
 .place-detail__heroimg { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .place-detail__heroimg-img { animation: fade-in var(--dur) var(--ease); -webkit-user-drag: none; }
 .place-detail__hero img { width: 100%; height: 100%; object-fit: cover; }
+.place-detail__fallback { display: block; }
 .place-detail__ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-placeholder); }
 /* 본문 흰 박스: 사진 위로 24px 겹침, 위 모서리 30, 위로 은은한 그림자 */
 .place-detail__sheet {

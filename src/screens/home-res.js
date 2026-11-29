@@ -162,7 +162,8 @@ export function StayTicket({ r }) {
   const inT = r.checkInTime || formatTime(r.startAt);
   const outT = formatTime(r.endAt);
   const photo = firstPhoto(r) || 'images/stay/default.jpg';
-  const mapUrl = r.mapUrl || ((r.address || r.title) && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address || r.title));
+  // 지도 링크나 주소를 적은 숙소만 지도 버튼 (이름만으로 찾으면 엉뚱한 곳이 나올 수 있어요 — 11.29)
+  const mapUrl = r.mapUrl || (r.address && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address));
   const sub = [r.roomType, r.bookingNo].filter(Boolean);
   return html`<div class="stay-card" style=${`background-image:url('${sized(photo, 800)}')`}>
     <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>

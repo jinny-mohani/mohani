@@ -195,7 +195,7 @@ export function ReservationDetail({ data, id }) {
       openOverlay(html`<${ScheduleForm} day=${r.startAt ? day : 1} placeId=${r.id} />`);
     };
     const share = () => shareInfo(r.title, [kind, r.startAt && rangeText(r.startAt, r.endAt), r.address, r.mapUrl], '예약 정보를 복사했어요');
-    return html`<${HeroDetail} title=${r.title} photos=${photos} author=${author} placeholder=${r.type === '숙소' ? 'bed-double' : OTHER_ICON[r.subType] || 'ticket'}
+    return html`<${HeroDetail} title=${r.title} photos=${photos} fallback=${r.type === '숙소' ? 'images/stay/default.jpg' : null /* 숙소는 사진이 없으면 기본 그림 (11.29) */} author=${author} placeholder=${r.type === '숙소' ? 'bed-double' : OTHER_ICON[r.subType] || 'ticket'}
         onBack=${() => back('/reservations?type=' + r.type)} onMore=${more}>
       <div class="place-detail__head">
         <h1 class="place-detail__title">${r.title}</h1>

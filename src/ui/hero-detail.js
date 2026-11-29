@@ -8,7 +8,7 @@ import { openOverlay } from '../overlay.js';
 import { PhotoViewer } from './viewer.js';
 import { sized } from '../reservation-util.js';
 
-export function HeroDetail({ title, photos = [], author, onBack, onMore, placeholder = 'image', children }) {
+export function HeroDetail({ title, photos = [], author, onBack, onMore, placeholder = 'image', fallback, children }) {
   const heroRef = useRef(null);
   const [solid, setSolid] = useState(false);
   const [idx, setIdx] = useState(0); // 큰 사진에 보이는 사진 (썸네일·옆으로 밀기로 바꿈)
@@ -54,7 +54,9 @@ export function HeroDetail({ title, photos = [], author, onBack, onMore, placeho
             onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${() => { swipe.current = null; }}
             onKeyDown=${(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); view(idx); } else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); }}>
             <img key=${photos[idx]} class="place-detail__heroimg-img" src=${sized(photos[idx], 1000)} alt="" draggable="false" /></button>`
-        : html`<span class="place-detail__ph"><${Icon} name=${placeholder} size=${32} /></span>`}
+        : fallback
+          ? html`<img class="place-detail__heroimg-img place-detail__fallback" src=${fallback} alt="" />` /* 사진이 없을 때 기본 그림 — 크게 보기·썸네일 없음 (11.29) */
+          : html`<span class="place-detail__ph"><${Icon} name=${placeholder} size=${32} /></span>`}
     </div>
     <div class="place-detail__sheet">
       <div class="place-detail__float">
