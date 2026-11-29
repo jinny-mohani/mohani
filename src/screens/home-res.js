@@ -8,7 +8,7 @@ import { useStore } from '../store.js';
 import { deleteWithUndo } from '../save.js';
 import { copyText } from '../share.js';
 import { toast } from '../ui/toast.js';
-import { formatDay, formatTime, durationText, nightsBetween, rangeText, parseDate } from '../date.js';
+import { formatDay, formatTime, durationText, nightsBetween, rangeText, parseDate, datePart } from '../date.js';
 import { memberName } from '../members.js';
 import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, sortReservations, sized, withSqm } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
@@ -182,6 +182,30 @@ export function StayTicket({ r }) {
   </div>`;
 }
 
+/** 홈 기타 예약 카드 (11.29): 항공권·숙소 카드와 같은 크기·짜임 — 사진(없으면 회색 + 종류 아이콘) 위에 오른쪽 위 상태,
+ *  아래 흰 판에 종류 · 이름 · 날짜. 사진 위 큰 글씨는 없음 (기타는 날짜 모양이 제각각이라). 누르면 상세 화면 */
+/** 카드 한 줄에 들어가게: 하루면 '12.20 (일) 09:00', 여러 날이면 시간 없이 '12.19 (토) – 12.21 (월)' */
+const etcWhen = (r) => {
+  if (!r.startAt) return '날짜 미정';
+  if (!r.endAt || datePart(r.startAt) === datePart(r.endAt)) return rangeText(r.startAt, r.endAt);
+  return formatDay(r.startAt) + ' – ' + formatDay(r.endAt);
+};
+
+function EtcTicket({ r }) {
+  const photo = firstPhoto(r);
+  return html`<div class=${'etc-card' + (photo ? '' : ' etc-card--empty')} style=${photo ? `background-image:url('${sized(photo, 800)}')` : ''}>
+    <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>
+    ${!photo && html`<span class="etc-card__ph" aria-hidden="true"><${Icon} name=${OTHER_ICON[r.subType] || 'ticket'} size=${44} stroke=${1.2} /></span>`}
+    <span class="etc-card__status"><${StatusLabel} status=${r.status} /></span>
+    <span class="sky__info">
+      <span class="sky__info-text">
+        <span class="stay-card__name"><b>${r.title}</b></span>
+        <span class="sky__air stay-card__sub">${[!String(r.title).includes(r.subType || '') && r.subType, etcWhen(r)].filter(Boolean).map((t, k) => html`${k > 0 && html`<i></i>`}${t}`)}</span>
+      </span>
+    </span>
+  </div>`;
+}
+
 /** 아직 없을 때: 바로 추가 */
 const AddBox = ({ type, text }) => html`<button class="home-add" onClick=${() => openOverlay(html`<${ReservationForm} type=${type} />`)}>
   <${Icon} name="plus" size=${18} />${text}</button>`;
@@ -206,18 +230,6 @@ export function HomeReservations({ data }) {
     </section>
     ${others.length > 0 && html`<section class="home-section">
       <${Head} title="기타 예약" count=${others.length} to="/reservations?type=기타" />
-      <div class="home-etc">
-        ${others.map((r) => {
-          const photo = firstPhoto(r);
-          return html`<button class="home-etc__card" key=${r.id} onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 상세 보기'}>
-            <span class="home-etc__img">
-              ${photo ? html`<img src=${sized(photo, 400)} alt="" loading="lazy" />` : html`<${Icon} name=${OTHER_ICON[r.subType] || 'ticket'} size=${32} />`}
-              <span class="home-etc__status"><${StatusLabel} status=${r.status} /></span>
-            </span>
-            <b class="home-etc__title">${r.title}</b>
-            <small class="home-etc__date">${rangeText(r.startAt, r.endAt) || '날짜 미정'}</small>
-          </button>`;
-        })}
-      </div>
+      <${Swipe} items=${others.map((r) => html`<${EtcTicket} key=${r.id} r=${r} />`)} />
     </section>`}`;
 }

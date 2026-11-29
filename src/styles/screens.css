@@ -144,15 +144,13 @@
 .fs-foot .round-btn { flex-shrink: 0; }
 .fs-foot__map { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; background: var(--color-point); color: var(--color-on-point); font-weight: var(--fw-bold); }
 .home-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 64px; border: 1px dashed var(--color-border); border-radius: var(--radius-card); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-sub); }
-/* 기타 예약 (11.28 피그마): 200 폭 사진 카드를 옆으로. 사진 200×160(모서리 15) + 상태 라벨, 제목 16 Bold, 날짜 14 */
-.home-etc { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--page-x)); padding: 0 var(--page-x); scroll-padding: 0 var(--page-x); }
-.home-etc::-webkit-scrollbar { display: none; }
-.home-etc__card { flex: 0 0 200px; display: flex; flex-direction: column; min-width: 0; scroll-snap-align: start; text-align: left; }
-.home-etc__img { position: relative; display: flex; align-items: center; justify-content: center; height: 160px; border-radius: 15px; overflow: hidden; background: var(--color-divider); color: var(--color-placeholder); }
-.home-etc__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.home-etc__status { position: absolute; right: 2px; bottom: 2px; }
-.home-etc__title { margin-top: 10px; font-size: var(--fs-body); line-height: 22px; font-weight: var(--fw-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-etc__date { margin-top: 4px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-700); }
+/* 홈 기타 예약 카드 (11.29): 항공권·숙소와 같은 크기(230)·모서리·아래 흰 판 */
+.etc-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 230px; border-radius: 20px; overflow: hidden; background: var(--color-divider) center / cover no-repeat; }
+.etc-card--empty { background: linear-gradient(160deg, var(--grey-100), var(--grey-300)); }
+.etc-card > *:not(.sky__open) { position: relative; z-index: 1; pointer-events: none; }
+.etc-card > .etc-card__ph { position: absolute; left: 0; right: 0; top: 0; bottom: 74px; display: flex; align-items: center; justify-content: center; color: var(--grey-400); }
+.etc-card > .etc-card__status { position: absolute; top: 8px; right: 8px; }
+.etc-card .sky__info { padding-right: 16px; min-height: 68px; }
 @media (prefers-reduced-motion: reduce) { .tk-dots i { transition: none; } }
 
 /* ── 03 홈 체크 리스트 (11.28 확정): 카드를 옆으로 넘기고, 순서 점은 카드 위에 고정 ── */

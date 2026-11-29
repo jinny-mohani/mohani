@@ -160,7 +160,9 @@ const data = {
     await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.$eval('.tk-row', (el) => (el.scrollLeft = 400)); await page.waitForTimeout(400); await shot('03-2-home-ticket-swipe');
     console.log('home tickets open:', open, '| dots:', await page.$$eval('.tk-dots:not(.hc-dots) i', (d) => d.map((x) => x.className).join(',')));
-    await page.evaluate(() => document.querySelector('.home-etc').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('.stay-card').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await shot('03-4-home-stay'); await shot('03-5-home-etc');
+    await page.evaluate(() => document.querySelector('.stay-card').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await shot('03-4-home-stay');
+    await page.evaluate(() => document.querySelector('.etc-card').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await shot('03-5-home-etc');
+    console.log('card heights (flight/stay/etc):', await page.evaluate(() => ['.sky--card', '.stay-card', '.etc-card'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().height)).join('/')));
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   await page.click('.check-row >> nth=0'); await page.waitForTimeout(200);
