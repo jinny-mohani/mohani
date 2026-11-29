@@ -158,6 +158,7 @@ export function FlightSheet({ id }) {
         deleteWithUndo('reservations', r.id, r.title).catch(() => toast('삭제하지 못했어요 · 다시 시도해 주세요')))} /></li>
     </ul>
   <//>`);
+  // 줄마다 뜻에 맞는 채운 아이콘 (11.29: 항공사 ✈ · 예약번호 🎫 · 담당 사람 · 예약처 가게 · 좌석 의자)
   const row = (icon, label, value, extra) => value && html`<p class="fs-row"><${Icon} name=${icon} size=${16} bold /><em>${label}</em><i></i><span>${value}</span>${extra}</p>`;
   return html`<${Sheet} title=${[r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · ')} label=${r.title}
     actions=${html`<button class="icon-btn" aria-label="더 보기 (수정 · 삭제)" onClick=${more}><${Icon} name="ellipsis" /></button>`}
@@ -167,11 +168,11 @@ export function FlightSheet({ id }) {
     </div>`}>
     <div class="sky sky--sheet" style=${`background-image:url('${sized(skyBg(r), 800)}')`}><${SkyRoute} r=${r} /></div>
     <div class="fs-rows">
-      ${row('hashtag', '항공사', [airline, flightNo].filter(Boolean).join(' · ') || r.title)}
-      ${row('hashtag', '예약번호', r.bookingNo, html`<button class="fs-copy" onClick=${() => copyText(r.bookingNo, '예약번호를 복사했어요')}><${Icon} name="copy" size=${14} />복사</button>`)}
+      ${row('airplane', '항공사', [airline, flightNo].filter(Boolean).join(' · ') || r.title)}
+      ${row('ticket', '예약번호', r.bookingNo, html`<button class="fs-copy" onClick=${() => copyText(r.bookingNo, '예약번호를 복사했어요')}><${Icon} name="copy" size=${14} />복사</button>`)}
       ${row('user', '담당', who)}
-      ${row('user', '예약처', r.vendor)}
-      ${row('user', '좌석', r.seat)}
+      ${row('shop', '예약처', r.vendor)}
+      ${row('armchair', '좌석', r.seat)}
       ${r.memo && html`<p class="fs-memo"><${Icon} name="memo" size=${16} /><span>${r.memo}</span></p>`}
     </div>
   <//>`;
