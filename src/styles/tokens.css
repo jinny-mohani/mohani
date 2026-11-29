@@ -39,6 +39,7 @@
   --color-point-weak: rgba(16, 166, 107, 0.12); /* 연한 바탕 ①: 보조 버튼 */
   --color-point-tint: rgba(16, 166, 107, 0.2);  /* 연한 바탕 ②: 13-1 큰 체크 원 (작은 아이콘 원은 12%로 — 아이콘이 더 잘 보임) */
   --color-on-point: var(--white);
+  --color-sun: #fff03e;                  /* 항공권 하늘 카드의 노란 곡선 (11.29 피그마) — 하늘 그림 위에서만 */
   --color-on-primary: var(--white);      /* 그 위 글자 */
   --color-dim: rgba(0, 0, 0, 0.4);       /* 팝업 뒤 어둡게 */
   --color-outside: var(--grey-200);      /* PC에서 앱 바깥 */

@@ -147,11 +147,17 @@ const data = {
   { // 03 홈 예약 카드: 펼치기 · 옆으로 넘기기 (11.28)
     await page.evaluate(() => document.querySelector('.tk').scrollIntoView({ block: 'start' }));
     // 11.28: 항공권은 누르면 시트 (상태 라벨 → 고르기 시트가 위에 겹침)
-    await page.click('.tk--btn >> nth=0'); await page.waitForSelector('.sheet .fs'); await page.waitForTimeout(300); await shot('03-1-home-flight-sheet');
+    await page.click('.sky__open >> nth=0'); await page.waitForSelector('.sheet .fs-rows'); await page.waitForTimeout(300); await shot('03-1-home-flight-sheet');
     const sheetTitle = await page.textContent('.sheet__head h2');
-    await page.click('.sheet .fs .status'); await page.waitForTimeout(300); const sheets = await page.$$eval('.sheet', (x) => x.length);
+    await page.click('.sheet .fs-rows .status'); await page.waitForTimeout(300); const sheets = await page.$$eval('.sheet', (x) => x.length);
     await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     const open = { sheetTitle, statusSheetOnTop: sheets === 2, closed: !(await page.$('.sheet')) };
+    // ⋯ 안에 수정·삭제 (11.29 A안)
+    await page.click('.sky__open >> nth=0'); await page.waitForSelector('.sheet .fs-rows'); await page.waitForTimeout(250);
+    await page.click('[aria-label="더 보기 (수정 · 삭제)"]'); await page.waitForTimeout(300); await shot('03-1-1-home-flight-more');
+    open.moreMenu = await page.$$eval('.sheet .choice', (c) => c.map((x) => x.textContent.trim()));
+    open.mapLink = await page.$$eval('.fs-foot__map', (a) => a.map((x) => x.getAttribute('href')));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await page.$eval('.tk-row', (el) => (el.scrollLeft = 400)); await page.waitForTimeout(400); await shot('03-2-home-ticket-swipe');
     console.log('home tickets open:', open, '| dots:', await page.$$eval('.tk-dots:not(.hc-dots) i', (d) => d.map((x) => x.className).join(',')));
     await page.evaluate(() => document.querySelector('.home-etc').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await shot('03-5-home-etc');

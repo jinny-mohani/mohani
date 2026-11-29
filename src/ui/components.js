@@ -147,7 +147,7 @@ export function Modal({ title, children, footer, className = '' }) {
 }
 
 /** 바텀시트 (짧은 입력·선택): ✕ 또는 바깥 누르기 / 아래로 내리기로 닫기 */
-export function Sheet({ title, children, footer, label }) {
+export function Sheet({ title, children, footer, label, actions }) {
   // 손잡이·제목 부분을 아래로 끌면 닫혀요 (내용 부분은 스크롤)
   let startY = null;
   const onTouchStart = (e) => { startY = e.touches[0].clientY; };
@@ -161,6 +161,7 @@ export function Sheet({ title, children, footer, label }) {
       <div class="sheet__top" onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
         <div class="sheet__head">
           <h2>${title}</h2>
+          ${actions}
           <button class="icon-btn" aria-label="닫기" onClick=${() => closeOverlay()}>
             <${Icon} name="x" />
           </button>

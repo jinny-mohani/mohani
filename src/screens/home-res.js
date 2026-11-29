@@ -1,17 +1,17 @@
 // 03 홈 — 항공권 · 숙소 · 기타 예약 (11.28 확정: 프로토타입 '수정파일-1123')
-// 항공권·숙소는 사진 위 흰 정보 판 카드를 옆으로 넘겨 봐요. 항공권은 누르면 아래에서 '항공권 시트'(11.28 확정), 숙소는 누르면 아래로 펼쳐져요. 기타 예약은 사진 카드를 옆으로 (11.28 피그마 '홈_기타예약').
+// 항공권은 하늘 카드(11.29 피그마), 누르면 아래에서 '항공권 시트'(11.29 A안). 숙소는 사진 위 흰 정보 판 카드, 숙소는 누르면 아래로 펼쳐져요. 기타 예약은 사진 카드를 옆으로 (11.28 피그마 '홈_기타예약').
 import { html, useState } from '../vendor/preact-htm.js';
-import { Icon, Sheet, StatusLabel, Button } from '../ui/components.js';
+import { Icon, Sheet, StatusLabel, Choice } from '../ui/components.js';
 import { go } from '../router.js';
-import { openOverlay, closeOverlay } from '../overlay.js';
+import { openOverlay, replaceOverlay, closeAllOverlays } from '../overlay.js';
 import { useStore } from '../store.js';
 import { deleteWithUndo } from '../save.js';
-import { shareInfo } from '../share.js';
+import { shareInfo, copyText } from '../share.js';
 import { toast } from '../ui/toast.js';
 import { pickStatus } from './reservations.js';
 import { formatDay, formatTime, durationText, nightsBetween, rangeText } from '../date.js';
 import { memberName } from '../members.js';
-import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, flightBg, sortReservations, sized, withSqm } from '../reservation-util.js';
+import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, sortReservations, sized, withSqm } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
 
 const DONE = '예약 완료';
@@ -74,77 +74,97 @@ const Arc = () => html`<span class="tk-arc" aria-hidden="true">
 const Cells = ({ items }) => html`<span class="tk-cells">${items.map(([k, v]) => html`<span><small>${k}</small><b>${v || '–'}</b></span>`)}</span>`;
 const Memo = ({ text }) => text && html`<p class="tk-memo"><${Icon} name="file-text" size=${16} />${text}</p>`;
 
-function FlightTicket({ data, r }) {
+/** 터미널 짧게: '국제선 T2' → 'T2' */
+const shortTerm = (t) => String(t || '').replace(/^국제선\s*/, '').replace(/^국내선$/, '국내선');
+const DIR_SHORT = { '가는 편': '가는편', '오는 편': '오는편' };
+
+/** 하늘 카드 윗부분 (11.29 피그마 '홈_항공권'): 노란 곡선 + 종이비행기 + 소요 시간, 큰 출발·도착 시간 */
+function SkyRoute({ r }) {
   const from = parseAirport(r.fromAirport);
   const to = parseAirport(r.toAirport);
-  const { flightNo } = parseFlight(r.title);
-  const dur = durationText(r.startAt, r.endAt);
-  const done = r.status === DONE;
-  // 11.28: 펼치기 대신 누르면 항공권 시트 (상세 화면까지 가지 않아도 돼요)
-  return html`<button class="tk tk--btn" onClick=${() => openOverlay(html`<${FlightSheet} id=${r.id} />`)} aria-label=${r.title + ' 자세히 보기'}>
-    <img class="tk__bg" src=${sized(flightBg(r), 800)} alt="" loading="lazy" />
-    <span class="tk__panel tk__panel--flat">
-      <span class="tk__top">
-        <span class="tk__when">${[r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · ')}</span>
-        ${done
-          ? dur && html`<span class="tk__dur"><${Icon} name="clock" size=${14} stroke=${2} />${dur}</span>`
-          : html`<${StatusLabel} status=${r.status} />`}
+  // 피그마처럼 짧게 '2h 10m' — 곡선 아래 좁은 자리에 들어가게
+  const dur = durationText(r.startAt, r.endAt).replace(/(\d+)시간/, '$1h').replace(/(\d+)분/, '$1m');
+  return html`<span class="sky__top" aria-hidden="true">
+      <span class="sky__arc">
+        <svg width="186" height="30" viewBox="0 0 186 30">
+          <path d="M 0 30 C 56.8 -11.9 140.8 -8.1 186 30" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1" stroke-dasharray="4 3" />
+          <path d="M 0 30 C 28.3 9.3 63.3 -0.3 97 0" fill="none" stroke="var(--color-sun)" stroke-width="1.4" />
+        </svg>
+        <span class="sky__dot sky__dot--from"><i></i></span><span class="sky__dot sky__dot--to"><i></i></span>
+        <svg class="sky__plane" viewBox="0 0 26 18"><path d="M1 9 L25 1 L17 17 L13 11 Z" fill="#fff" /><path d="M13 11 L25 1 L10 10 Z" fill="#dbe9f3" /></svg>
+        ${dur && html`<span class="sky__dur">${dur}</span>`}
       </span>
-      <span class="tk-route">
-        <span class="tk-route__end"><b>${from.code || from.name || '출발'}</b><small>${[formatTime(r.startAt), from.code && from.name].filter(Boolean).join(' ')}</small></span>
-        <${Arc} />
-        <span class="tk-route__end tk-route__end--to"><b>${to.code || to.name || '도착'}</b><small>${[formatTime(r.endAt), to.code && to.name].filter(Boolean).join(' ')}</small></span>
-      </span>
-      <span class="tk__rule"></span>
-      <${Cells} items=${[['항공편', flightNo || r.title], ['터미널', terminalText(r)], ['좌석', r.seat]]} />
     </span>
-  </button>`;
+    <span class="sky__ends">
+      <span class="sky__end"><small>${from.code || ''}</small><b>${formatTime(r.startAt) || '--:--'}</b><span>${[from.name || from.code || '출발', shortTerm(r.fromTerminal)].filter(Boolean).join(' ')}</span></span>
+      <span class="sky__end sky__end--to"><small>${to.code || ''}</small><b>${formatTime(r.endAt) || '--:--'}</b><span>${[to.name || to.code || '도착', shortTerm(r.toTerminal)].filter(Boolean).join(' ')}</span></span>
+    </span>`;
 }
 
-const terminalText = (r) => (r.fromTerminal || r.toTerminal ? [r.fromTerminal || '–', r.toTerminal || '–'].join(' → ') : '');
+/** 사진을 올렸으면 그 사진, 없으면 피그마 하늘 그림 */
+const skyBg = (r) => firstPhoto(r) || 'images/flight/sky-card.jpg';
 
-/** 항공권 시트 (11.28 확정 — 프로토타입 '항공권 시트'): 경로 · 정보 칸 · 상태 · 메모 + 수정/복사/삭제.
+const flightShare = (r) => {
+  const from = parseAirport(r.fromAirport);
+  const to = parseAirport(r.toAirport);
+  return shareInfo(r.title, [
+    [r.direction, formatDay(r.startAt)].filter(Boolean).join(' · '),
+    [from.code || from.name, formatTime(r.startAt)].filter(Boolean).join(' ') + ' → ' + [to.code || to.name, formatTime(r.endAt)].filter(Boolean).join(' '),
+    r.bookingNo && '예약번호 ' + r.bookingNo,
+  ], '항공권 정보를 복사했어요'); // 폰은 공유 창(카톡 등), PC는 복사
+};
+
+function FlightTicket({ r }) {
+  const { airline, flightNo } = parseFlight(r.title);
+  const open = () => openOverlay(html`<${FlightSheet} id=${r.id} />`);
+  // 11.29 피그마 '홈_항공권': 하늘 카드 + 아래 흰 판(구분 · 날짜 · 항공사 · 편명 · 공유)
+  return html`<div class="sky sky--card" style=${`background-image:url('${sized(skyBg(r), 800)}')`}>
+    <button class="sky__open" onClick=${open} aria-label=${r.title + ' 자세히 보기'}></button>
+    <${SkyRoute} r=${r} />
+    <span class="sky__info">
+      <span class="sky__info-text">
+        <span class="sky__badge">${r.direction && html`<em>${DIR_SHORT[r.direction] || r.direction}</em>`}${formatDay(r.startAt)}${r.status !== DONE && html`<${StatusLabel} status=${r.status} />`}</span>
+        <span class="sky__air"><b>${airline || r.title}</b>${flightNo && html`<i></i>${flightNo}`}</span>
+      </span>
+      <button class="sky__share" aria-label=${r.title + ' 공유'} onClick=${() => flightShare(r)}><${Icon} name="share-2" size=${22} stroke=${1.3} /></button>
+    </span>
+  </div>`;
+}
+
+/** 항공권 시트 (11.29 확정 A안): 자주 쓰는 '출발 공항 지도'·공유는 아래, 예약번호 복사는 그 줄 옆, 가끔 쓰는 수정·삭제는 위 ⋯ 안.
  *  수정·상태 변경 뒤에도 최신 내용을 보이도록 스토어에서 id로 다시 찾아요 */
 function FlightSheet({ id }) {
   const { data } = useStore();
   const r = data && data.reservations.find((x) => x.id === id && !x.deleted);
   if (!r) return html`<${Sheet} title="항공권"><p class="muted" style="padding:8px 0 24px">지워졌거나 없는 항공권이에요.</p><//>`;
   const from = parseAirport(r.fromAirport);
-  const to = parseAirport(r.toAirport);
   const { airline, flightNo } = parseFlight(r.title);
   const who = memberName(data, r.assignee);
-  const edit = () => openOverlay(html`<${ReservationForm} type="항공권" row=${r} />`); // 저장하면 폼이 닫히고 이 시트로 돌아와요
-  const copy = () => shareInfo(r.title, [
-    [r.direction, formatDay(r.startAt)].filter(Boolean).join(' · '),
-    [from.code || from.name, formatTime(r.startAt)].filter(Boolean).join(' ') + ' → ' + [to.code || to.name, formatTime(r.endAt)].filter(Boolean).join(' '),
-    r.bookingNo && '예약번호 ' + r.bookingNo,
-  ], '항공권 정보를 복사했어요'); // 폰은 공유 창(카톡 등), PC는 복사
-  const remove = () => closeOverlay(() => deleteWithUndo('reservations', r.id, r.title).catch(() => toast('삭제하지 못했어요 · 다시 시도해 주세요')));
+  const mapQuery = [from.name ? from.name + ' 공항' : from.code && from.code + ' airport', shortTerm(r.fromTerminal)].filter(Boolean).join(' ');
+  const mapUrl = mapQuery && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery);
+  const more = () => openOverlay(html`<${Sheet} title=${r.title}>
+    <ul class="choice-list">
+      <li><${Choice} icon="pen" label="수정" onClick=${() => replaceOverlay(html`<${ReservationForm} type="항공권" row=${r} />`)} /></li>
+      <li><${Choice} icon="trash-bin-minimalistic" label="삭제" danger chevron=${false} onClick=${() => closeAllOverlays(() =>
+        deleteWithUndo('reservations', r.id, r.title).catch(() => toast('삭제하지 못했어요 · 다시 시도해 주세요')))} /></li>
+    </ul>
+  <//>`);
+  const row = (icon, label, value, extra) => value && html`<p class="fs-row"><${Icon} name=${icon} size=${16} bold /><em>${label}</em><i></i><span>${value}</span>${extra}</p>`;
   return html`<${Sheet} title=${[r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · ')} label=${r.title}
-    footer=${html`<${Button} onClick=${edit}>수정<//>
-      <div class="fs-minor">
-        <button onClick=${copy}><${Icon} name="share-2" size=${16} />공유</button>
-        <button class="fs-minor__del" onClick=${remove}><${Icon} name="trash" size=${16} />삭제</button>
-      </div>`}>
-    <div class="fs">
-      <span class="tk-route fs-route">
-        <span class="tk-route__end"><b>${from.code || from.name || '출발'}</b></span>
-        <${Arc} />
-        <span class="tk-route__end tk-route__end--to"><b>${to.code || to.name || '도착'}</b></span>
-      </span>
-      <p class="fs-sub">
-        <span>${[formatTime(r.startAt), from.code && from.name].filter(Boolean).join(' ')}</span>
-        <span>${durationText(r.startAt, r.endAt)}</span>
-        <span>${[formatTime(r.endAt), to.code && to.name].filter(Boolean).join(' ')}</span>
-      </p>
-      <div class="fs-box">
-        ${[['항공편', flightNo || r.title], ['터미널', terminalText(r)], ['좌석', r.seat], ['기종', r.aircraft], ['예약번호', r.bookingNo], ['담당', who]]
-          .map(([k, v]) => html`<span><small>${k}</small><b>${v || '–'}</b></span>`)}
-      </div>
-      <div class="fs-line"><small>상태</small><span><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span></div>
-      ${airline && html`<div class="fs-line"><small>항공사</small><span>${airline}</span></div>`}
-      ${r.vendor && html`<div class="fs-line"><small>예약처</small><span>${r.vendor}</span></div>`}
-      ${r.memo && html`<p class="fs-memo"><${Icon} name="file-text" size=${16} /><span>${r.memo}</span></p>`}
+    actions=${html`<button class="icon-btn" aria-label="더 보기 (수정 · 삭제)" onClick=${more}><${Icon} name="ellipsis" /></button>`}
+    footer=${html`<div class="fs-foot">
+      <button class="round-btn round-btn--point" aria-label="공유" onClick=${() => flightShare(r)}><${Icon} name="share-2" size=${20} /></button>
+      ${mapUrl && html`<a class="btn fs-foot__map" href=${mapUrl} target="_blank" rel="noopener"><${Icon} name="map" size=${20} />출발 공항 지도</a>`}
+    </div>`}>
+    <div class="sky sky--sheet" style=${`background-image:url('${sized(skyBg(r), 800)}')`}><${SkyRoute} r=${r} /></div>
+    <div class="fs-rows">
+      ${row('hashtag', '항공사', [airline, flightNo].filter(Boolean).join(' · ') || r.title)}
+      ${row('hashtag', '예약번호', r.bookingNo, html`<button class="fs-copy" onClick=${() => copyText(r.bookingNo, '예약번호를 복사했어요')}><${Icon} name="copy" size=${14} />복사</button>`)}
+      ${row('user', '담당', who)}
+      ${row('user', '예약처', r.vendor)}
+      ${row('user', '좌석', r.seat)}
+      <p class="fs-row"><${Icon} name="check-circle" size=${16} bold /><em>상태</em><i></i><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></p>
+      ${r.memo && html`<p class="fs-memo"><${Icon} name="memo" size=${16} /><span>${r.memo}</span></p>`}
     </div>
   <//>`;
 }
@@ -190,7 +210,7 @@ export function HomeReservations({ data }) {
     <section class="home-section home-section--wide">
       <${Head} title="항공권" count=${flights.length} to="/reservations?type=항공권" />
       ${flights.length
-        ? html`<${Swipe} items=${flights.map((r) => html`<${FlightTicket} key=${r.id} data=${data} r=${r} />`)} />`
+        ? html`<${Swipe} items=${flights.map((r) => html`<${FlightTicket} key=${r.id} r=${r} />`)} />`
         : html`<${AddBox} type="항공권" text="항공권을 등록해 보세요" />`}
     </section>
     <section class="home-section home-section--wide">
