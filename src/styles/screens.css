@@ -71,7 +71,7 @@
   min-height: var(--hit); margin-top: -12px; text-align: left; /* 눌리는 높이 44, 보이는 제목 줄은 20 */
 }
 .home-section__head h2 { font-size: var(--fs-body); line-height: 20px; font-weight: var(--fw-bold); color: var(--color-text); }
-.home .home-section__head h2 { font-size: var(--fs-title); } /* 11.28: 홈 섹션 제목 16 → 18 Bold (줄 간격 20 그대로) */
+.home .home-section__head h2, .place-group .home-section__head h2 { font-size: var(--fs-title); } /* 홈 · 장소 전체 탭 제목 18 (11.28·11.29) */ /* 11.28: 홈 섹션 제목 16 → 18 Bold (줄 간격 20 그대로) */
 .home-section__head .icon { color: var(--grey-800); } /* 피그마 ico/chevron 회전 (11.22) */
 
 /* ── 03 홈 예약 (11.28 확정): 항공권·숙소 카드를 옆으로 넘기고, 누르면 펼쳐요 ── */
@@ -418,7 +418,7 @@
 /* 전체 탭 한 줄 카드 */
 /* 05 전체 탭 (11.28 피그마): 종류별 제목(16 SemiBold) 아래 줄. 사진 128 + 상태 라벨 겹침, 제목 16 Bold, 날짜·담당 14 Light */
 .all-groups { display: flex; flex-direction: column; gap: 24px; margin-top: 20px; } /* 탭 → 본문 24 (11.28, 칩 아래 누르는 영역 4 포함) */
-.all-group__head { padding: 0 0 12px 4px; font-size: var(--fs-body); line-height: 18px; font-weight: var(--fw-semibold); }
+.all-group__head { padding: 0 0 12px 4px; font-size: var(--fs-title); line-height: 20px; font-weight: var(--fw-semibold); } /* 11.29: 16 → 18 */
 .all-row { position: relative; }
 .all-row__main { display: flex; align-items: flex-start; gap: 17px; width: 100%; text-align: left; }
 .all-row__thumb {
