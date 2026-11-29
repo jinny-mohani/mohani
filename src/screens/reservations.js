@@ -14,6 +14,7 @@ import {
 } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
 import { FlightTicket, FlightSheet, StayTicket, EtcTicket } from './home-res.js';
+import { ScheduleBoxes } from './schedule.js';
 import { openPhotos } from '../ui/viewer.js';
 import { HeroDetail, InfoRows } from '../ui/hero-detail.js';
 
@@ -164,6 +165,7 @@ export function ReservationDetail({ data, id }) {
         <button class="round-btn round-btn--point" aria-label="공유" onClick=${share}><${Icon} name="share-2" size=${20} /></button>
         <button class="pill-point" onClick=${addToSchedule}>일정등록</button>
       </div>
+      <${ScheduleBoxes} data=${data} targetId=${r.id} name=${r.title} />
       ${r.memo && html`<p class="pd-memo"><${Icon} name="memo" size=${16} /><span>${r.memo}</span></p>`}
       <${InfoRows} rows=${[
         { icon: 'calendar', content: r.startAt && rangeText(r.startAt, r.endAt) + (r.type === '숙소' && nights ? ` · ${nights}박` : '') },

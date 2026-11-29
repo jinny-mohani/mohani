@@ -241,7 +241,7 @@ const data = {
   console.log('schedule saved:', JSON.stringify(posts.filter((p) => p.action === 'save' && p.table === 'schedule').pop().row));
   await page.click('.tabbar >> text=장소'); await page.waitForTimeout(300); await shot('09-places');
   await page.click('.place-group .home-section__head >> nth=0'); await page.waitForTimeout(300); await shot('09-2-category');
-  await page.click('.place-line .all-row__main >> nth=0'); await page.waitForSelector('.place-detail'); await shot('10-place-detail');
+  await page.click('.place-line .all-row__main >> nth=0'); await page.waitForSelector('.place-detail'); await shot('10-place-detail'); console.log('schedule box:', await page.$$eval('.sbox b', (b) => b.map((x) => x.textContent))); if (await page.$('.sbox button')) { await page.click('.sbox button'); await page.waitForSelector('.sheet .form'); await page.waitForTimeout(300); await shot('10-0-schedule-box-sheet'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   await page.evaluate(() => { document.getElementById('app').scrollTop = 220; }); await page.waitForTimeout(250); await shot('10-place-detail-scroll');
   await page.evaluate(() => { document.getElementById('app').scrollTop = 0; }); await page.waitForTimeout(150);
   const src0 = await page.getAttribute('.place-detail__heroimg img', 'src');

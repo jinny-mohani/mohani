@@ -740,3 +740,13 @@
 .done-hero p em { font-style: normal; color: var(--color-point); }
 .done-hero .done-hero__sub { margin-top: 6px; }
 .done-later { font-size: var(--fs-helper); font-weight: var(--fw-regular); color: var(--grey-600); text-decoration: underline; }
+
+/* 장소·예약 상세의 '일정 정보' 상자 (11.29 B안) */
+.sbox-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.sbox { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; border: 1px solid var(--color-card-border); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: var(--shadow-card); }
+.sbox > .icon { color: var(--color-point); }
+.sbox > div { flex: 1; min-width: 0; }
+.sbox b { display: block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); }
+.sbox small { display: block; font-size: var(--fs-helper); line-height: var(--lh-helper); color: var(--grey-700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbox button { flex-shrink: 0; position: relative; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--color-surface); font-size: var(--fs-helper); font-weight: var(--fw-semibold); color: var(--grey-800); }
+.sbox button::after { content: ''; position: absolute; inset: -4px 0; } /* 누르는 영역 44 */

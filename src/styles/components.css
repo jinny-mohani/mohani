@@ -422,6 +422,7 @@ button.status::after { content: ''; position: absolute; inset: -8px; } /* 터치
 }
 .modal__foot--split { display: flex; gap: var(--gap-s); }
 .modal__foot--split .btn--secondary { flex: 0 0 96px; }
+.modal__foot--split .btn--secondary.btn--wide { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; } /* '일정에서 빼기'처럼 긴 글자 */
 
 /* 사진 전체 화면 미리보기 */
 .viewer {

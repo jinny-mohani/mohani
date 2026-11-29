@@ -15,6 +15,7 @@ import { syncText } from '../date.js';
 import { toast } from '../ui/toast.js';
 import { HeroDetail, InfoRows } from '../ui/hero-detail.js';
 import { HoursField } from '../ui/pickers.js';
+import { ScheduleBoxes } from './schedule.js';
 
 export const CATEGORIES = ['음식점', '즐길거리', '쇼핑', '디저트'];
 
@@ -131,6 +132,7 @@ export function PlaceDetail({ data, id }) {
       ${tel && html`<a class="round-btn round-btn--point" href=${'tel:' + tel} aria-label=${'전화 걸기 ' + p.phone}><${Icon} name="phone" size=${20} /></a>`}
       <button class="pill-point" onClick=${addToSchedule}>일정등록</button>
     </div>
+    <${ScheduleBoxes} data=${data} targetId=${p.id} name=${p.name} />
     ${p.memo && html`<p class="pd-memo"><${Icon} name="memo" size=${16} /><span>${p.memo}</span></p>`}
     <${InfoRows} rows=${[
       { icon: 'shop', content: hasHours && html`${hoursLine('영업', p.hours)}${p.breakTime && p.breakTime !== '없음' && hoursLine('브레이크', p.breakTime)}${hoursLine('웨이팅', p.waiting)}` },
