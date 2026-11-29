@@ -96,7 +96,7 @@
 .sky__dot i { width: 5px; height: 5px; border-radius: 3px; }
 .sky__dot--from { left: 1px; background: rgba(255, 240, 62, 0.4); } .sky__dot--from i { background: var(--color-sun); }
 .sky__dot--to { left: 188px; background: rgba(255, 255, 255, 0.4); } .sky__dot--to i { background: var(--white); }
-.sky__plane { position: absolute; left: 92px; top: 0; width: 26px; height: 18px; transform: scaleX(-1); filter: drop-shadow(0 2px 1.5px rgba(8, 62, 92, 0.3)); }
+.sky__plane { position: absolute; left: 92px; top: 0; width: 26px; height: 18px; filter: drop-shadow(0 2px 1.5px rgba(8, 62, 92, 0.3)); }
 .sky__dur { position: absolute; left: 70px; top: 30px; width: 60px; text-align: center; font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--color-sun); white-space: nowrap; }
 .sky__ends { display: flex; justify-content: space-between; gap: 8px; padding: 0 16px 14px; }
 .sky__end { display: flex; flex-direction: column; min-width: 0; text-shadow: 0 1px 2px rgba(0, 60, 110, 0.15); }

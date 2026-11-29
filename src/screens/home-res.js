@@ -6,9 +6,8 @@ import { go } from '../router.js';
 import { openOverlay, replaceOverlay, closeAllOverlays } from '../overlay.js';
 import { useStore } from '../store.js';
 import { deleteWithUndo } from '../save.js';
-import { shareInfo, copyText } from '../share.js';
+import { copyText } from '../share.js';
 import { toast } from '../ui/toast.js';
-import { pickStatus } from './reservations.js';
 import { formatDay, formatTime, durationText, nightsBetween, rangeText } from '../date.js';
 import { memberName } from '../members.js';
 import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, sortReservations, sized, withSqm } from '../reservation-util.js';
@@ -104,14 +103,24 @@ function SkyRoute({ r }) {
 /** 사진을 올렸으면 그 사진, 없으면 피그마 하늘 그림 */
 const skyBg = (r) => firstPhoto(r) || 'images/flight/sky-card.jpg';
 
-const flightShare = (r) => {
+/** 공유 글 (11.29 사용자 양식): 한 줄씩 기호를 붙여 카톡에서 알아보기 쉽게.
+ *  제목을 따로 넘기면 카톡이 제목 + 글을 붙여 이름이 두 번 나와서, 글만 보내요 */
+export function flightShareText(r) {
   const from = parseAirport(r.fromAirport);
   const to = parseAirport(r.toAirport);
-  return shareInfo(r.title, [
-    [r.direction, formatDay(r.startAt)].filter(Boolean).join(' · '),
-    [from.code || from.name, formatTime(r.startAt)].filter(Boolean).join(' ') + ' → ' + [to.code || to.name, formatTime(r.endAt)].filter(Boolean).join(' '),
-    r.bookingNo && '예약번호 ' + r.bookingNo,
-  ], '항공권 정보를 복사했어요'); // 폰은 공유 창(카톡 등), PC는 복사
+  const route = [from.code || from.name, formatTime(r.startAt)].filter(Boolean).join(' ') + ' → ' + [to.code || to.name, formatTime(r.endAt)].filter(Boolean).join(' ');
+  return [
+    '✈️ ' + [r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · '),
+    '✈️ ' + r.title,
+    '★ ' + route,
+    r.bookingNo && '★ 예약번호 ' + r.bookingNo,
+  ].filter(Boolean).join('\n');
+}
+const flightShare = async (r) => {
+  const text = flightShareText(r);
+  if (navigator.share) {
+    try { await navigator.share({ text }); } catch (e) { /* 취소 */ }
+  } else copyText(text, '항공권 정보를 복사했어요'); // PC는 복사
 };
 
 function FlightTicket({ r }) {
@@ -123,7 +132,7 @@ function FlightTicket({ r }) {
     <${SkyRoute} r=${r} />
     <span class="sky__info">
       <span class="sky__info-text">
-        <span class="sky__badge">${r.direction && html`<em>${DIR_SHORT[r.direction] || r.direction}</em>`}${formatDay(r.startAt)}${r.status !== DONE && html`<${StatusLabel} status=${r.status} />`}</span>
+        <span class="sky__badge">${r.direction && html`<em>${DIR_SHORT[r.direction] || r.direction}</em>`}${formatDay(r.startAt)}</span>
         <span class="sky__air"><b>${airline || r.title}</b>${flightNo && html`<i></i>${flightNo}`}</span>
       </span>
       <button class="sky__share" aria-label=${r.title + ' 공유'} onClick=${() => flightShare(r)}><${Icon} name="share-2" size=${22} stroke=${1.3} /></button>
@@ -163,7 +172,6 @@ function FlightSheet({ id }) {
       ${row('user', '담당', who)}
       ${row('user', '예약처', r.vendor)}
       ${row('user', '좌석', r.seat)}
-      <p class="fs-row"><${Icon} name="check-circle" size=${16} bold /><em>상태</em><i></i><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></p>
       ${r.memo && html`<p class="fs-memo"><${Icon} name="memo" size=${16} /><span>${r.memo}</span></p>`}
     </div>
   <//>`;

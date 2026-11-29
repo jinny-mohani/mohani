@@ -149,9 +149,9 @@ const data = {
     // 11.28: 항공권은 누르면 시트 (상태 라벨 → 고르기 시트가 위에 겹침)
     await page.click('.sky__open >> nth=0'); await page.waitForSelector('.sheet .fs-rows'); await page.waitForTimeout(300); await shot('03-1-home-flight-sheet');
     const sheetTitle = await page.textContent('.sheet__head h2');
-    await page.click('.sheet .fs-rows .status'); await page.waitForTimeout(300); const sheets = await page.$$eval('.sheet', (x) => x.length);
-    await page.keyboard.press('Escape'); await page.waitForTimeout(250); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-    const open = { sheetTitle, statusSheetOnTop: sheets === 2, closed: !(await page.$('.sheet')) };
+    const hasStatus = !!(await page.$('.sheet .fs-rows .status')); // 11.29: 항공권엔 상태 없음
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    const open = { sheetTitle, hasStatus, closed: !(await page.$('.sheet')) };
     // ⋯ 안에 수정·삭제 (11.29 A안)
     await page.click('.sky__open >> nth=0'); await page.waitForSelector('.sheet .fs-rows'); await page.waitForTimeout(250);
     await page.click('[aria-label="더 보기 (수정 · 삭제)"]'); await page.waitForTimeout(300); await shot('03-1-1-home-flight-more');
