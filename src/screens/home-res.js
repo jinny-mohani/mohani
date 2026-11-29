@@ -12,6 +12,7 @@ import { formatDay, formatTime, durationText, nightsBetween, rangeText, parseDat
 import { memberName } from '../members.js';
 import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, sortReservations, sized, withSqm } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
+import { ScheduleBoxes } from './schedule.js';
 
 const DONE = '예약 완료';
 
@@ -135,6 +136,7 @@ export function FlightSheet({ id }) {
       ${mapUrl && html`<a class="btn fs-foot__map" href=${mapUrl} target="_blank" rel="noopener"><${Icon} name="map" size=${20} />출발 공항 지도</a>`}
     </div>`}>
     <div class="sky sky--sheet" style=${`background-image:url('${sized(skyBg(r), 800)}')`}><${SkyRoute} r=${r} /></div>
+    <div class="fs-sched"><${ScheduleBoxes} data=${data} targetId=${r.id} name=${r.title} /></div>
     <div class="fs-rows">
       ${row('airplane', '항공사', [airline, flightNo].filter(Boolean).join(' · ') || r.title)}
       ${row('ticket', '예약번호', r.bookingNo, html`<button class="fs-copy" onClick=${() => copyText(r.bookingNo, '예약번호를 복사했어요')}><${Icon} name="copy" size=${14} />복사</button>`)}

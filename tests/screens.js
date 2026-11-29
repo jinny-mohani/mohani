@@ -41,6 +41,7 @@ const data = {
     { id: 's_1', tripId: 't_1', day: 1, time: '12:00', placeId: 'p_1', placeName: '', transport: '도보', order: 1, ...base },
     { id: 's_2', tripId: 't_1', day: 1, time: '16:00', placeId: '', placeName: '호텔 체크인', transport: '도보', memo: '짐 먼저 맡기기', order: 2, ...base },
     { id: 's_3', tripId: 't_1', day: 1, time: '19:00', placeId: 'p_3', placeName: '', transport: '지하철', order: 3, ...base },
+    { id: 's_9', tripId: 't_1', day: 2, time: '', placeId: 'r_4', placeName: '', transport: '', order: 1, ...base, deleted: true, deletedBy: '지니', deletedAt: '2026-11-15T10:00:00.000Z' }, // 일정에서 뺀 예약 (11.29)
   ],
 };
 
@@ -220,7 +221,7 @@ const data = {
   await page.click('.period-times >> text=오후 4시'); await page.waitForTimeout(250);
   console.log('period picked:', await page.textContent('[aria-label="날짜 시간"]'), '| closed:', !(await page.$('.period-tabs')));
   await page.click('[aria-label="닫기"]'); await page.waitForTimeout(200);
-  await page.click('.tabbar >> text=일정'); await page.waitForSelector('.timeline'); await shot('08-schedule'); await page.click('.tl__res >> nth=0'); await page.waitForTimeout(400); console.log('schedule flight opens sheet:', !!(await page.$('.sheet .fs-rows')), '| url:', page.url().split('#')[1]); await shot('08-0-schedule-flight-sheet'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.click('.tabbar >> text=일정'); await page.waitForSelector('.timeline'); await shot('08-schedule'); await page.click('.day-bar >> text=Day 2'); await page.waitForTimeout(300); console.log('removed reservation stays out (day2):', !(await page.textContent('.screen')).includes('협재 스노클링')); await page.click('.day-bar >> text=Day 1'); await page.waitForTimeout(300); await page.click('.tl__res >> nth=0'); await page.waitForTimeout(400); console.log('schedule flight opens sheet:', !!(await page.$('.sheet .fs-rows')), '| url:', page.url().split('#')[1]); await shot('08-0-schedule-flight-sheet'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   console.log('timeline:', JSON.stringify(await page.$$eval('.tl', (r) => r.map((x) => x.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)))));
   // 11.29: 순서 편집 모드 없이 목록에서 바로 손잡이로 옮겨요
   await shot('08-4-reorder');

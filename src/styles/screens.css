@@ -130,6 +130,8 @@
 .stay-card .sky__share { pointer-events: auto; }
 
 /* ── 항공권 시트 (11.29 A안) ── */
+.fs-sched:not(:empty) { margin-top: 16px; } /* 항공권 시트의 일정 정보 상자 (11.29) */
+.fs-sched .sbox-list { margin-bottom: 0; }
 .fs-rows { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
 .fs-row { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: var(--fs-body); line-height: 22px; }
 .fs-row .icon { color: var(--color-point); }

@@ -45,7 +45,9 @@ export function placeLine(p) {
 function timeline(data, day) {
   const items = data.schedule.filter((s) => !s.deleted && Number(s.day) === day).sort(byOrder);
   const date = dayDate(data.trip, day);
-  const added = new Set(items.map((s) => s.placeId).filter(Boolean)); // 일정에 직접 넣은 예약은 자동으로 또 넣지 않아요
+  // 일정에 한 번이라도 직접 넣은 예약(옮겼거나, 일정에서 뺀 것 포함)은 자동으로 다시 넣지 않아요.
+  // 11.29: '일정에서 빼기' 한 예약이 자동 줄로 되살아나던 문제 — 사용자가 직접 정한 걸 앱이 덮지 않게
+  const added = new Set(data.schedule.map((s) => s.placeId).filter(Boolean));
   const res = data.reservations
     .filter((r) => !r.deleted && r.startAt && datePart(r.startAt) === date && !added.has(r.id))
     .sort((a, b) => a.startAt.localeCompare(b.startAt));
