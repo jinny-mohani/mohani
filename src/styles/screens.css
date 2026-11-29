@@ -123,6 +123,8 @@
 .stay-card .sky__end small { font-size: var(--fs-helper); line-height: 16px; }
 .stay-card__name { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .stay-card__name b { min-width: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stay-card > .stay-card__nights { position: absolute; top: 8px; right: 8px; } /* 11.29: 이름이 길어도 다 보이게 N박은 카드 오른쪽 위로 */
+.stay-card__nights { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 3px 10px; border-radius: 12px; background: rgba(16, 166, 107, 0.8); font-size: 11px; line-height: 16px; font-weight: var(--fw-regular); color: var(--white); }
 .stay-card__name em { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; background: var(--color-point-weak); font-style: normal; font-size: 11px; line-height: 16px; font-weight: var(--fw-bold); color: var(--color-point); }
 .stay-card__sub { color: var(--grey-700); }
 .stay-card .sky__share { pointer-events: auto; }

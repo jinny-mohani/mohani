@@ -166,13 +166,14 @@ function StayTicket({ r }) {
   const sub = [r.roomType, r.bookingNo].filter(Boolean);
   return html`<div class="stay-card" style=${`background-image:url('${sized(photo, 800)}')`}>
     <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>
+    ${nights > 0 && html`<span class="stay-card__nights"><${Icon} name="bed-double" size=${12} stroke=${1.8} />${nights}박</span>`}
     <span class="stay-card__ends">
       <span class="sky__end"><small>Check-in</small><b>${d1 || '--.--'}</b><span>${[w1, inT].filter(Boolean).join(' ')}</span></span>
       <span class="sky__end sky__end--to"><small>Check-out</small><b>${d2 || '--.--'}</b><span>${[w2, outT].filter(Boolean).join(' ')}</span></span>
     </span>
     <span class="sky__info">
       <span class="sky__info-text">
-        <span class="stay-card__name"><b>${r.title}</b>${nights > 0 && html`<em><${Icon} name="bed-double" size=${12} stroke=${2} />${nights}박</em>`}</span>
+        <span class="stay-card__name"><b>${r.title}</b></span>
         ${sub.length > 0 && html`<span class="sky__air stay-card__sub">${sub.map((t, k) => html`${k > 0 && html`<i></i>`}${t}`)}</span>`}
       </span>
       ${mapUrl && html`<a class="sky__share" href=${mapUrl} target="_blank" rel="noopener" aria-label=${r.title + ' 지도 보기'}><${Icon} name="map" size=${20} stroke=${1.3} /></a>`}
