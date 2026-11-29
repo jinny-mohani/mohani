@@ -112,7 +112,7 @@
 .sky__air { display: flex; align-items: center; gap: 5px; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-medium); white-space: nowrap; overflow: hidden; }
 .sky__air b { font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; }
 .sky__air i { flex-shrink: 0; width: 3px; height: 3px; border-radius: 2px; background: var(--color-border-strong); }
-.sky .sky__share, .stay-card .sky__share { pointer-events: auto; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--grey-700); }
+.sky .sky__share, .stay-card .sky__share, .etc-card .sky__share { pointer-events: auto; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--grey-700); }
 .sky--sheet { min-height: 156px; justify-content: flex-start; }
 .sky--sheet > * { pointer-events: none; }
 /* ── 홈 숙소 카드 (11.29 피그마 '숙박'): 사진 위 아래로 어두워지는 막(글씨가 잘 보이게) + Check-in/out 큰 날짜 + 흰 판 ── */
@@ -150,7 +150,8 @@
 .etc-card > *:not(.sky__open) { position: relative; z-index: 1; pointer-events: none; }
 .etc-card > .etc-card__ph { position: absolute; left: 0; right: 0; top: 0; bottom: 74px; display: flex; align-items: center; justify-content: center; color: var(--grey-400); }
 .etc-card > .etc-card__status { position: absolute; top: 8px; right: 8px; }
-.etc-card .sky__info { padding-right: 16px; min-height: 68px; }
+.etc-card .sky__info { min-height: 68px; }
+.etc-card .sky__info:not(:has(.sky__share)) { padding-right: 16px; }
 @media (prefers-reduced-motion: reduce) { .tk-dots i { transition: none; } }
 
 /* ── 03 홈 체크 리스트 (11.28 확정): 카드를 옆으로 넘기고, 순서 점은 카드 위에 고정 ── */
@@ -347,22 +348,10 @@
 .big-title h1 { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); }
 .res-list { display: flex; flex-direction: column; }
 .res-list--all { gap: var(--gap-m); }
-.res-list--항공권, .res-list--숙소, .res-list--기타 { gap: 32px; margin-top: 20px; } /* 탭 → 본문 24 (요약 줄 삭제 11.28) */
-/* 05-2 숙소 · 05-3 기타 (11.28 확정): 사진 한 줄 + 아래 글 */
-.ritem { position: relative; }
-.ritem__open { display: flex; flex-direction: column; width: 100%; text-align: left; }
-.ritem__img { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 320 / 220; border-radius: 16px; overflow: hidden; background: var(--color-divider); color: var(--color-placeholder); }
-.ritem__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ritem__kind { position: absolute; top: 12px; left: 12px; padding: 3px 10px; border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.92); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--grey-800); }
-.ritem__status { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 320 / 220; display: flex; align-items: flex-end; justify-content: flex-end; padding: 8px; pointer-events: none; } /* 사진과 같은 크기의 틀 → 라벨은 사진 오른쪽 아래 */
-.ritem__status > * { pointer-events: auto; }
-.ritem__title { margin-top: 14px; font-size: var(--fs-heading); line-height: var(--lh-heading); font-weight: var(--fw-bold); }
-.ritem__date { margin-top: 2px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-700); }
-.ritem__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.ritem__tags span { padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-surface); font-size: var(--fs-helper); line-height: var(--lh-helper); font-weight: var(--fw-medium); color: var(--grey-700); }
-.ritem__memo { display: flex; gap: 6px; margin-top: 10px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-faint); }
-.ritem__memo .icon { flex-shrink: 0; margin-top: 2px; color: var(--grey-500); }
-.ritem__memo span { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.res-list--항공권, .res-list--숙소, .res-list--기타 { gap: 24px; margin-top: 20px; }
+.res-cards-list { gap: 12px; } /* 전체 탭: 같은 종류 카드 사이 */
+.etc-item { display: flex; flex-direction: column; gap: 12px; }
+.etc-item__more { display: flex; flex-direction: column; gap: 10px; padding: 0 4px; } /* 기타 탭: 카드 아래 예약번호 · 메모 */ /* 탭 → 본문 24 (요약 줄 삭제 11.28) */
 
 .fab {
   position: fixed; z-index: 9;

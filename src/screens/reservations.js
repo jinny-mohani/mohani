@@ -13,7 +13,7 @@ import {
   parseAirport, parseFlight, withSqm, firstPhoto, flightBg, photoList, sortReservations, sized,
 } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
-import { FlightTicket, FlightSheet, StayTicket } from './home-res.js';
+import { FlightTicket, FlightSheet, StayTicket, EtcTicket } from './home-res.js';
 import { openPhotos } from '../ui/viewer.js';
 import { HeroDetail, InfoRows } from '../ui/hero-detail.js';
 
@@ -38,56 +38,6 @@ export function pickStatus(r) {
 
 /* ───── 카드 ───── */
 
-
-/** 05-2 숙소 · 05-3 기타 카드 (11.28 확정): 사진 한 줄(좌우 여백 20, 320:220) + 아래에 이름 · 날짜 · 태그 · 메모.
- *  상태 라벨은 사진 오른쪽 아래, 기타 종류는 사진 왼쪽 위 */
-function PhotoItem({ r, icon, kind, date, tags }) {
-  const photo = firstPhoto(r);
-  return html`<div class="ritem">
-    <button class="ritem__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 상세 보기'}>
-      <span class="ritem__img">
-        ${photo ? html`<img src=${sized(photo, 800)} alt="" loading="lazy" />` : html`<${Icon} name=${icon} size=${44} stroke=${1.2} />`}
-        ${kind && html`<span class="ritem__kind">${kind}</span>`}
-      </span>
-      <b class="ritem__title">${r.title}</b>
-      <span class="ritem__date">${date}</span>
-      ${tags.length > 0 && html`<span class="ritem__tags">${tags.map((t) => html`<span>${t}</span>`)}</span>`}
-      ${r.memo && html`<span class="ritem__memo"><${Icon} name="file-text" size=${16} /><span>${r.memo}</span></span>`}
-    </button>
-    <span class="ritem__status"><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span>
-  </div>`;
-}
-
-
-function OtherCard({ data, r }) {
-  const who = memberName(data, r.assignee);
-  return html`<${PhotoItem} r=${r} icon=${OTHER_ICON[r.subType] || 'ticket'} kind=${r.subType || '기타'}
-    date=${rangeText(r.startAt, r.endAt) || '날짜 미정'} tags=${[r.address, who && '담당 ' + who, r.bookingNo && '예약번호 ' + r.bookingNo].filter(Boolean)} />`;
-}
-
-/** 05 전체 탭 줄 (11.28 피그마 '예약 박스'): 왼쪽 128 사진 + 상태 라벨 겹침, 오른쪽 제목 · 날짜 · 담당 */
-function AllRow({ data, r }) {
-  const nights = nightsBetween(r.startAt, r.endAt);
-  const when = r.type === '숙소'
-    ? rangeText(r.startAt, r.endAt) + (nights ? ' · ' + nights + '박' : '')
-    : rangeText(r.startAt, r.type === '항공권' ? '' : r.endAt);
-  const who = memberName(data, r.assignee);
-  // 항공권은 사진이 없어도 하늘 사진, 나머지는 사진이 없으면 회색 + 종류 아이콘
-  const photo = r.type === '항공권' ? flightBg(r) : firstPhoto(r);
-  const icon = r.type === '기타' ? OTHER_ICON[r.subType] || 'ticket' : TYPE_ICON[r.type] || 'ticket';
-  return html`<div class="all-row">
-    <button class="all-row__main" aria-label=${r.title + ' 상세 보기'}
-      onClick=${() => (r.type === '항공권' ? openOverlay(html`<${FlightSheet} id=${r.id} />`) : go('/reservations/' + r.id))}>
-      <span class="all-row__thumb">${photo ? html`<img src=${sized(photo, 300)} alt="" loading="lazy" />` : html`<${Icon} name=${icon} size=${32} />`}</span>
-      <span class="all-row__text">
-        <span class="all-row__title">${r.title}</span>
-        <span class="all-row__meta">${when || '날짜 미정'}</span>
-        ${who && html`<span class="all-row__who">담당 : ${who}</span>`}
-      </span>
-    </button>
-    ${r.type === '기타' && html`<span class="all-row__status"><${StatusLabel} status=${r.status} onClick=${() => pickStatus(r)} /></span>`}
-  </div>`;
-}
 
 const ALL_HEAD = { 항공권: '항공편', 숙소: '숙소', 기타: '기타 예약' };
 
@@ -117,16 +67,23 @@ export function Reservations({ data, query }) {
           ${filter === '전체'
             ? html`<div class="all-groups">${TYPES.map((t) => {
                 const rows = list.filter((r) => r.type === t);
+                // 11.29: 세 가지 예약이 같은 카드 짜임이라 전체 탭도 같은 카드로
                 return rows.length > 0 && html`<section class="all-group" key=${t}>
                   <h2 class="all-group__head">${ALL_HEAD[t]}</h2>
-                  <ul class="res-list res-list--all">${rows.map((r) => html`<li key=${r.id}><${AllRow} data=${data} r=${r} /></li>`)}</ul>
+                  <ul class="res-list res-cards-list">${rows.map((r) => html`<li key=${r.id}>${t === '항공권' ? html`<${FlightTicket} r=${r} />` : t === '숙소' ? html`<${StayTicket} r=${r} />` : html`<${EtcTicket} r=${r} />`}</li>`)}</ul>
                 </section>`;
               })}</div>`
             : html`<ul class=${'res-list res-list--' + filter}>
                 ${list.map((r) => html`<li key=${r.id}>
                   ${filter === '항공권' ? html`<${FlightTicket} r=${r} />`
                     : filter === '숙소' ? html`<${StayTicket} r=${r} />`
-                    : html`<${OtherCard} data=${data} r=${r} />`}
+                    : html`<div class="etc-item"><${EtcTicket} r=${r} />
+                        ${(r.bookingNo || r.memo) && html`<div class="etc-item__more">
+                          ${r.bookingNo && html`<p class="fs-row"><${Icon} name="ticket" size=${16} bold /><em>예약번호</em><i></i><span>${r.bookingNo}</span>
+                            <button class="fs-copy" onClick=${() => copyText(r.bookingNo, '예약번호를 복사했어요')}><${Icon} name="copy" size=${14} />복사</button></p>`}
+                          ${r.memo && html`<p class="fs-memo"><${Icon} name="memo" size=${16} /><span>${r.memo}</span></p>`}
+                        </div>`}
+                      </div>`}
                 </li>`)}
               </ul>`}`
         : html`<${Empty}

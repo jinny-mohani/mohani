@@ -146,6 +146,13 @@ export function FlightSheet({ id }) {
   <//>`;
 }
 
+/** 지도 링크, 없으면 주소로 검색 — 둘 다 없으면 버튼 없음 (이름만으로 찾으면 엉뚱한 곳이 나올 수 있어요, 11.29) */
+const placeMapUrl = (r) => r.mapUrl || (r.address && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address));
+const placeMapBtn = (r) => {
+  const url = placeMapUrl(r);
+  return url && html`<a class="sky__share" href=${url} target="_blank" rel="noopener" aria-label=${r.title + ' 지도 보기'}><${Icon} name="map" size=${20} stroke=${1.3} /></a>`;
+};
+
 /** 12.08 / 토요일 (숙소 카드의 큰 날짜·요일) */
 function dayParts(v) {
   const d = parseDate(v);
@@ -162,8 +169,6 @@ export function StayTicket({ r }) {
   const inT = r.checkInTime || formatTime(r.startAt);
   const outT = formatTime(r.endAt);
   const photo = firstPhoto(r) || 'images/stay/default.jpg';
-  // 지도 링크나 주소를 적은 숙소만 지도 버튼 (이름만으로 찾으면 엉뚱한 곳이 나올 수 있어요 — 11.29)
-  const mapUrl = r.mapUrl || (r.address && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address));
   const sub = [r.roomType, r.bookingNo].filter(Boolean);
   return html`<div class="stay-card" style=${`background-image:url('${sized(photo, 800)}')`}>
     <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>
@@ -177,7 +182,7 @@ export function StayTicket({ r }) {
         <span class="stay-card__name"><b>${r.title}</b></span>
         ${sub.length > 0 && html`<span class="sky__air stay-card__sub">${sub.map((t, k) => html`${k > 0 && html`<i></i>`}${t}`)}</span>`}
       </span>
-      ${mapUrl && html`<a class="sky__share" href=${mapUrl} target="_blank" rel="noopener" aria-label=${r.title + ' 지도 보기'}><${Icon} name="map" size=${20} stroke=${1.3} /></a>`}
+      ${placeMapBtn(r)}
     </span>
   </div>`;
 }
@@ -191,7 +196,7 @@ const etcWhen = (r) => {
   return formatDay(r.startAt) + ' – ' + formatDay(r.endAt);
 };
 
-function EtcTicket({ r }) {
+export function EtcTicket({ r }) {
   const photo = firstPhoto(r);
   return html`<div class=${'etc-card' + (photo ? '' : ' etc-card--empty')} style=${photo ? `background-image:url('${sized(photo, 800)}')` : ''}>
     <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>
@@ -202,6 +207,7 @@ function EtcTicket({ r }) {
         <span class="stay-card__name"><b>${r.title}</b></span>
         <span class="sky__air stay-card__sub">${[!String(r.title).includes(r.subType || '') && r.subType, etcWhen(r)].filter(Boolean).map((t, k) => html`${k > 0 && html`<i></i>`}${t}`)}</span>
       </span>
+      ${placeMapBtn(r)}
     </span>
   </div>`;
 }

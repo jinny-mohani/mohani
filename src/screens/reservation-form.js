@@ -89,7 +89,7 @@ function toRow(type, f) {
       roomSize: withSqm(f.roomSize),
     };
   }
-  // 기타: 장소 칸에 지도 링크를 넣으면 지도링크로, 아니면 주소로
+  // 기타 (11.29): 숙소처럼 지도 링크 · 주소를 따로. 주소 칸에 링크를 붙여 넣으면 지도 링크로 옮겨요
   const place = f.address.trim();
   const isLink = /^https?:\/\//.test(place);
   return {
@@ -99,7 +99,7 @@ function toRow(type, f) {
     startAt: joinDateTime(f.startDate, f.startTime),
     endAt: joinDateTime(f.endDate, f.endTime),
     address: isLink ? '' : place,
-    mapUrl: isLink ? place : f.mapUrl,
+    mapUrl: (isLink && !f.mapUrl.trim() ? place : f.mapUrl).trim(),
     people: String(f.people).trim(),
   };
 }
@@ -246,7 +246,9 @@ export function ReservationForm({ type, row }) {
         <${PeriodField} trip=${data.trip} start=${{ date: f.startDate, time: f.startTime }} end=${{ date: f.endDate, time: f.endTime }}
           onChange=${(a, b) => setF((x) => ({ ...x, startDate: a.date, startTime: a.time, endDate: b.date, endTime: b.time }))} />
       </div>
-      <${TextField} title="장소" placeholder="구글 지도 링크 또는 주소" value=${f.address || f.mapUrl} onInput=${set('address')} />
+      <${TextField} title="지도 링크" placeholder="https://maps.app.goo.gl/…" value=${f.mapUrl} onInput=${set('mapUrl')}
+        help="구글 지도 앱에서 공유 → 링크 복사로 붙여 넣어요" />
+      <${TextField} title="주소" placeholder="예) 간사이공항 1터미널 렌터카 카운터" value=${f.address} onInput=${set('address')} />
       ${bookingNo}${status}${assignee}${photos}
       <${Collapsible} title="추가 정보" sub="예약처 · 비용 · 인원 · 메모" open=${more} onToggle=${() => setMore(!more)}>
         ${vendor}${cost}
