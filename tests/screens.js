@@ -38,10 +38,10 @@ const data = {
     { id: 'p_2', tripId: 't_1', category: '즐길거리', name: '오사카성', order: 2, ...base, deleted: true, deletedBy: '지니', deletedAt: '2026-11-14T10:00:00.000Z' },
   ],
   schedule: [
-    { id: 's_1', tripId: 't_1', day: 1, time: '12:00', placeId: 'p_1', placeName: '', transport: '도보', order: 1, ...base },
-    { id: 's_2', tripId: 't_1', day: 1, time: '16:00', placeId: '', placeName: '호텔 체크인', transport: '도보', memo: '짐 먼저 맡기기', order: 2, ...base },
-    { id: 's_3', tripId: 't_1', day: 1, time: '19:00', placeId: 'p_3', placeName: '', transport: '지하철', order: 3, ...base },
-    { id: 's_9', tripId: 't_1', day: 2, time: '', placeId: 'r_4', placeName: '', transport: '', order: 1, ...base, deleted: true, deletedBy: '지니', deletedAt: '2026-11-15T10:00:00.000Z' }, // 일정에서 뺀 예약 (11.29)
+    { id: 's_1', tripId: 't_1', day: 1, time: '12:00', placeId: 'p_1', placeName: '', order: 1, ...base },
+    { id: 's_2', tripId: 't_1', day: 1, time: '16:00', placeId: '', placeName: '호텔 체크인', memo: '짐 먼저 맡기기', order: 2, ...base },
+    { id: 's_3', tripId: 't_1', day: 1, time: '19:00', placeId: 'p_3', placeName: '', order: 3, ...base },
+    { id: 's_9', tripId: 't_1', day: 2, time: '', placeId: 'r_4', placeName: '', order: 1, ...base, deleted: true, deletedBy: '지니', deletedAt: '2026-11-15T10:00:00.000Z' }, // 일정에서 뺀 예약 (11.29)
   ],
 };
 

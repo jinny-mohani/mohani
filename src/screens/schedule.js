@@ -14,7 +14,6 @@ import { TYPE_ICON, OTHER_ICON, firstPhoto, sized } from '../reservation-util.js
 import { toast } from '../ui/toast.js';
 import { FlightSheet } from './home-res.js';
 
-const TRANSPORTS = ['도보', '렌터카', '버스', '택시'];
 const PLACE_CATEGORIES = ['음식점', '즐길거리', '쇼핑', '디저트'];
 
 const byOrder = (a, b) => (Number(a.order) || 0) - (Number(b.order) || 0);
@@ -153,7 +152,7 @@ function Timeline({ data, day, rows }) {
       for (const x of now) {
         if (x.s) { ids.push(x.s.id); continue; }
         const id = newId('schedule');
-        await api.save({ code, table: 'schedule', row: { id, day, placeId: x.r.id, placeName: '', transport: '', memo: '' }, by: myName() });
+        await api.save({ code, table: 'schedule', row: { id, day, placeId: x.r.id, placeName: '', memo: '' }, by: myName() });
         x.s = { id, placeId: x.r.id }; // 다시 옮겨도 또 만들지 않게
         ids.push(id);
       }
@@ -204,7 +203,7 @@ function Timeline({ data, day, rows }) {
       const it = x.s;
       const p = placeOf(data, it);
       const name = p ? p.name : it.placeName || '일정';
-      const sub = p ? placeLine(p) : [it.transport, it.memo && it.memo.split('\n')[0]].filter(Boolean).join(' · ');
+      const sub = p ? placeLine(p) : (it.memo && it.memo.split('\n')[0]) || '';
       num++;
       return html`<li class=${'tl' + drag} key=${x.key}>
         <span class="tl__time">${num}</span>
@@ -225,16 +224,13 @@ export function ScheduleForm({ day, row, placeId }) {
   const isEdit = !!(row && row.id);
   const { data } = getState();
   const days = tripDays(data.trip);
-  const knownTransports = [...new Set([...TRANSPORTS, ...data.schedule.map((s) => s.transport).filter(Boolean)])];
   const [f, setF] = useState({
     day: Number(row ? row.day : day) || 1,
     time: (row && row.time) || '',
     placeId: (row && row.placeId) || placeId || '',
     placeName: (row && row.placeName) || '',
-    transport: (row && row.transport) || '',
     memo: (row && row.memo) || '',
   });
-  const [customTr, setCustomTr] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v && v.currentTarget ? v.currentTarget.value : v }));
@@ -290,11 +286,6 @@ export function ScheduleForm({ day, row, placeId }) {
           onInput=${(e) => setF((x) => ({ ...x, placeName: e.currentTarget.value, placeId: '' }))} />
         <span class="field__help">장소·예약 목록에 없는 일정(이동, 휴식 등)은 직접 입력해요</span>
       </div>
-      <${ChipField} title="이동수단" value=${customTr ? '__custom' : f.transport}
-        options=${[...knownTransports.map((t) => ({ value: t, label: t, toggle: true })), { value: '__custom', label: '+ 직접 입력' }]}
-        onChange=${(v) => { if (v === '__custom') { setCustomTr(true); setF((x) => ({ ...x, transport: '' })); } else { setCustomTr(false); set('transport')(v); } }}
-        help="선택 · 이전 일정에서 여기까지" />
-      ${customTr && html`<${TextField} title="이동수단 이름" placeholder="예) 페리" value=${f.transport} onInput=${set('transport')} />`}
       <${TextArea} title="메모" placeholder=${'예) 일출 보려면 6시 출발\n입장료 5,000원'} value=${f.memo} onInput=${set('memo')} />
       <${FormError} error=${error} />
     </div>
@@ -352,8 +343,8 @@ function PlacePicker({ kind = 'place', selected, onPick }) {
 }
 
 /**
- * 장소·예약 상세 안의 '일정 정보' 상자 (11.29 B안): 이 장소(예약)가 일정에 들어 있으면 'Day 1 · 2번째 일정 / 이동수단 · 메모'와 '고치기'.
- * 일정 목록에서 연필을 없앤 대신, 일정에서 빼기·이동수단·메모·다른 날로 옮기기를 여기서 해요
+ * 장소·예약 상세 안의 '일정 정보' 상자 (11.29 B안): 이 장소(예약)가 일정에 들어 있으면 'Day 1 · 2번째 일정 / 메모'와 '고치기'.
+ * 일정 목록에서 연필을 없앤 대신, 일정에서 빼기·메모·다른 날로 옮기기를 여기서 해요
  */
 export function ScheduleBoxes({ data, targetId, name }) {
   const mine = data.schedule.filter((s) => !s.deleted && s.placeId === targetId).sort((a, b) => Number(a.day) - Number(b.day) || byOrder(a, b));
@@ -362,25 +353,24 @@ export function ScheduleBoxes({ data, targetId, name }) {
     const day = Number(s.day) || 1;
     const items = timeline(data, day).rows.filter((x) => x.kind === 'item');
     const nth = items.findIndex((x) => x.s.id === s.id) + 1;
-    const sub = [s.transport && '이동수단 ' + s.transport, s.memo && s.memo.split('\n')[0]].filter(Boolean).join(' · ') || '이동수단 · 메모 없음';
+    const sub = s.memo && s.memo.split('\n')[0];
     return html`<div class="sbox" key=${s.id}>
       <${Icon} name="calendar-days" size=${20} />
-      <div><b>Day ${day}${nth > 0 ? ` · ${nth}번째 일정` : ''}</b><small>${sub}</small></div>
+      <div><b>Day ${day}${nth > 0 ? ` · ${nth}번째 일정` : ''}</b>${sub && html`<small>${sub}</small>`}</div>
       <button onClick=${() => openOverlay(html`<${ScheduleItemSheet} id=${s.id} name=${name} />`)}>고치기</button>
     </div>`;
   })}</div>`;
 }
 
-/** 일정 한 줄 고치기 시트: 날짜 · 이동수단 · 메모, 아래에 '일정에서 빼기' + 저장 */
+/** 일정 한 줄 고치기 시트: 날짜 · 메모, 아래에 '일정에서 빼기' + 저장 */
 function ScheduleItemSheet({ id, name }) {
   const { data } = getState();
   const row = data.schedule.find((x) => x.id === id);
   const days = tripDays(data.trip);
-  const known = [...new Set([...TRANSPORTS, ...data.schedule.map((x) => x.transport).filter(Boolean)])];
-  const [f, setF] = useState({ day: Number(row && row.day) || 1, transport: (row && row.transport) || '', memo: (row && row.memo) || '' });
+  const [f, setF] = useState({ day: Number(row && row.day) || 1, memo: (row && row.memo) || '' });
   if (!row) return html`<${Sheet} title="일정"><p class="muted" style="padding:8px 0 24px">지워진 일정이에요.</p><//>`;
   const save = () => {
-    const out = { id, transport: f.transport, memo: f.memo.trim(), day: f.day };
+    const out = { id, memo: f.memo.trim(), day: f.day };
     if (Number(row.day) !== f.day) { // 다른 Day로 옮기면 그 Day 맨 아래로
       out.order = data.schedule.filter((x) => !x.deleted && Number(x.day) === f.day).reduce((m, x) => Math.max(m, Number(x.order) || 0), 0) + 1;
     }
@@ -397,8 +387,6 @@ function ScheduleItemSheet({ id, name }) {
       <${ChipField} title="날짜" value=${f.day} onChange=${(v) => setF((x) => ({ ...x, day: v }))}
         options=${Array.from({ length: days }, (_, i) => ({ value: i + 1, label: 'Day ' + (i + 1) }))}
         help=${formatDay(dayDate(data.trip, f.day))} />
-      <${ChipField} title="이동수단" value=${f.transport} onChange=${(v) => setF((x) => ({ ...x, transport: v }))}
-        options=${known.map((t) => ({ value: t, label: t, toggle: true }))} help="선택 · 이전 일정에서 여기까지" />
       <${TextArea} title="메모" placeholder=${'예) 오픈 30분 전 도착'} value=${f.memo} onInput=${(e) => setF((x) => ({ ...x, memo: e.currentTarget.value }))} />
     </div>
   <//>`;

@@ -45,7 +45,6 @@ const FIELD_ICONS = [
   [/좌석/, 'armchair'],
   [/메모|소개/, 'clipboard-text'],
   [/이미지|사진/, 'gallery'],
-  [/이동수단/, 'bus'],
   [/웨이팅/, 'users-group-rounded'],
   [/비용/, 'wallet'],
   [/방 크기/, 'ruler'],
