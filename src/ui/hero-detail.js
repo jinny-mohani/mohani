@@ -19,7 +19,7 @@ export function HeroDetail({ title, photos = [], author, onBack, onMore, placeho
     const onScroll = () => {
       const y = box.scrollTop;
       if (heroRef.current) heroRef.current.style.transform = `translateY(${Math.min(y, 400) * 0.7}px)`; // 스크롤의 30%만 올라감
-      setSolid(y > 300);
+      setSolid(y > 260); // 사진 높이(260)만큼 내려가면 위 막대를 흰색으로
     };
     onScroll();
     box.addEventListener('scroll', onScroll, { passive: true });
