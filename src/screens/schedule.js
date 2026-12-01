@@ -31,6 +31,13 @@ function placeOf(data, s) {
   return r ? resAsPlace(r) : null;
 }
 
+/** 12.01 사용성 점검 2번: 장소·예약을 지우면 그 일정 줄도 같이 숨겨요 (일정 줄은 그대로 두니, 되살리면 같이 돌아와요) */
+export function targetGone(data, s) {
+  if (!s.placeId) return false;
+  const t = data.places.find((x) => x.id === s.placeId) || data.reservations.find((x) => x.id === s.placeId);
+  return !!(t && t.deleted);
+}
+
 /** 장소 한 줄 설명: 음식점 · 운영 07:00 – 20:00 (브레이크타임이 있으면 그걸) */
 export function placeLine(p) {
   if (!p) return '';
@@ -42,7 +49,7 @@ export function placeLine(p) {
 
 /** 그날 일정 + 그날 예약을 시간에 맞춰 사이사이에 끼워 넣어요 */
 function timeline(data, day) {
-  const items = data.schedule.filter((s) => !s.deleted && Number(s.day) === day).sort(byOrder);
+  const items = data.schedule.filter((s) => !s.deleted && Number(s.day) === day && !targetGone(data, s)).sort(byOrder);
   const date = dayDate(data.trip, day);
   // 일정에 한 번이라도 직접 넣은 예약(옮겼거나, 일정에서 뺀 것 포함)은 자동으로 다시 넣지 않아요.
   // 11.29: '일정에서 빼기' 한 예약이 자동 줄로 되살아나던 문제 — 사용자가 직접 정한 걸 앱이 덮지 않게

@@ -319,7 +319,7 @@
   background: var(--color-surface-inverse); color: var(--color-on-inverse); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-light);
   animation: fade-in var(--dur) var(--ease);
 }
-.toast span { flex: 1; }
+.toast span { flex: 1; word-break: keep-all; } /* 낱말 중간에서 줄이 안 바뀌게 */
 .toast__action { color: var(--white); font-weight: var(--fw-semibold); min-height: var(--hit); margin: -14px 0; }
 
 /* 입력칸 두 개 나란히 (출발일 – 도착일) */

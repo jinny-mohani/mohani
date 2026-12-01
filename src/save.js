@@ -97,8 +97,10 @@ export async function saveWithCheck(table, row, baseUpdatedAt) {
 
 /** 삭제 + '되돌리기' 알림 (기획안: 삭제 직후 되돌리기, 이후엔 최근 삭제에서) */
 export async function deleteWithUndo(table, id, label) {
+  // 12.01 사용성 점검 2번: 일정에 들어 있던 장소·예약이면 일정 줄도 같이 숨으니 알려 줘요
+  const note = (table === 'places' || table === 'reservations') && getState().data.schedule.some((s) => !s.deleted && s.placeId === id) ? ' · 일정에서도 빠져요' : '';
   const p = deleteRow(table, id);
-  toast(`${label ? "'" + label + "' " : ''}삭제했어요`, {
+  toast(`${label ? "'" + label + "' " : ''}삭제했어요${note}`, {
     action: '되돌리기',
     duration: 5000,
     onAction: () => p.then(() => restoreRow(table, id)).catch(() => toast('되돌리지 못했어요 · 최근 삭제에서 되살려 주세요')),
