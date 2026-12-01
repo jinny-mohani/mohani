@@ -47,3 +47,4 @@
 - 쓸 명령: audit · critique · polish · harden · typeset · document · clarify. **live 모드는 쓰지 않는다** (승인·격리를 끄고 AI를 실행할 수 있음)
 - 화면 점검: 앱 데이터가 시트에서 오므로, 가짜 데이터로 띄운 뒤 `impeccable detect --cdp` 로 화면별 검사
 - 최근 리포트: `docs/점검-리포트-impeccable.md`
+- 사용성 점검(닐슨 휴리스틱): `docs/점검-리포트-사용성.md` — 고치면 체크 표시를 갱신한다
