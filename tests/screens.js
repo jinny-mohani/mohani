@@ -268,7 +268,19 @@ const data = {
   const ps = posts.filter((p) => p.action === 'save' && p.table === 'places').pop();
   console.log('place saved photos:', ps && ps.row.photos, '| toast:', await page.textContent('.toast').catch(() => ''));
   await page.goto(B + '?t=CODE#/friends'); await page.waitForSelector('.friends'); await shot('11-friends');
-  await page.click('[aria-label="내 프로필 보기"]'); await page.waitForSelector('.dialog'); await shot('11-0-me-popup'); console.log('me card opens popup:', !!(await page.$('.dialog')), '| edit modal:', !!(await page.$('.modal'))); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.click('[aria-label="내 프로필 보기"]'); await page.waitForSelector('.dialog'); await shot('11-0-me-popup'); console.log('me card opens popup:', !!(await page.$('.dialog')), '| edit modal:', !!(await page.$('.modal')));
+  { // 12.01 프로필 다시 고르기: 확인 시트 → 고르기 → 바꾸기 → 다시 원래대로
+    const before = await page.$eval('.me-label', (e) => e.closest('.friend').querySelector('b').textContent);
+    await page.click('.friend-pop__repick'); await page.waitForSelector('.repick-notes'); await page.waitForTimeout(300); await shot('11-3-repick-confirm');
+    await page.click('.sheet >> text=다시 고르기'); await page.waitForSelector('.member-card--now'); await page.waitForTimeout(300);
+    console.log('repick tags:', await page.$$eval('.member-card__tag', (t) => t.map((x) => x.textContent)));
+    await page.click('.modal .member-card:not(.member-card--now) >> nth=0'); await page.waitForTimeout(200); await shot('11-4-repick');
+    await page.click('.modal__foot button'); await page.waitForTimeout(400);
+    const after = await page.$eval('.me-label', (e) => e.closest('.friend').querySelector('b').textContent);
+    console.log('repick me:', before, '->', after); await shot('11-5-repicked');
+    await page.click('[aria-label="내 프로필 보기"]'); await page.click('.friend-pop__repick'); await page.click('.sheet >> text=다시 고르기'); await page.waitForSelector('.member-card--now');
+    await page.click(`.modal .member-card:has-text("${before}")`); await page.click('.modal__foot button'); await page.waitForTimeout(400);
+  }
   await page.click('[aria-label="내 프로필 수정"]'); await page.waitForSelector('.modal'); await shot('11-1-profile');
   await page.click('[aria-label="프로필 사진 바꾸기"]'); await page.waitForSelector('.char-grid'); await shot('11-2-picker');
   console.log('taken chars:', await page.$$eval('.char--taken', (r) => r.length));
