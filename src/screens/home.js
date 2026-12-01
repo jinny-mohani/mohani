@@ -2,8 +2,7 @@
 import { html } from '../vendor/preact-htm.js';
 import { Dialog, Icon } from '../ui/components.js';
 import { go } from '../router.js';
-import { openOverlay, replaceOverlay } from '../overlay.js';
-import { getState } from '../store.js';
+import { openOverlay } from '../overlay.js';
 import { ddayText, formatDay, nightsLabel } from '../date.js';
 import { activeMembers, profileSrc } from '../members.js';
 import { TripSettings } from './trip-settings.js';
@@ -24,19 +23,12 @@ function Character({ member, height = 84 }) {
 
 /** 03-8 친구 프로필 (팝업) */
 export function FriendProfile({ member }) {
-  const isMe = member.id === getState().me;
-  // 내 프로필이면 아래에 '프로필 다시 고르기' (입장할 때 잘못 고른 경우, 12.01)
-  const repick = async () => {
-    const { RepickConfirm } = await import('./profile.js');
-    replaceOverlay(html`<${RepickConfirm} />`);
-  };
   return html`<${Dialog} label=${member.name + ' 프로필'}>
     <div class="friend-pop">
       <${Character} member=${member} height=${150} />
       <h2>${member.name}</h2>
       ${member.relation && html`<span class="friend-pop__rel">${member.relation}</span>`}
       ${member.intro && html`<p>${member.intro}</p>`}
-      ${isMe && html`<button class="friend-pop__repick" onClick=${repick}>내가 아니에요 · <u>프로필 다시 고르기</u></button>`}
     </div>
   <//>`;
 }
