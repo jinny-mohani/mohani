@@ -174,7 +174,9 @@ const data = {
   await page.click('.dialog [aria-label="닫기"]'); await page.waitForTimeout(200);
   await page.click('[aria-label="여행 설정"]'); await page.waitForSelector('.modal');
   await pickRange('여행 날짜', 19, 20); await shot('03-4-settings');
-  await page.click('text=최근 삭제한 항목'); await page.waitForTimeout(500); await shot('03-7-deleted');
+  await page.click('text=최근 삭제한 항목'); await page.waitForTimeout(400); // 날짜를 고친 상태 → 묻는 시트 (12.01)
+  console.log('dirty settings asks:', await page.textContent('.sheet h2').catch(() => 'none')); await shot('03-4-1-unsaved');
+  await page.click('text=그냥 이동'); await page.waitForTimeout(500); await shot('03-7-deleted');
   console.log('deleted url:', page.url(), 'items:', await page.$$eval('.deleted-row', (r) => r.length));
   await page.click('.pill-btn >> nth=0'); await page.waitForTimeout(300);
   console.log('after restore items:', await page.$$eval('.deleted-row', (r) => r.length));

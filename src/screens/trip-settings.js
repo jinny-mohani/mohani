@@ -1,7 +1,7 @@
 // 03-4 홈 › 여행 설정 (전체 화면 팝업) — 멤버 누구나 고칠 수 있어요
 import { html, useState } from '../vendor/preact-htm.js';
-import { Button, Icon, Modal, TextField, FormError, FieldLabel } from '../ui/components.js';
-import { closeOverlay } from '../overlay.js';
+import { Button, Icon, Modal, Sheet, TextField, FormError, FieldLabel } from '../ui/components.js';
+import { closeOverlay, closeAllOverlays, openOverlay } from '../overlay.js';
 import { getState, saveRow, uploadPhoto, refresh } from '../store.js';
 import { go } from '../router.js';
 import { tripDays } from '../date.js';
@@ -27,6 +27,17 @@ export function TripSettings() {
   const preview = { startDate, endDate };
   const days = tripDays(preview);
   const oldDays = tripDays(trip);
+  // 고친 게 있는데 '최근 삭제한 항목'으로 가면 묻고 가기 (12.01 사용성 점검: 고치던 내용이 그냥 사라졌음)
+  const dirty = !!cover || title !== (trip.title || '') || destination !== (trip.destination || '') || startDate !== (trip.startDate || '') || endDate !== (trip.endDate || '');
+  const toDeleted = () => {
+    if (!dirty) return closeOverlay(() => go('/home/deleted'));
+    openOverlay(html`<${Sheet} title="고친 내용을 저장하지 않았어요" footer=${html`<div class="modal__foot--split">
+        <${Button} variant="secondary" class="btn btn--secondary btn--wide" onClick=${() => closeAllOverlays(() => go('/home/deleted'))}>그냥 이동하기<//>
+        <${Button} onClick=${() => closeOverlay()}>계속 고치기<//>
+      </div>`}>
+      <p class="lead" style="margin-top:-8px">최근 삭제한 항목으로 가면 여행 설정에서 고친 내용이 사라져요.</p>
+    <//>`);
+  };
 
   const pickCover = async (e) => {
     const file = e.currentTarget.files && e.currentTarget.files[0];
@@ -99,7 +110,7 @@ export function TripSettings() {
           <button class="setting-row" onClick=${() => copyText(inviteUrl(current))}>
             <${Icon} name="link" size=${20} /><span>초대 링크 복사</span><${Icon} name="copy" size=${18} />
           </button>
-          <button class="setting-row" onClick=${() => closeOverlay(() => go('/home/deleted'))}>
+          <button class="setting-row" onClick=${toDeleted}>
             <${Icon} name="trash-2" size=${20} /><span>최근 삭제한 항목</span>
             <em>${deletedCount}</em><${Icon} name="chevron-right" size=${18} />
           </button>
