@@ -124,7 +124,7 @@ function ProfilePicker({ current, photo, onPick }) {
             ${taken && html`<span class="char__lock"><${Icon} name="lock" size=${12} stroke=${2} /></span>`}
             ${on && html`<span class="char__check"><${Icon} name="check" size=${12} stroke=${2.5} /></span>`}
           </span>
-          ${taken ? html`<span>${taken}</span><small>사용 중</small>` : on ? html`<b class="char__label">${String(current) === n ? '지금 내 사진' : '고른 사진'}</b>` : null /* '선택 가능' 글자는 뺌 (12.01) */}
+          ${taken ? html`<span class="char__taken">${taken} · 사용 중</span>` : on ? html`<b class="char__label">${String(current) === n ? '지금 내 사진' : '고른 사진'}</b>` : null /* '선택 가능' 글자는 뺌 (12.01) */}
         </button>`;
       })}
       <label class=${'char' + (ownPhoto ? ' char--on' : '')}>
