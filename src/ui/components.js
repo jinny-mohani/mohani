@@ -51,7 +51,7 @@ const FIELD_ICONS = [
   [/객실/, 'bed'],
   [/전화/, 'phone'],
   [/주차/, 'car'],
-  [/할 일/, 'checklist'],
+  [/할 일|챙길 짐/, 'checklist'],
 ];
 export function fieldIcon(title) {
   const t = String(title || '');

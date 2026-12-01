@@ -140,7 +140,8 @@ const data = {
   console.log('create_trip members:', JSON.stringify(posts.find((p) => p.action === 'create_trip').members.map((m) => m.name + (m.isOwner ? '*' : ''))));
   await page.click('text=나중에 보내기'); await page.waitForTimeout(600); await shot('02-1-invite-sheet');
   console.log('after later url:', page.url(), 'sheet:', !!(await page.$('.sheet')));
-  await page.click('[aria-label="닫기"]'); await page.waitForTimeout(300); await shot('02-trips');
+  await page.click('[aria-label="닫기"]'); await page.waitForTimeout(300); console.log('after later home:', !!(await page.$('.home-hero')));
+  await page.goto(B + '#/trips'); await page.waitForTimeout(600); await shot('02-trips');
   // 다른 여행(초대받은 여행)으로: 01 프로필 선택
   await page.goto(B + '?t=CODE'); await page.waitForSelector('.member-grid'); await shot('01-profile');
   await page.click('.member-card >> nth=1'); await shot('01-1-selected');

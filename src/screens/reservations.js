@@ -163,7 +163,7 @@ export function ReservationDetail({ data, id }) {
         ${r.mapUrl && html`<a class="round-btn round-btn--point" href=${r.mapUrl} target="_blank" rel="noopener" aria-label="구글 지도에서 보기"><${Icon} name="map" size=${20} /></a>`}
         ${r.address && html`<button class="round-btn round-btn--point" aria-label="주소 복사" onClick=${() => copyText(r.address, '주소를 복사했어요')}><${Icon} name="copy" size=${20} /></button>`}
         <button class="round-btn round-btn--point" aria-label="공유" onClick=${share}><${Icon} name="share-2" size=${20} /></button>
-        <button class="pill-point" onClick=${addToSchedule}>일정등록</button>
+        <button class="pill-point" onClick=${addToSchedule}>${data.schedule.some((s) => !s.deleted && s.placeId === r.id) ? '다른 날 추가' : '일정등록'}</button>
       </div>
       <${ScheduleBoxes} data=${data} targetId=${r.id} name=${r.title} />
       ${r.memo && html`<p class="pd-memo"><${Icon} name="memo" size=${16} /><span>${r.memo}</span></p>`}

@@ -521,3 +521,6 @@ button.status::after { content: ''; position: absolute; inset: -8px; } /* 터치
 /* 프로필 그림이 뜨면 뒤의 이름 첫 글자·회색 동그라미를 숨겨요 — 배경이 투명한 PNG를 올려도 글자가 비쳐 보이지 않게 (11.28) */
 .is-loaded > .avatar__initial, .is-loaded > .character__fallback { visibility: hidden; }
 .avatar.is-loaded { background: transparent; }
+
+/* 아래에서 올라온 시트가 열려 있으면 알림을 화면 위쪽(어두운 부분)에 — 시트 안의 칩·입력칸을 가리지 않게 (12.01 사용성 점검) */
+body:has(.sheet) .toast { top: calc(16px + var(--safe-top)); bottom: auto !important; } /* 추가 버튼 화면의 알림 위치(#app:has(.fab))보다 앞서게 */

@@ -224,8 +224,18 @@ export function ScheduleForm({ day, row, placeId }) {
   const isEdit = !!(row && row.id);
   const { data } = getState();
   const days = tripDays(data.trip);
+  // 이미 일정에 들어 있는 장소면 그 장소가 없는 첫 날로 (같은 날에 두 번 들어가지 않게, 12.01)
+  const daysWith = (pid) => new Set(data.schedule.filter((s) => !s.deleted && pid && s.placeId === pid && (!row || s.id !== row.id)).map((s) => Number(s.day)));
+  const startDay = (() => {
+    const d = Number(row ? row.day : day) || 1;
+    if (row || !placeId) return d;
+    const used = daysWith(placeId);
+    if (!used.has(d)) return d;
+    for (let i = 1; i <= days; i++) if (!used.has(i)) return i;
+    return d;
+  })();
   const [f, setF] = useState({
-    day: Number(row ? row.day : day) || 1,
+    day: startDay,
     time: (row && row.time) || '',
     placeId: (row && row.placeId) || placeId || '',
     placeName: (row && row.placeName) || '',
@@ -267,7 +277,7 @@ export function ScheduleForm({ day, row, placeId }) {
     <div class="form">
       <${ChipField} title="날짜" value=${f.day} onChange=${set('day')}
         options=${Array.from({ length: days }, (_, i) => ({ value: i + 1, label: 'Day ' + (i + 1) }))}
-        help=${formatDay(dayDate(data.trip, f.day))} />
+        help=${formatDay(dayDate(data.trip, f.day)) + (daysWith(f.placeId).has(Number(f.day)) ? ' · 이 날에 이미 들어 있어요' : '')} />
       <div class="field">
         <${FieldLabel}>장소<//>
         ${place
@@ -314,7 +324,7 @@ function PlacePicker({ kind = 'place', selected, onPick }) {
 
   const newPlace = async () => {
     const { PlaceForm } = await import('./places.js');
-    replaceOverlay(html`<${PlaceForm} />`);
+    replaceOverlay(html`<${PlaceForm} onSaved=${onPick} />`);
   };
 
   return html`<${Sheet} title=${what + ' 선택'} footer=${html`<${Button} disabled=${!pick} onClick=${() => { onPick(pick); closeOverlay(); }}>선택 완료<//>`}>

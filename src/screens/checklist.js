@@ -50,7 +50,7 @@ export function ChecklistSheet({ row, group }) {
         help=${personal ? '개인 항목은 친구들 화면에 안 보여요' : '공통 항목은 친구 모두에게 보여요'} />
       ${personal && html`<${ChipField} title="종류" value=${f.mine} onChange=${set('mine')}
         options=${[{ value: MY_PACK, label: '짐' }, { value: MY_TODO, label: '할 일' }]} />`}
-      <${TextField} title="할 일" placeholder=${personal ? (f.mine === MY_PACK ? '예) 원피스 3벌, 고데기' : '예) 유심 사기') : '예) 버스투어 예약'}
+      <${TextField} title=${personal && f.mine === MY_PACK ? '챙길 짐' : '할 일'} placeholder=${personal ? (f.mine === MY_PACK ? '예) 원피스 3벌, 고데기' : '예) 유심 사기') : '예) 버스투어 예약'}
         value=${f.title} maxLength="40" onInput=${set('title')} />
       ${!personal && html`<${ChipField} title="담당" value=${f.assignee} onChange=${set('assignee')}
         options=${[{ value: '각자', label: '각자' }, ...members.map((m) => ({ value: m.id, label: m.name }))]}

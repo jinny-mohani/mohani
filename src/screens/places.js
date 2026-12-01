@@ -130,7 +130,7 @@ export function PlaceDetail({ data, id }) {
       ${p.address && html`<button class="round-btn round-btn--point" aria-label="주소 복사" onClick=${() => copyText(p.address, '주소를 복사했어요')}><${Icon} name="copy" size=${20} /></button>`}
       <button class="round-btn round-btn--point" aria-label="공유" onClick=${share}><${Icon} name="share-2" size=${20} /></button>
       ${tel && html`<a class="round-btn round-btn--point" href=${'tel:' + tel} aria-label=${'전화 걸기 ' + p.phone}><${Icon} name="phone" size=${20} /></a>`}
-      <button class="pill-point" onClick=${addToSchedule}>일정등록</button>
+      <button class="pill-point" onClick=${addToSchedule}>${data.schedule.some((s) => !s.deleted && s.placeId === p.id) ? '다른 날 추가' : '일정등록'}</button>
     </div>
     <${ScheduleBoxes} data=${data} targetId=${p.id} name=${p.name} />
     ${p.memo && html`<p class="pd-memo"><${Icon} name="memo" size=${16} /><span>${p.memo}</span></p>`}
@@ -150,7 +150,7 @@ function splitRange(s) {
 }
 
 /** 09-1 장소 등록 (새로 쓰기 · 수정 공용) — 모든 카테고리가 같은 화면 */
-export function PlaceForm({ row, category }) {
+export function PlaceForm({ row, category, onSaved }) {
   const isEdit = !!(row && row.id);
   const r = row || {};
   const [open1, close1] = splitRange(r.hours);
@@ -193,9 +193,10 @@ export function PlaceForm({ row, category }) {
         parking: f.parking.trim(),
       };
       if (isEdit) out.id = row.id;
-      saveLater('places', out, isEdit ? row.updatedAt : undefined, f.photos);
+      const saved = saveLater('places', out, isEdit ? row.updatedAt : undefined, f.photos);
       closeOverlay();
-      if (!isEdit) toast(`'${out.name}' 등록했어요`);
+      if (onSaved) onSaved(saved.id); // 일정 추가 중 '새 장소 등록하기'로 만들면 바로 그 장소가 골라져요 (12.01)
+      if (!isEdit) toast(onSaved ? `'${out.name}' 등록하고 골랐어요` : `'${out.name}' 등록했어요`);
     } catch (e) {
       setError((e.message || '저장 안 됨') + ' · 다시 시도해 주세요');
       setBusy(false);

@@ -4,7 +4,7 @@ import { Avatar, Button, Icon, Modal, Sheet, TextField, FormError, FieldLabel } 
 import { openOverlay, closeOverlay, closeAllOverlays, replaceOverlay } from '../overlay.js';
 import { createTrip, saveRow, uploadPhoto, enterFromUrl } from '../store.js';
 import { replace } from '../router.js';
-import { randomCharacter } from '../members.js';
+import { randomCharacter, josa } from '../members.js';
 import { resizeImage } from '../image.js';
 import { inviteUrl, copyText, shareInvite } from '../share.js';
 import { MemberAddSheet } from './member-add.js';
@@ -158,10 +158,10 @@ export function TripCreated({ trip }) {
   const later = () => {
     // 팝업을 닫으면 만들기 전 주소로 돌아가므로, 새 여행 코드를 주소에 다시 붙여요
     if (shared) return closeAllOverlays(() => { enterFromUrl(); replace('/home'); });
-    // 아직 안 보냈으면 여행 목록에서 한 번 더 안내 (02-1)
+    // 아직 안 보냈으면 방금 만든 여행의 홈으로 들어가서 한 번 더 안내 (02-1 · 12.01: 여행 목록 대신 홈으로)
     closeAllOverlays(() => {
       enterFromUrl();
-      replace('/trips');
+      replace('/home');
       setTimeout(() => openOverlay(html`<${InviteSheet} trip=${trip} />`), 50);
     });
   };
@@ -169,7 +169,7 @@ export function TripCreated({ trip }) {
     <div class="full" style="min-height:100%">
       <div class="done-hero">
         <span class="done-hero__icon"><${Icon} name="check" size=${32} stroke=${2} /></span>
-        <h1>${trip.title}을<br />만들었어요</h1>
+        <h1>${josa(trip.title, '을', '를')}<br />만들었어요</h1>
         <p>친구들에게 링크를 보내면<br /><em>바로 들어와서 함께 쓸 수 있어요</em></p>
         <p class="done-hero__sub">여행 멤버에게만 보내 주세요.</p>
       </div>
