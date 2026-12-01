@@ -124,14 +124,14 @@ function ProfilePicker({ current, photo, onPick }) {
             ${taken && html`<span class="char__lock"><${Icon} name="lock" size=${12} stroke=${2} /></span>`}
             ${on && html`<span class="char__check"><${Icon} name="check" size=${12} stroke=${2.5} /></span>`}
           </span>
-          ${taken ? html`<span>${taken}</span><small>사용 중</small>` : on ? html`<b>${String(current) === n ? '지금 내 사진' : '고른 사진'}</b>` : html`<span>선택 가능</span>`}
+          ${taken ? html`<span>${taken}</span><small>사용 중</small>` : on ? html`<b class="char__label">${String(current) === n ? '지금 내 사진' : '고른 사진'}</b>` : null /* '선택 가능' 글자는 뺌 (12.01) */}
         </button>`;
       })}
       <label class=${'char' + (ownPhoto ? ' char--on' : '')}>
         <span class="char__img char__img--upload">
           ${ownPhoto ? html`<img src=${ownPhoto} alt="" style="border-radius:50%;object-fit:cover" />` : html`<${Icon} name="image-plus" size=${24} />`}
         </span>
-        <b>직접 등록</b>
+        ${ownPhoto ? html`<b class="char__label">고른 사진</b>` : html`<b>직접 등록</b>`}
         <input type="file" accept="image/*" class="sr-only" onChange=${upload} />
       </label>
     </div>
