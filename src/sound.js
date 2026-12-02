@@ -88,9 +88,6 @@ export const sfx = {
     hiss(t, 0.16, "bandpass", 2000, 4500, 1.4, 0.15, 0.05);
     tone(t + 0.02, D6, 450, 0.24, 0.22);
     bell(t + 0.2, A5, 0.22, 0.05); },
-  // 메뉴 이동 '톡'
-  tap(){ if (!ac()) return; const t = now();
-    tone(t, 1100, 800, 0.07, 0.12, "triangle", 0.006); },
   // 스티커 팝업 열림 '퐁'
   pop(){ if (!ac()) return; const t = now();
     tone(t, 440, 820, 0.13, 0.15); },

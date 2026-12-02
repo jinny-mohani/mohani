@@ -617,7 +617,6 @@ function showToast(msg){ toast.textContent = msg; toast.classList.add("on"); cle
 document.querySelectorAll(".gnb-hit").forEach(b => b.onclick = () => {
   const g = b.dataset.go;
   if (!user) return showToast("먼저 로그인해 주세요");
-  sfx.tap();
   if (g === "soon") return showToast(`${b.getAttribute("aria-label")} 화면은 다음 단계에서 만들어요`);
   if (g === "rec") return openRec(recPage);
   if (g === "intro") return openIntro(introPage);
