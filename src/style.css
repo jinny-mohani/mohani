@@ -181,6 +181,11 @@ body.booting #stage{visibility:hidden}     /* 로그인 여부를 확인하는 �
 .lg-legal a{color:#6f5fb0}
 #logout{position:absolute;left:24px;top:16px;height:30px;padding:3px 14px 0;border:0;border-radius:15px;background:rgba(255,252,242,.7);
   color:#6f5fb0;font:14px 'Jua',sans-serif;cursor:pointer}
+#soundBtn{position:absolute;left:106px;top:16px;height:30px;padding:3px 14px 0;border:0;border-radius:15px;background:rgba(255,252,242,.7);
+  color:#6f5fb0;font:14px 'Jua',sans-serif;cursor:pointer}
+#soundBtn.off{color:#a59cc2}
+#soundBtn{display:flex;align-items:center;gap:5px}
+#soundBtn .ic{width:17px;height:17px;margin-top:-3px}
 
 /* ---- 확인 팝업 (로그아웃 등) ---- */
 #askDim{position:absolute;z-index:70;inset:-100vmax;background:rgba(60,45,110,.32);display:none}
@@ -208,7 +213,7 @@ body.booting #stage{visibility:hidden}     /* 로그인 여부를 확인하는 �
 .gd span{font:12.5px 'Jua',sans-serif;color:#fffcf2;white-space:nowrap;text-shadow:0 1px 2px rgba(90,75,140,.35)}
 .gd b{font-weight:400;display:inline-block;min-width:18px;padding:1px 4px 0;border-radius:6px;background:#fffcf2;color:#8b74c9;text-shadow:none}
 /* 내 소개 손글씨: 왼쪽 카드 위 */
-#stage.v-me #tools{display:flex;left:132px}
+#stage.v-me #tools{display:flex;left:192px}
 #meInk{z-index:2}
 /* 나의 감정 기록 설명 문구 (피그마 배경의 문구를 지우고 글자로 넣음) */
 .me-sub{position:absolute;font:13.5px/18px 'Jua',sans-serif;color:#fff;white-space:nowrap;pointer-events:none}

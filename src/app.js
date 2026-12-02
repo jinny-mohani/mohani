@@ -1,6 +1,7 @@
 import stickersJson from "./stickers.json";
 import { supabase } from "./supabase.js";
 import { registerSW } from "virtual:pwa-register";
+import { sfx, soundOn, setSound } from "./sound.js";
 
 // 오프라인용 서비스워커 (새 버전이 배포되면 다음에 열 때 자동으로 바뀐다)
 if ("serviceWorker" in navigator) registerSW({ immediate: true });
@@ -198,11 +199,14 @@ function openSheet(key, type = "main", idx = 0){
   document.getElementById("holdTip").hidden = view !== "month";
   hint.textContent = sel ? `지금 붙은 스티커: ${BY_ID[sel].name}` : "스티커를 누르면 바로 붙어요";
   drawStickers();
+  sfx.pop();
   dim.classList.add("on");
 }
 function closeSheet(){ dim.classList.remove("on"); target = null; }
 function apply(id){
   const { key, type, idx } = target;
+  const prev = curSel();
+  if (id && id !== prev) sfx.stick(); else if (!id && prev) sfx.peel();
   if (type === "main"){ if (id) data[key] = id; else delete data[key]; save(key); }
   closeSheet();
   if (view === "month") render(); else renderDay();
@@ -296,7 +300,7 @@ async function renderDay(force = false){
     if (changed || force) await loadInk(pg);
   }
 }
-function turn(el, dir){ el.classList.remove("turn-next", "turn-prev"); void el.offsetWidth; el.classList.add(dir > 0 ? "turn-next" : "turn-prev"); }
+function turn(el, dir){ sfx.flip(); el.classList.remove("turn-next", "turn-prev"); void el.offsetWidth; el.classList.add(dir > 0 ? "turn-next" : "turn-prev"); }
 function dayStep(dir){ commitAll(); dayKey = keyAdd(dayKey, 2 * dir); openDay(dayKey); turn(dayView, dir); }
 document.getElementById("prevDay").onclick = () => dayStep(-1);
 document.getElementById("nextDay").onclick = () => dayStep(1);
@@ -448,11 +452,11 @@ function openRec(n){
   commitAll(); recPage = n; document.body.className = "rec"; setView("rec"); renderRec();
 }
 function recStep(dir){ const n = recPage + dir; if (n < 1 || n > 3) return turnEdge(dir); openRec(n); turn(recView, dir); }
-function turnEdge(dir){ showToast(dir > 0 ? "마지막 쪽이에요" : "첫 쪽이에요"); }
+function turnEdge(dir){ sfx.bump(); showToast(dir > 0 ? "마지막 쪽이에요" : "첫 쪽이에요"); }
 document.getElementById("recPrev").onclick = () => recStep(-1);
 document.getElementById("recNext").onclick = () => recStep(1);
 // 화면 어디서든 스와이프: 일간은 이틀씩, 감정 기록은 한 쪽씩, 월간은 한 달씩
-function monthStep(dir){ const n = cur === "2026-11" ? "2026-12" : "2026-11"; if ((dir > 0) !== (cur === "2026-11")) return showToast(dir > 0 ? "12월이 마지막이에요" : "11월이 처음이에요"); showMonth(n); turn(monthView, dir); }
+function monthStep(dir){ const n = cur === "2026-11" ? "2026-12" : "2026-11"; if ((dir > 0) !== (cur === "2026-11")) return sfx.bump(), showToast(dir > 0 ? "12월이 마지막이에요" : "11월이 처음이에요"); showMonth(n); turn(monthView, dir); }
 attachSwipe(stage,
   () => view === "day" ? dayStep(-1) : view === "rec" ? recStep(-1) : view === "intro" ? introStep(-1) : view === "memo" ? memoStep(-1) : view === "month" ? monthStep(-1) : null,
   () => view === "day" ? dayStep(1) : view === "rec" ? recStep(1) : view === "intro" ? introStep(1) : view === "memo" ? memoStep(1) : view === "month" ? monthStep(1) : null);
@@ -586,7 +590,7 @@ function memoStep(dir){
   if (n < 0) return turnEdge(-1);
   if (n >= memo.pages.length){
     const cur = memo.pages[memoIdx];
-    if (!cur.text && !cur.ink) return showToast("이 장을 먼저 써야 새 장이 생겨요");
+    if (!cur.text && !cur.ink) return sfx.bump(), showToast("이 장을 먼저 써야 새 장이 생겨요");
     memo.pages.push(newMemoPage(cur.type));
     saveMemo(memo.pages[memo.pages.length - 1]); showToast("새 메모 장을 만들었어요");
   }
@@ -613,6 +617,7 @@ function showToast(msg){ toast.textContent = msg; toast.classList.add("on"); cle
 document.querySelectorAll(".gnb-hit").forEach(b => b.onclick = () => {
   const g = b.dataset.go;
   if (!user) return showToast("먼저 로그인해 주세요");
+  sfx.tap();
   if (g === "soon") return showToast(`${b.getAttribute("aria-label")} 화면은 다음 단계에서 만들어요`);
   if (g === "rec") return openRec(recPage);
   if (g === "intro") return openIntro(introPage);
@@ -847,6 +852,11 @@ function ask({ icon, title, msg = "", ok = "확인", no = "취소", warn = false
     askDim.onclick = e => { if (e.target === askDim) done(false); };
   });
 }
+// 소리 켜기/끄기 (기기에 기억)
+const soundBtn = document.getElementById("soundBtn");
+function drawSound(){ const v = soundOn(); soundBtn.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/>${v ? '<path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>' : '<path d="m22 9-6 6"/><path d="m16 9 6 6"/>'}</svg>소리`; soundBtn.classList.toggle("off", !v); soundBtn.setAttribute("aria-pressed", String(v)); }
+soundBtn.onclick = () => { setSound(!soundOn()); drawSound(); if (soundOn()) sfx.tap(); showToast(soundOn() ? "효과음을 켰어요" : "효과음을 껐어요"); };
+drawSound();
 document.getElementById("logout").onclick = async () => {
   if (!await ask({ icon: "neg01", title: "로그아웃할까요?", msg: "일기는 안전하게 저장돼 있어요.\n다시 로그인하면 그대로 볼 수 있어요.", ok: "로그아웃" })) return;
   showToast("일기를 저장하는 중이에요…");
