@@ -20,12 +20,25 @@ function ac(){
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === "suspended") ctx.resume();
+  // iOS: 'suspended'(처음) 뿐 아니라 'interrupted'(화면을 껐다 켬·다른 앱 다녀옴)도 있다 → running이 아니면 깨운다
+  if (ctx.state !== "running") ctx.resume().catch(() => {});
   return ctx;
 }
-// iOS는 사용자가 화면을 만질 때만 소리를 켤 수 있어서, 만질 때마다 깨워 둔다(이미 켜져 있으면 아무 일 없음)
-const wake = () => { if (on) ac(); };
-addEventListener("pointerdown", wake, true); addEventListener("touchend", wake, true);
+// iOS는 '손을 뗄 때(touchend)·클릭' 순간에만 소리를 허락한다. 그 순간 무음 소리를 한 번 틀어 잠금을 확실히 푼다.
+// (pointerdown/touchstart 순간은 허락이 안 돼서, 예전 코드는 잠금이 안 풀린 채로 남을 수 있었다)
+function unlock(){
+  if (!on) return;
+  const c = ac(); if (!c) return;
+  if (c.state === "running" && unlocked) return;
+  try {
+    const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050);
+    s.connect(c.destination); s.start(0);
+    unlocked = true;
+  } catch {}
+}
+let unlocked = false;
+for (const ev of ["touchend", "click", "keydown"]) addEventListener(ev, unlock, true);
+document.addEventListener("visibilitychange", () => { if (document.hidden) unlocked = false; });
 
 function env(g, t, peak, a, d){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
 function hiss(t, dur, type, f0, f1, q, peak, a){
@@ -74,4 +87,7 @@ export function setSound(v){
   on = !!v;
   try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
   if (!on && ctx) ctx.suspend();
+  if (on) { unlocked = false; unlock(); }   // 켜기 버튼을 누른 그 순간에 잠금도 푼다
 }
+// 진단용: 지금 소리 장치 상태 (running이면 정상)
+export function soundState(){ return ctx ? ctx.state : "none"; }

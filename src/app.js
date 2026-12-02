@@ -1,7 +1,7 @@
 import stickersJson from "./stickers.json";
 import { supabase } from "./supabase.js";
 import { registerSW } from "virtual:pwa-register";
-import { sfx, soundOn, setSound } from "./sound.js";
+import { sfx, soundOn, setSound, soundState } from "./sound.js";
 
 // 오프라인용 서비스워커 (새 버전이 배포되면 다음에 열 때 자동으로 바뀐다)
 if ("serviceWorker" in navigator) registerSW({ immediate: true });
@@ -855,7 +855,13 @@ function ask({ icon, title, msg = "", ok = "확인", no = "취소", warn = false
 // 소리 켜기/끄기 (기기에 기억)
 const soundBtn = document.getElementById("soundBtn");
 function drawSound(){ const v = soundOn(); soundBtn.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/>${v ? '<path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/>' : '<path d="m22 9-6 6"/><path d="m16 9 6 6"/>'}</svg>소리`; soundBtn.classList.toggle("off", !v); soundBtn.setAttribute("aria-pressed", String(v)); }
-soundBtn.onclick = () => { setSound(!soundOn()); drawSound(); if (soundOn()) sfx.tap(); showToast(soundOn() ? "효과음을 켰어요" : "효과음을 껐어요"); };
+soundBtn.onclick = () => {
+  setSound(!soundOn()); drawSound();
+  if (!soundOn()) return showToast("효과음을 껐어요");
+  sfx.stick();
+  // 소리 장치가 아직 막혀 있으면 상태를 같이 보여 준다 (문제 찾기용)
+  setTimeout(() => { const st = soundState(); showToast(st === "running" ? "효과음을 켰어요" : `효과음을 켰어요 (소리 장치: ${st})`); }, 150);
+};
 drawSound();
 document.getElementById("logout").onclick = async () => {
   if (!await ask({ icon: "neg01", title: "로그아웃할까요?", msg: "일기는 안전하게 저장돼 있어요.\n다시 로그인하면 그대로 볼 수 있어요.", ok: "로그아웃" })) return;
