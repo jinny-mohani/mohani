@@ -26,6 +26,8 @@ BOLD = ['widget', 'airplane', 'map-point', 'calendar', 'clock-circle', 'cup-hot'
   'user', 'user-circle', 'shop', 'buildings', 'armchair', 'clipboard-text', 'pen', 'gallery', 'map', 'bus',
   'users-group-rounded', 'wallet', 'ruler', 'bed', 'ticket', 'phone', 'car', 'tag', 'global', 'checklist',
   'trash-bin-minimalistic', 'pause-circle']  # 11.22: 고르기 팝업 아이콘 칸
+# 앱 이름이 Solar 이름과 다른 채운 아이콘 (12.03 상세 화면 동그란 버튼: 공유)
+BOLD_ALIAS = {'share-2': 'share'}
 
 # 피그마에서 직접 그린 아이콘 (Solar 아님): 입력칸·접기의 작은 화살표 ico/chevron-down·up (18px 기준 10.5×5.5, 선 1.4)
 CUSTOM = {
@@ -54,6 +56,6 @@ out = ("// Solar 아이콘 (480 Design, CC BY 4.0 — https://www.figma.com/comm
        "// 하단 탭 선택 상태(채운 아이콘)\n"
        f"export const FILLED = {obj((k, body(MAP[k] + '-bold', False)) for k in TAB_FILLED)};\n\n"
        "// 채운 작은 아이콘 (Icon bold) — 입력 제목, 장소 정보 줄\n"
-       f"export const BOLD = {obj((k, body(k + '-bold', False)) for k in BOLD)};\n")
+       f"export const BOLD = {obj([(k, body(k + '-bold', False)) for k in BOLD] + [(k, body(v + '-bold', False)) for k, v in BOLD_ALIAS.items()])};\n")
 open('src/ui/icons.js', 'w').write(out)
 print('ok', len(MAP))
