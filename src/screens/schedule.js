@@ -47,6 +47,14 @@ export function placeLine(p) {
   return [p.category, hours].filter(Boolean).join(' · ');
 }
 
+/** 날짜 줄: 12월 19일 (토) */
+function longDay(ymd) {
+  const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return `${+m[2]}월 ${+m[3]}일 (${'일월화수목금토'[d.getDay()]})`;
+}
+
 /** 그날 일정 + 그날 예약을 시간에 맞춰 사이사이에 끼워 넣어요 */
 function timeline(data, day) {
   const items = data.schedule.filter((s) => !s.deleted && Number(s.day) === day && !targetGone(data, s)).sort(byOrder);
@@ -82,21 +90,36 @@ export function Schedule({ data, query }) {
   const { rows } = timeline(data, day);
 
   const add = () => openOverlay(html`<${ScheduleForm} day=${day} />`);
+  // 12.03: 손잡이는 '순서 바꾸기'를 눌렀을 때만 (평소엔 일정 확인에 집중)
+  const [editDay, setEditDay] = useState(0);
+  const editing = editDay === day && rows.length > 0;
+  const ctl = useRef(null);
+  const done = () => {
+    if (ctl.current) ctl.current.commit();
+    setEditDay(0);
+  };
 
   return html`<main class="screen">
     <header class="big-title"><h1>일정</h1></header>
-    <${Fab} label="일정 추가" onClick=${add} />
+    ${!editing && html`<${Fab} label="일정 추가" onClick=${add} />`}
     <div class="page">
       <div class="day-bar">
         <${ChipGroup}
           label="Day"
           value=${day}
           options=${Array.from({ length: days }, (_, i) => ({ value: i + 1, label: 'Day ' + (i + 1) }))}
-          onChange=${(v) => replace('/schedule?day=' + v)}
+          onChange=${(v) => { if (editing) done(); replace('/schedule?day=' + v); }}
         />
       </div>
+      <div class="day-head">
+        <h2>${longDay(dayDate(data.trip, day))}</h2>
+        ${rows.length > 0 && (editing
+          ? html`<button class="day-head__act day-head__act--done" onClick=${done}>완료</button>`
+          : html`<button class="day-head__act" onClick=${() => setEditDay(day)}>순서 바꾸기</button>`)}
+      </div>
+      ${editing && html`<p class="day-head__hint"><${Icon} name="grip-vertical" size=${16} />손잡이를 잡고 위아래로 끌어요</p>`}
       ${rows.length
-        ? html`<${Timeline} key=${day} data=${data} day=${day} rows=${rows} />`
+        ? html`<${Timeline} key=${day} data=${data} day=${day} rows=${rows} editing=${editing} ctl=${ctl} />`
         : html`<${Empty} icon="calendar-days" title=${`Day ${day} 일정이 없어요`} text="가고 싶은 곳을 순서대로 넣어 봐요."
             action=${html`<${Button} onClick=${add}>일정 추가<//>`} />`}
     </div>
@@ -107,7 +130,7 @@ export function Schedule({ data, query }) {
  *  수정은 줄을 눌러 들어간 상세 화면에서 (장소 → 장소 상세, 예약 → 예약 상세·항공권 시트, 직접 입력 → 일정 수정).
  *  예약에서 자동으로 들어온 줄도 옮길 수 있고, 옮기면 일정 항목으로 저장돼 그 자리에 고정돼요 */
 const rowKey = (x) => (x.kind === 'item' ? x.s.id : 'res:' + x.r.id);
-function Timeline({ data, day, rows }) {
+function Timeline({ data, day, rows, editing, ctl }) {
   const fresh = () => rows.map((x) => ({ key: rowKey(x), s: x.kind === 'item' ? x.s : null, r: x.kind === 'res' ? x.r : null }));
   const sig = rows.map((x) => rowKey(x) + (x.s ? x.s.updatedAt || '' : '')).join();
   const [list, setList] = useState(fresh);
@@ -116,16 +139,18 @@ function Timeline({ data, day, rows }) {
   const latest = useRef(list); // 끌기가 끝날 때 최신 순서를 쓰려고
   latest.current = list;
   const dragging = useRef(false);
-  const before = useRef('');
-  // 시트에서 새로 불러오면 목록도 새로 (끄는 중이 아닐 때)
+  const before = useRef(''); // '순서 바꾸기'를 누를 때의 순서
+  // 시트에서 새로 불러오면 목록도 새로 (순서를 바꾸는 중이 아닐 때)
   useEffect(() => {
-    if (!dragging.current) setList(fresh());
+    if (!dragging.current && !editing) setList(fresh());
   }, [sig]);
+  useEffect(() => {
+    if (editing) before.current = latest.current.map((x) => x.key).join();
+  }, [editing]);
 
   const start = (id) => (e) => {
     e.preventDefault();
     dragging.current = true;
-    before.current = latest.current.map((x) => x.key).join();
     setDragId(id);
     e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -146,15 +171,18 @@ function Timeline({ data, day, rows }) {
       setList(next);
     }
   };
-  const end = async () => {
+  const end = () => {
     if (!dragging.current) return;
     dragging.current = false;
     setDragId(null);
+  };
+  // '완료'를 누르면 한 번에 저장. 알림은 저장을 기다리지 않고 바로 띄워요 (12.03: 서버 응답을 기다리느라 늦게 떴음)
+  const commit = () => {
     const now = latest.current;
     if (now.map((x) => x.key).join() === before.current) return; // 바뀐 게 없음
-    const oldKeys = before.current.split(','); // 되돌리기용
+    const oldKeys = before.current.split(',');
     const code = getState().current;
-    try {
+    const saving = (async () => {
       // 자동 예약 줄은 일정 항목으로 저장한 뒤 순서를 매겨요
       const ids = [];
       for (const x of now) {
@@ -165,28 +193,27 @@ function Timeline({ data, day, rows }) {
         ids.push(id);
       }
       await api.reorder({ code, table: 'schedule', ids, day, by: myName() });
-      refresh();
-      // 12.03 사용성 점검 6번: 잘못 끌어도 바로 되돌릴 수 있게 (삭제 되돌리기와 같은 알림)
-      toast('순서를 바꿨어요', {
-        action: '되돌리기',
-        duration: 5000,
-        onAction: async () => {
-          const byKey = new Map(now.map((x) => [x.key, x]));
-          const back = oldKeys.map((k) => byKey.get(k)).filter(Boolean);
-          setList(back);
-          try {
-            await api.reorder({ code, table: 'schedule', ids: back.map((x) => x.s.id), day, by: myName() });
-            refresh();
-          } catch (e) {
-            toast('되돌리지 못했어요 · 다시 시도해 주세요');
-            refresh();
-          }
-        },
-      });
-    } catch (err) {
-      toast('순서를 저장하지 못했어요 · 다시 시도해 주세요');
-    }
+    })();
+    saving.then(() => refresh(), () => { toast('순서를 저장하지 못했어요 · 다시 시도해 주세요'); refresh(); });
+    // 12.03 사용성 점검 6번: 잘못 옮겨도 바로 되돌릴 수 있게 (삭제 되돌리기와 같은 알림)
+    toast('순서를 바꿨어요', {
+      action: '되돌리기',
+      duration: 5000,
+      onAction: async () => {
+        const byKey = new Map(now.map((x) => [x.key, x]));
+        const back = oldKeys.map((k) => byKey.get(k)).filter(Boolean);
+        setList(back);
+        try {
+          await saving;
+          await api.reorder({ code, table: 'schedule', ids: back.map((x) => x.s.id), day, by: myName() });
+        } catch (e) {
+          toast('되돌리지 못했어요 · 다시 시도해 주세요');
+        }
+        refresh();
+      },
+    });
   };
+  if (ctl) ctl.current = { commit };
   const keyMove = (i) => (e) => {
     // 키보드: 위/아래 화살표로 한 칸씩
     const k = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
@@ -194,19 +221,16 @@ function Timeline({ data, day, rows }) {
     e.preventDefault();
     const j = i + k;
     if (j < 0 || j >= list.length) return;
-    before.current = list.map((x) => x.key).join();
     const next = [...list];
     [next[i], next[j]] = [next[j], next[i]];
     setList(next);
     latest.current = next;
-    dragging.current = true;
-    end();
   };
-  const handle = (x, i, name) => html`<button class="reorder__handle" aria-label=${name + ' 순서 바꾸기'} onPointerDown=${start(x.key)} onKeyDown=${keyMove(i)}>
+  const handle = (x, i, name) => editing && html`<button class="reorder__handle" aria-label=${name + ' 순서 바꾸기'} onPointerDown=${start(x.key)} onKeyDown=${keyMove(i)}>
     <${Icon} name="grip-vertical" size=${20} /></button>`;
 
   let num = 0;
-  return html`<ol class="timeline" ref=${listRef} onPointerMove=${move} onPointerUp=${end} onPointerCancel=${end}>
+  return html`<ol class=${'timeline' + (editing ? ' timeline--editing' : '')} ref=${listRef} onPointerMove=${move} onPointerUp=${end} onPointerCancel=${end}>
     ${list.map((x, i) => {
       const last = i === list.length - 1;
       const drag = dragId === x.key ? ' tl--drag' : '';
