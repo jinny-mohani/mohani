@@ -237,7 +237,7 @@
 .sheet__head h2 { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-semibold); }
 .sheet__head .icon-btn { margin-right: -10px; flex-shrink: 0; }
 .sheet__body {
-  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; /* 12.03: 시트 안은 세로로만 — 폰에서 가로 스크롤바가 생기던 문제 */ overscroll-behavior: contain;
   padding: 4px var(--page-x) calc(var(--gap-xl) + var(--safe-bottom));
 }
 .sheet__body:has(+ .sheet__foot) { padding-bottom: var(--gap-m); }
