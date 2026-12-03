@@ -292,7 +292,7 @@ function Timeline({ data, day, rows, editing, ctl, onUndoable }) {
               <${Icon} name=${rr.type === '기타' ? OTHER_ICON[rr.subType] || 'ticket' : TYPE_ICON[rr.type]} size=${16} />
               <b>${rr.title}</b>${rr.type === '기타' && html`<${StatusLabel} status=${rr.status} />`}
             </span>
-            <span class="tl__sub">예약 정보에서 가져왔어요</span>
+            <span class="tl__sub">${placeLine(resAsPlace(rr))}</span>
           </button>
           ${side(x, i, rr.title)}
         </li>`;
@@ -365,7 +365,7 @@ export function ScheduleForm({ day, row, placeId }) {
 
   const footer = isEdit
     ? html`<div class="modal__foot--split">
-        <${Button} variant="secondary" onClick=${remove} disabled=${busy}>삭제<//>
+        <${Button} variant="delete" onClick=${remove} disabled=${busy}>삭제<//>
         <${Button} onClick=${save} disabled=${busy}>${busy ? '저장 중…' : '저장하기'}<//>
       </div>`
     : html`<${Button} onClick=${save} disabled=${busy}>${busy ? '저장 중…' : '저장하기'}<//>`;

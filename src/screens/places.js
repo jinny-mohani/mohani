@@ -207,7 +207,7 @@ export function PlaceForm({ row, category, onSaved }) {
 
   const footer = isEdit
     ? html`<div class="modal__foot--split">
-        <${Button} variant="secondary" onClick=${remove} disabled=${busy}>삭제<//>
+        <${Button} variant="delete" onClick=${remove} disabled=${busy}>삭제<//>
         <${Button} onClick=${save} disabled=${busy}>${busy ? '저장 중…' : '저장하기'}<//>
       </div>`
     : html`<${Button} onClick=${save} disabled=${busy}>${busy ? '저장 중…' : '저장하기'}<//>`;

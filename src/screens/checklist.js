@@ -40,7 +40,7 @@ export function ChecklistSheet({ row, group }) {
 
   const footer = isEdit
     ? html`<div class="modal__foot--split">
-        <${Button} variant="secondary" onClick=${remove}>삭제<//>
+        <${Button} variant="delete" onClick=${remove}>삭제<//>
         <${Button} onClick=${save}>저장하기<//>
       </div>`
     : html`<${Button} onClick=${save}>저장하기<//>`;

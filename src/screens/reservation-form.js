@@ -260,7 +260,7 @@ export function ReservationForm({ type, row }) {
   const title = (type === '기타' ? '기타 예약' : type) + (isEdit ? ' 수정' : ' 추가');
   const footer = isEdit
     ? html`<div class="modal__foot--split">
-        <${Button} variant="secondary" onClick=${remove} disabled=${busy}>삭제<//>
+        <${Button} variant="delete" onClick=${remove} disabled=${busy}>삭제<//>
         <${Button} onClick=${save} disabled=${busy}>저장하기<//>
       </div>`
     : html`<${Button} onClick=${save} disabled=${busy}>저장하기<//>`;

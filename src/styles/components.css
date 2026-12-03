@@ -59,6 +59,7 @@
 }
 .btn--primary { background: var(--color-point); color: var(--color-on-point); font-weight: var(--fw-bold); }
 .btn--secondary { background: var(--color-point-weak); color: var(--color-point); } /* 피그마 Button 보조: 글자 #10A66B (11.21 사용자 결정) */
+.btn--delete { background: var(--color-surface); color: var(--grey-800); } /* 12.03 사용성 점검 20번: 삭제는 회색 (고르기 팝업의 삭제 칸과 같게) */
 .btn:disabled { background: var(--color-surface); color: var(--color-disabled); font-weight: var(--fw-semibold); }
 .btn:active:not(:disabled) { opacity: 0.85; }
 /* 삭제처럼 작게 한 줄로 */
@@ -430,7 +431,7 @@ button.status::after { content: ''; position: absolute; inset: -8px; } /* 터치
   width: 28px; height: 28px; border-radius: var(--radius-full); background: rgba(0,0,0,.55); color: var(--white);
 }
 .modal__foot--split { display: flex; gap: var(--gap-s); }
-.modal__foot--split .btn--secondary { flex: 0 0 96px; }
+.modal__foot--split .btn--secondary, .modal__foot--split .btn--delete { flex: 0 0 96px; }
 .modal__foot--split .btn--secondary.btn--wide { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; } /* '일정에서 빼기'처럼 긴 글자 */
 
 /* 사진 전체 화면 미리보기 */

@@ -670,7 +670,7 @@ function setup() {
     const res = createTrip_({
       trip: { title: '샘플 여행', startDate: '2026-12-19', endDate: '2026-12-21', destination: '오사카' },
       members: [
-        { name: '지니', relation: '나', isOwner: true, profile: '1' },
+        { name: '지니', relation: '', isOwner: true, profile: '1' }, // 12.03: '나'는 친구 화면에 '개설자 · 나'로 보여 비움
         { name: '친구1', relation: '대학 친구', profile: '2' },
       ],
       by: '지니',
