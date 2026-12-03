@@ -48,7 +48,9 @@
   font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium);
   color: var(--color-text-weak);
 }
+.tabbar a .icon { color: var(--grey-400); } /* 12.03: 안 고른 탭 아이콘은 더 흐리게 (글자는 grey-600 그대로 — 읽히게) */
 .tabbar a[aria-current='page'] { color: var(--color-text); font-weight: var(--fw-semibold); }
+.tabbar a[aria-current='page'] .icon { color: var(--color-text); }
 
 /* ───── 버튼 ───── */
 .btn {
