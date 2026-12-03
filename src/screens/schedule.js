@@ -152,6 +152,7 @@ function Timeline({ data, day, rows }) {
     setDragId(null);
     const now = latest.current;
     if (now.map((x) => x.key).join() === before.current) return; // 바뀐 게 없음
+    const oldKeys = before.current.split(','); // 되돌리기용
     const code = getState().current;
     try {
       // 자동 예약 줄은 일정 항목으로 저장한 뒤 순서를 매겨요
@@ -165,6 +166,23 @@ function Timeline({ data, day, rows }) {
       }
       await api.reorder({ code, table: 'schedule', ids, day, by: myName() });
       refresh();
+      // 12.03 사용성 점검 6번: 잘못 끌어도 바로 되돌릴 수 있게 (삭제 되돌리기와 같은 알림)
+      toast('순서를 바꿨어요', {
+        action: '되돌리기',
+        duration: 5000,
+        onAction: async () => {
+          const byKey = new Map(now.map((x) => [x.key, x]));
+          const back = oldKeys.map((k) => byKey.get(k)).filter(Boolean);
+          setList(back);
+          try {
+            await api.reorder({ code, table: 'schedule', ids: back.map((x) => x.s.id), day, by: myName() });
+            refresh();
+          } catch (e) {
+            toast('되돌리지 못했어요 · 다시 시도해 주세요');
+            refresh();
+          }
+        },
+      });
     } catch (err) {
       toast('순서를 저장하지 못했어요 · 다시 시도해 주세요');
     }

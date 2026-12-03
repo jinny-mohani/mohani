@@ -45,7 +45,7 @@ export function saveLater(table, row, baseUpdatedAt, photos) {
       .catch(async (e) => {
         if (e.code === 'conflict') {
           const current = e.data && e.data.current;
-          const choice = await askConflict(current && current.updatedBy);
+          const choice = await askConflict(current && current.updatedBy, { table, mine: full, theirs: current });
           if (choice === 'mine') return attempt(true);
           syncing.count = Math.max(0, syncing.count - 1);
           await refresh(); // 상대 글로 두기: 시트 내용으로 바꿔요
@@ -88,7 +88,7 @@ export async function saveWithCheck(table, row, baseUpdatedAt) {
   } catch (e) {
     if (e.code !== 'conflict') throw e;
     const current = e.data && e.data.current;
-    const choice = await askConflict(current && current.updatedBy);
+    const choice = await askConflict(current && current.updatedBy, { table, mine: row, theirs: current });
     if (choice === 'mine') return saveRow(table, row, { force: true });
     await refresh();
     return null;

@@ -79,7 +79,7 @@ const data = {
       }
       if (body.action === 'save' && body.table === 'reservations' && body.row.id === 'r_2' && !body.force && !global.conflicted) {
         global.conflicted = true;
-        return route.fulfill({ json: { ok: false, error: 'conflict', message: '친구1님이 먼저 수정했어요.', current: { ...data.reservations[1], updatedBy: '친구1' } } });
+        return route.fulfill({ json: { ok: false, error: 'conflict', message: '친구1님이 먼저 수정했어요.', current: { ...data.reservations[1], memo: '조식 포함으로 바꿨어요', roomType: '트윈룸', updatedBy: '친구1' } } });
       }
       if (body.action === 'save' && body.table === 'reservations') {
         const row = { ...(data.reservations.find((r) => r.id === body.row.id) || {}), ...body.row, id: body.row.id || 'r_new', tripId: 't_1', ...base, updatedAt: new Date().toISOString() };
@@ -231,6 +231,10 @@ const data = {
   const h = await page.$$('.reorder__handle'); const b0 = await h[0].boundingBox(); const b2 = await h[2].boundingBox();
   await page.mouse.move(b0.x + 20, b0.y + 20); await page.mouse.down(); await page.mouse.move(b2.x + 20, b2.y + 40, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300);
   console.log('reorder posted:', JSON.stringify((posts.filter((p) => p.action === 'reorder').pop() || {}).ids));
+  // 12.03 사용성 점검 6번: 옮긴 뒤 '되돌리기' 알림
+  await page.waitForSelector('.toast >> text=순서를 바꿨어요'); await shot('08-4-1-reorder-undo');
+  await page.click('.toast >> text=되돌리기'); await page.waitForTimeout(400);
+  console.log('reorder undo posted:', JSON.stringify((posts.filter((p) => p.action === 'reorder').pop() || {}).ids));
   await page.click('[aria-label="일정 추가"]'); await page.waitForSelector('.modal'); await shot('08-1-schedule-form');
   await shot('08-1-schedule-form-kinds');
   await page.click('.pick-kinds >> text=숙소'); await page.waitForSelector('.sheet'); await shot('08-2-1-stay-picker');
