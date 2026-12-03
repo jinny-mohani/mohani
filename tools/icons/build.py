@@ -39,6 +39,8 @@ CUSTOM = {
   # 장소 상세 위쪽 흐림 버튼 (피그마 8210:11473): 뒤로 화살표 7×14, 점 3개 — 선 2
   'glass-back': '<path d="M15.5 19L8.5 12L15.5 5"/>',
   'glass-more': '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  # 일정 편집 '일정 제외' (12.03): 채운 원 + 흰 가로줄 — Solar에 같은 모양이 없어 직접 그림
+  'minus-circle': '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12H16.5" stroke="#fff" stroke-width="2"/>',
 }
 
 icons = json.load(open(sys.argv[1]))['icons']

@@ -44,11 +44,16 @@ export function Friends({ data, me }) {
       <h1>친구들</h1>
       <span>
         <button class="round-btn" aria-label="멤버 추가" onClick=${addMember}><${Icon} name="user-plus" size=${22} /></button>
-        <button class="round-btn" aria-label="초대 링크 복사" onClick=${() => copyText(inviteUrl(getState().current))}><${Icon} name="link" size=${22} /></button>
       </span>
     </header>
     <div class="page">
       <ul class="friends">${sorted.map((m) => html`<${FriendRow} key=${m.id} m=${m} isMe=${m.id === me} />`)}</ul>
+      ${/* 12.03 사용성 점검 13번: 멤버 추가(머리 아이콘)와 초대(링크 보내기)를 나눠 보여 줘요 */ ''}
+      <section class="invite-card" aria-labelledby="invite-title">
+        <h2 id="invite-title">친구 초대</h2>
+        <p>링크를 받은 친구는 자기 프로필을 골라 들어와요.</p>
+        <button class="btn btn--secondary invite-card__btn" onClick=${() => copyText(inviteUrl(getState().current))}><${Icon} name="link" size=${18} stroke=${2} />초대 링크 복사</button>
+      </section>
     </div>
   </main>`;
 }

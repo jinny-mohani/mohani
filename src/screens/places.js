@@ -10,7 +10,7 @@ import { getState, uploadPhoto } from '../store.js';
 import { saveLater, deleteWithUndo } from '../save.js';
 import { activeMembers } from '../members.js';
 import { photoList, firstPhoto, sized } from '../reservation-util.js';
-import { copyText, shareInfo } from '../share.js';
+import { shareInfo } from '../share.js';
 import { syncText } from '../date.js';
 import { toast } from '../ui/toast.js';
 import { HeroDetail, InfoRows } from '../ui/hero-detail.js';
@@ -127,7 +127,6 @@ export function PlaceDetail({ data, id }) {
     </div>
     <div class="place-detail__acts">
       ${p.mapUrl && html`<a class="round-btn round-btn--point" href=${p.mapUrl} target="_blank" rel="noopener" aria-label="구글 지도에서 보기"><${Icon} name="map" size=${20} /></a>`}
-      ${p.address && html`<button class="round-btn round-btn--point" aria-label="주소 복사" onClick=${() => copyText(p.address, '주소를 복사했어요')}><${Icon} name="copy" size=${20} /></button>`}
       <button class="round-btn round-btn--point" aria-label="공유" onClick=${share}><${Icon} name="share-2" size=${20} /></button>
       ${tel && html`<a class="round-btn round-btn--point" href=${'tel:' + tel} aria-label=${'전화 걸기 ' + p.phone}><${Icon} name="phone" size=${20} /></a>`}
       <button class="pill-point" onClick=${addToSchedule}>${data.schedule.some((s) => !s.deleted && s.placeId === p.id) ? '다른 날 추가' : '일정등록'}</button>

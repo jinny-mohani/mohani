@@ -226,19 +226,30 @@ const data = {
   await page.click('[aria-label="닫기"]'); await page.waitForTimeout(200);
   await page.click('.tabbar >> text=일정'); await page.waitForSelector('.timeline'); await shot('08-schedule'); await page.click('.day-bar >> text=Day 2'); await page.waitForTimeout(300); console.log('removed reservation stays out (day2):', !(await page.textContent('.screen')).includes('협재 스노클링')); await page.click('.day-bar >> text=Day 1'); await page.waitForTimeout(300); await page.click('.tl__res >> nth=0'); await page.waitForTimeout(400); console.log('schedule flight opens sheet:', !!(await page.$('.sheet .fs-rows')), '| url:', page.url().split('#')[1]); await shot('08-0-schedule-flight-sheet'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   console.log('timeline:', JSON.stringify(await page.$$eval('.tl', (r) => r.map((x) => x.textContent.replace(/\s+/g, ' ').trim().slice(0, 24)))));
-  // 11.29: 순서 편집 모드 없이 목록에서 바로 손잡이로 옮겨요
+  // 12.03: '편집' → 순서 변경 / 일정 제외를 먼저 고르기. 편집 중엔 위에 [되돌리기] [완료]
   console.log('no handles by default:', (await page.$$('.reorder__handle')).length === 0, '| date:', await page.textContent('.day-head h2'));
-  await page.click('.day-head__act'); await page.waitForSelector('.reorder__handle');
+  await page.click('.day-head__act'); await page.waitForSelector('.sheet .choice'); await shot('08-3-edit-sheet');
+  await page.click('.sheet >> text=순서 변경'); await page.waitForSelector('.reorder__handle'); await page.waitForTimeout(300);
+  console.log('undo disabled at start:', await page.$eval('.day-head__act--undo', (b) => b.disabled));
   await shot('08-4-reorder');
   const h = await page.$$('.reorder__handle'); const b0 = await h[0].boundingBox(); const b2 = await h[2].boundingBox();
   await page.mouse.move(b0.x + 20, b0.y + 20); await page.mouse.down(); await page.mouse.move(b2.x + 20, b2.y + 40, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(300);
-  const tDone = Date.now(); await page.click('text=완료');
-  // 12.03 사용성 점검 6번: '완료' 뒤 바로 '되돌리기' 알림 (저장을 기다리지 않음)
-  await page.waitForSelector('.toast >> text=순서를 바꿨어요'); console.log('undo toast ms:', Date.now() - tDone); await shot('08-4-1-reorder-undo');
-  await page.waitForTimeout(300);
+  console.log('undo enabled after move:', !(await page.$eval('.day-head__act--undo', (b) => b.disabled)));
+  const tDone = Date.now(); await page.click('.day-head__act--done');
+  await page.waitForSelector('.toast >> text=순서를 바꿨어요'); console.log('done toast ms:', Date.now() - tDone); await shot('08-4-1-reorder-done');
+  await page.waitForTimeout(400);
   console.log('reorder posted:', JSON.stringify((posts.filter((p) => p.action === 'reorder').pop() || {}).ids));
-  await page.click('.toast >> text=되돌리기'); await page.waitForTimeout(400);
-  console.log('reorder undo posted:', JSON.stringify((posts.filter((p) => p.action === 'reorder').pop() || {}).ids));
+  // 일정 제외: ⊖ 두 번 → 되돌리기 한 번 → 완료 = 1개 제외
+  await page.click('.day-head__act'); await page.waitForSelector('.sheet .choice'); await page.click('.sheet >> text=일정 제외'); await page.waitForSelector('.tl__out'); await page.waitForTimeout(300);
+  const before = (await page.$$('.tl')).length;
+  await page.click('.tl__out >> nth=0'); await page.click('.tl__out >> nth=0'); await page.waitForTimeout(100);
+  await shot('08-5-exclude');
+  await page.click('.day-head__act--undo'); await page.waitForTimeout(100);
+  console.log('exclude rows:', before, '→ after 2 out + 1 undo:', (await page.$$('.tl')).length);
+  const delBefore = posts.filter((p) => p.action === 'delete').length;
+  await page.click('.day-head__act--done'); await page.waitForSelector('.toast >> text=일정 1개를 제외했어요'); await shot('08-5-1-exclude-done');
+  await page.waitForTimeout(600);
+  console.log('exclude posted deletes:', posts.filter((p) => p.action === 'delete').length - delBefore, '| rows now:', (await page.$$('.tl')).length);
   await page.click('[aria-label="일정 추가"]'); await page.waitForSelector('.modal'); await shot('08-1-schedule-form');
   await shot('08-1-schedule-form-kinds');
   await page.click('.pick-kinds >> text=숙소'); await page.waitForSelector('.sheet'); await shot('08-2-1-stay-picker');

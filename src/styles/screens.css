@@ -505,6 +505,11 @@
 .day-head h2 { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-bold); }
 .day-head__act { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 2px 0 12px; margin-right: -2px; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-medium); color: var(--color-text-sub); white-space: nowrap; }
 .day-head__act--done { color: var(--color-point); font-weight: var(--fw-bold); }
+.day-head__btns { display: flex; align-items: center; }
+.day-head__act--undo { padding-right: 8px; color: var(--color-text); font-weight: var(--fw-semibold); }
+.day-head__act--undo:disabled { color: var(--grey-400); cursor: default; } /* 바꾼 게 없으면 흐리게 */
+.choice__text small { display: block; font-size: var(--fs-helper); line-height: var(--lh-helper); font-weight: var(--fw-regular); color: var(--color-text-weak); }
+.tl > .tl__out { color: var(--grey-700); } /* 일정 제외 ⊖ */
 .day-head__hint { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--color-surface-weak); font-size: var(--fs-helper); line-height: var(--lh-helper); color: var(--color-text-weak-on-surface); }
 .timeline { margin-top: 16px; }
 .timeline--editing .tl__edit, .timeline--editing .tl__res { pointer-events: none; } /* 순서를 바꾸는 동안엔 상세로 가지 않게 */
@@ -749,7 +754,7 @@
 
 /* 장소·예약 상세의 '일정 정보' 상자 (11.29 B안) */
 .sbox-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-.sbox { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; border: 1px solid var(--color-card-border); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: var(--shadow-card); }
+.sbox { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-bg); } /* 12.03: 그림자 빼고 회색 테두리 — 정보 상자로 보이게 */
 .sbox > .icon { color: var(--color-point); }
 .sbox > div { flex: 1; min-width: 0; }
 .sbox b { display: block; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); }
@@ -765,3 +770,9 @@
 .member-card--now .avatar { opacity: 0.45; }
 .member-card--now .member-card__name, .member-card--now .member-card__rel { color: var(--grey-500); }
 .member-warn { word-break: keep-all; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--grey-50); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-800); }
+
+/* 11 친구들: 목록 아래 '친구 초대' 상자 (12.03 — 친구 카드와 같은 흰 바탕 + 회색 테두리 + 그림자) */
+.invite-card { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; padding: 20px; border: 1px solid var(--color-card-border); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: var(--shadow-card); }
+.invite-card h2 { font-size: var(--fs-title); line-height: 26px; font-weight: var(--fw-bold); }
+.invite-card p { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-sub); }
+.invite-card__btn { margin-top: 12px; gap: 6px; font-size: var(--fs-small); } /* 12.03 사용자 결정: 버튼 글자 14 */

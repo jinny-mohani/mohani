@@ -1,12 +1,12 @@
-// 08 일정 – Day별 코스 (11.28: 시간 없이 순서 번호만 — 시간은 다음 버전) · 08-4 순서 편집 · 08-1 일정 추가/수정 · 08-2 장소 선택
+// 08 일정 – Day별 코스 (11.28: 시간 없이 순서 번호만 — 시간은 다음 버전) · 08-4 편집(순서 변경 · 일정 제외) · 08-1 일정 추가/수정 · 08-2 장소 선택
 import { html, useEffect, useRef, useState } from '../vendor/preact-htm.js';
 import {
-  Button, ChipField, ChipGroup, Empty, Icon, Modal, Sheet, StatusLabel, TextArea, TextField,
+  Button, ChipField, ChipGroup, Choice, Empty, Icon, Modal, Sheet, StatusLabel, TextArea, TextField,
   FormError,
   Fab, FieldLabel } from '../ui/components.js';
 import { go, replace } from '../router.js';
 import { openOverlay, closeOverlay, replaceOverlay } from '../overlay.js';
-import { getState, refresh, myName, newId } from '../store.js';
+import { getState, refresh, myName, newId, applyLocal, markDeleted } from '../store.js';
 import { api } from '../api.js';
 import { saveLater, deleteWithUndo } from '../save.js';
 import { tripDays, dayDate, datePart, formatDay, formatTime, rangeText } from '../date.js';
@@ -90,14 +90,23 @@ export function Schedule({ data, query }) {
   const { rows } = timeline(data, day);
 
   const add = () => openOverlay(html`<${ScheduleForm} day=${day} />`);
-  // 12.03: 손잡이는 '순서 바꾸기'를 눌렀을 때만 (평소엔 일정 확인에 집중)
-  const [editDay, setEditDay] = useState(0);
-  const editing = editDay === day && rows.length > 0;
+  // 12.03: '편집' → 순서 변경 / 일정 제외를 먼저 고르기 (두 버튼이 붙어 있으면 잘못 누르기 쉬워서 화면을 나눔)
+  const [edit, setEdit] = useState(null); // { day, kind: 'order' | 'out' }
+  const editing = edit && edit.day === day ? edit.kind : '';
+  const [canUndo, setCanUndo] = useState(false);
   const ctl = useRef(null);
   const done = () => {
     if (ctl.current) ctl.current.commit();
-    setEditDay(0);
+    setEdit(null);
+    setCanUndo(false);
   };
+  const pick = (kind) => closeOverlay(() => { setCanUndo(false); setEdit({ day, kind }); });
+  const openEdit = () => openOverlay(html`<${Sheet} title="일정 편집">
+    <div class="choice-list">
+      <${Choice} icon="arrow-up-down" label=${html`<span class="choice__text">순서 변경<small>손잡이를 잡고 끌어서 순서를 바꿔요</small></span>`} onClick=${() => pick('order')} />
+      <${Choice} icon="minus-circle" danger label=${html`<span class="choice__text">일정 제외<small>장소·예약은 그대로 남아요</small></span>`} onClick=${() => pick('out')} />
+    </div>
+  <//>`);
 
   return html`<main class="screen">
     <header class="big-title"><h1>일정</h1></header>
@@ -113,24 +122,31 @@ export function Schedule({ data, query }) {
       </div>
       <div class="day-head">
         <h2>${longDay(dayDate(data.trip, day))}</h2>
-        ${rows.length > 0 && (editing
-          ? html`<button class="day-head__act day-head__act--done" onClick=${done}>완료</button>`
-          : html`<button class="day-head__act" onClick=${() => setEditDay(day)}>순서 바꾸기</button>`)}
+        ${editing
+          ? html`<span class="day-head__btns">
+              <button class="day-head__act day-head__act--undo" disabled=${!canUndo} onClick=${() => ctl.current && ctl.current.undo()}>되돌리기</button>
+              <button class="day-head__act day-head__act--done" onClick=${done}>완료</button>
+            </span>`
+          : rows.length > 0 && html`<button class="day-head__act" onClick=${openEdit}>편집</button>`}
       </div>
-      ${editing && html`<p class="day-head__hint"><${Icon} name="grip-vertical" size=${16} />손잡이를 잡고 위아래로 끌어요</p>`}
+      ${editing && html`<p class="day-head__hint">
+        ${editing === 'out'
+          ? html`<${Icon} name="minus-circle" size=${16} />를 누르면 일정에서 제외돼요`
+          : html`<${Icon} name="grip-vertical" size=${16} />손잡이를 잡고 위아래로 끌어요`}
+      </p>`}
       ${rows.length
-        ? html`<${Timeline} key=${day} data=${data} day=${day} rows=${rows} editing=${editing} ctl=${ctl} />`
+        ? html`<${Timeline} key=${day} data=${data} day=${day} rows=${rows} editing=${editing} ctl=${ctl} onUndoable=${setCanUndo} />`
         : html`<${Empty} icon="calendar-days" title=${`Day ${day} 일정이 없어요`} text="가고 싶은 곳을 순서대로 넣어 봐요."
             action=${html`<${Button} onClick=${add}>일정 추가<//>`} />`}
     </div>
   </main>`;
 }
 
-/** 08 일정 목록 (11.29): 줄 오른쪽 손잡이를 잡고 위아래로 끌면 바로 순서가 바뀌어요 (따로 '순서 편집' 모드 없음).
- *  수정은 줄을 눌러 들어간 상세 화면에서 (장소 → 장소 상세, 예약 → 예약 상세·항공권 시트, 직접 입력 → 일정 수정).
- *  예약에서 자동으로 들어온 줄도 옮길 수 있고, 옮기면 일정 항목으로 저장돼 그 자리에 고정돼요 */
+/** 08 일정 목록. 줄을 누르면 상세 화면 (장소 → 장소 상세, 예약 → 예약 상세·항공권 시트, 직접 입력 → 일정 수정).
+ *  12.03 '편집': 순서 변경(☰ 손잡이) 또는 일정 제외(⊖) — 화면에서 먼저 바꾸고, 위의 '되돌리기'로 한 단계씩 되돌리고, '완료'를 누르면 한 번에 저장.
+ *  예약에서 자동으로 들어온 줄도 옮기거나 제외할 수 있어요 (그러면 일정 항목으로 저장돼 자동으로 다시 들어오지 않아요) */
 const rowKey = (x) => (x.kind === 'item' ? x.s.id : 'res:' + x.r.id);
-function Timeline({ data, day, rows, editing, ctl }) {
+function Timeline({ data, day, rows, editing, ctl, onUndoable }) {
   const fresh = () => rows.map((x) => ({ key: rowKey(x), s: x.kind === 'item' ? x.s : null, r: x.kind === 'res' ? x.r : null }));
   const sig = rows.map((x) => rowKey(x) + (x.s ? x.s.updatedAt || '' : '')).join();
   const [list, setList] = useState(fresh);
@@ -139,18 +155,28 @@ function Timeline({ data, day, rows, editing, ctl }) {
   const latest = useRef(list); // 끌기가 끝날 때 최신 순서를 쓰려고
   latest.current = list;
   const dragging = useRef(false);
-  const before = useRef(''); // '순서 바꾸기'를 누를 때의 순서
-  // 시트에서 새로 불러오면 목록도 새로 (순서를 바꾸는 중이 아닐 때)
+  const startList = useRef(list); // '편집'을 시작할 때의 목록
+  const steps = useRef([]); // 되돌리기용: 바꾸기 전 목록들
+  const dragFrom = useRef(null);
+  // 시트에서 새로 불러오면 목록도 새로 (편집 중이 아닐 때)
   useEffect(() => {
     if (!dragging.current && !editing) setList(fresh());
   }, [sig]);
   useEffect(() => {
-    if (editing) before.current = latest.current.map((x) => x.key).join();
+    if (editing) { startList.current = latest.current; steps.current = []; }
   }, [editing]);
+
+  const push = (prev) => { steps.current.push(prev); onUndoable && onUndoable(true); };
+  const undo = () => {
+    const prev = steps.current.pop();
+    if (prev) setList(prev);
+    onUndoable && onUndoable(steps.current.length > 0);
+  };
 
   const start = (id) => (e) => {
     e.preventDefault();
     dragging.current = true;
+    dragFrom.current = latest.current;
     setDragId(id);
     e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -175,45 +201,9 @@ function Timeline({ data, day, rows, editing, ctl }) {
     if (!dragging.current) return;
     dragging.current = false;
     setDragId(null);
+    const from = dragFrom.current;
+    if (from && from.map((x) => x.key).join() !== latest.current.map((x) => x.key).join()) push(from);
   };
-  // '완료'를 누르면 한 번에 저장. 알림은 저장을 기다리지 않고 바로 띄워요 (12.03: 서버 응답을 기다리느라 늦게 떴음)
-  const commit = () => {
-    const now = latest.current;
-    if (now.map((x) => x.key).join() === before.current) return; // 바뀐 게 없음
-    const oldKeys = before.current.split(',');
-    const code = getState().current;
-    const saving = (async () => {
-      // 자동 예약 줄은 일정 항목으로 저장한 뒤 순서를 매겨요
-      const ids = [];
-      for (const x of now) {
-        if (x.s) { ids.push(x.s.id); continue; }
-        const id = newId('schedule');
-        await api.save({ code, table: 'schedule', row: { id, day, placeId: x.r.id, placeName: '', memo: '' }, by: myName() });
-        x.s = { id, placeId: x.r.id }; // 다시 옮겨도 또 만들지 않게
-        ids.push(id);
-      }
-      await api.reorder({ code, table: 'schedule', ids, day, by: myName() });
-    })();
-    saving.then(() => refresh(), () => { toast('순서를 저장하지 못했어요 · 다시 시도해 주세요'); refresh(); });
-    // 12.03 사용성 점검 6번: 잘못 옮겨도 바로 되돌릴 수 있게 (삭제 되돌리기와 같은 알림)
-    toast('순서를 바꿨어요', {
-      action: '되돌리기',
-      duration: 5000,
-      onAction: async () => {
-        const byKey = new Map(now.map((x) => [x.key, x]));
-        const back = oldKeys.map((k) => byKey.get(k)).filter(Boolean);
-        setList(back);
-        try {
-          await saving;
-          await api.reorder({ code, table: 'schedule', ids: back.map((x) => x.s.id), day, by: myName() });
-        } catch (e) {
-          toast('되돌리지 못했어요 · 다시 시도해 주세요');
-        }
-        refresh();
-      },
-    });
-  };
-  if (ctl) ctl.current = { commit };
   const keyMove = (i) => (e) => {
     // 키보드: 위/아래 화살표로 한 칸씩
     const k = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
@@ -223,11 +213,69 @@ function Timeline({ data, day, rows, editing, ctl }) {
     if (j < 0 || j >= list.length) return;
     const next = [...list];
     [next[i], next[j]] = [next[j], next[i]];
+    push(list);
     setList(next);
     latest.current = next;
   };
-  const handle = (x, i, name) => editing && html`<button class="reorder__handle" aria-label=${name + ' 순서 바꾸기'} onPointerDown=${start(x.key)} onKeyDown=${keyMove(i)}>
-    <${Icon} name="grip-vertical" size=${20} /></button>`;
+  const exclude = (x) => {
+    push(list);
+    const next = list.filter((y) => y.key !== x.key);
+    setList(next);
+    latest.current = next;
+  };
+
+  // '완료': 화면에 먼저 반영하고 저장은 뒤에서. 알림은 결과만 (편집 중엔 위의 '되돌리기'가 있어서)
+  const commit = () => {
+    const now = latest.current;
+    const start = startList.current;
+    const kept = new Set(now.map((x) => x.key));
+    const removed = start.filter((x) => !kept.has(x.key));
+    const ordered = now.map((x) => x.key).join() !== start.filter((x) => kept.has(x.key)).map((x) => x.key).join();
+    if (!removed.length && !ordered) return;
+    const code = getState().current;
+    const by = myName();
+    // 제외: 일정 항목은 삭제(최근 삭제에서 되살릴 수 있음), 자동 예약 줄은 일정 항목으로 만든 뒤 삭제 → 다시 자동으로 들어오지 않아요
+    const made = [];
+    removed.forEach((x) => {
+      if (x.s) return;
+      const id = newId('schedule');
+      const row = { id, day, placeId: x.r.id, placeName: '', memo: '' };
+      applyLocal('schedule', row);
+      made.push(row);
+    });
+    removed.forEach((x) => x.s && markDeleted('schedule', x.s.id));
+    made.forEach((row) => markDeleted('schedule', row.id));
+    const saving = (async () => {
+      for (const x of removed) if (x.s) await api.remove({ code, table: 'schedule', id: x.s.id, by });
+      for (const row of made) {
+        await api.save({ code, table: 'schedule', row, by });
+        await api.remove({ code, table: 'schedule', id: row.id, by });
+      }
+      if (ordered) {
+        // 자동 예약 줄은 일정 항목으로 저장한 뒤 순서를 매겨요
+        const ids = [];
+        for (const x of now) {
+          if (x.s) { ids.push(x.s.id); continue; }
+          const id = newId('schedule');
+          await api.save({ code, table: 'schedule', row: { id, day, placeId: x.r.id, placeName: '', memo: '' }, by });
+          x.s = { id, placeId: x.r.id };
+          ids.push(id);
+        }
+        await api.reorder({ code, table: 'schedule', ids, day, by });
+      }
+    })();
+    saving.then(() => refresh(), () => { toast('저장하지 못했어요 · 다시 시도해 주세요'); refresh(); });
+    toast(removed.length ? `일정 ${removed.length}개를 제외했어요` : '순서를 바꿨어요');
+  };
+  if (ctl) ctl.current = { commit, undo };
+
+  const side = (x, i, name) => editing === 'order'
+    ? html`<button class="reorder__handle" aria-label=${name + ' 순서 변경'} onPointerDown=${start(x.key)} onKeyDown=${keyMove(i)}>
+        <${Icon} name="grip-vertical" size=${20} /></button>`
+    : editing === 'out'
+      ? html`<button class="reorder__handle tl__out" aria-label=${name + ' 일정 제외'} onClick=${() => exclude(x)}>
+          <${Icon} name="minus-circle" size=${22} /></button>`
+      : null;
 
   let num = 0;
   return html`<ol class=${'timeline' + (editing ? ' timeline--editing' : '')} ref=${listRef} onPointerMove=${move} onPointerUp=${end} onPointerCancel=${end}>
@@ -246,7 +294,7 @@ function Timeline({ data, day, rows, editing, ctl }) {
             </span>
             <span class="tl__sub">예약 정보에서 가져왔어요</span>
           </button>
-          ${handle(x, i, rr.title)}
+          ${side(x, i, rr.title)}
         </li>`;
       }
       const it = x.s;
@@ -263,7 +311,7 @@ function Timeline({ data, day, rows, editing, ctl }) {
           <span class="tl__title">${name}</span>
           ${sub && html`<span class="tl__sub">${sub}</span>`}
         </div>
-        ${handle(x, i, name)}
+        ${side(x, i, name)}
       </li>`;
     })}
   </ol>`;

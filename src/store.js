@@ -271,6 +271,11 @@ export async function toggleDone(item, done) {
 }
 
 /** 삭제(시트에 '삭제됨' 표시). 되돌리기는 restoreRow */
+/** 화면에서만 먼저 지운 것으로 표시 (서버 저장은 부르는 쪽에서) — 12.03 일정 편집 '완료' */
+export function markDeleted(table, id) {
+  patchRow(table, id, { deleted: true, deletedBy: myName(), deletedAt: new Date().toISOString() });
+}
+
 export async function deleteRow(table, id) {
   patchRow(table, id, { deleted: true, deletedBy: myName(), deletedAt: new Date().toISOString() });
   try {
