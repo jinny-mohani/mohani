@@ -6,7 +6,7 @@ import { closeOverlay } from '../overlay.js';
 import { syncText } from '../date.js';
 import { profileSrc } from '../members.js';
 
-/** Solar 아이콘(선). stroke: 선 굵기(기본 1.5). filled는 하단 탭 선택 상태(채움). bold는 채운 작은 아이콘(BOLD 목록 이름) */
+/** Solar 아이콘(선). stroke: 선 굵기(기본 1.5). filled는 하단 탭(12.03부터 고른 탭·안 고른 탭 모두 채움, 색으로 구분). bold는 채운 작은 아이콘(BOLD 목록 이름) */
 export function Icon({ name, size = 24, filled = false, bold = false, stroke = 1.5, label }) {
   const fill = (bold && BOLD[name]) || (filled && FILLED[name]);
   const inner = fill || ICONS[name] || '';
@@ -79,7 +79,7 @@ export function TabBar({ active }) {
           else document.getElementById('app').scrollTo({ top: 0, behavior: 'smooth' });
         }}
       >
-        <${Icon} name=${t.icon} filled=${on} />
+        <${Icon} name=${t.icon} filled />
         <span>${t.label}</span>
       </a>`;
     })}

@@ -565,7 +565,7 @@
 
 /* 08-2 장소 선택 */
 .search { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px; border-radius: var(--radius-m); background: var(--color-surface); color: var(--color-text-weak); }
-.search input { flex: 1; border: 0; background: none; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); outline: none; }
+.search input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); outline: none; }
 .pick-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px; border-radius: var(--radius-m); text-align: left; }
 .pick-row--on { background: var(--color-surface-weak); }
 .pick-row__img--new { background: var(--color-bg); border: 1px dashed var(--color-border); color: var(--color-text); }
