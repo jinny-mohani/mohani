@@ -24,10 +24,15 @@ export function DeletedList({ data, me }) {
       .map((r) => ({ kind: k, row: r }))
   ).sort((a, b) => String(b.row.deletedAt).localeCompare(String(a.row.deletedAt)));
 
-  const restore = (kind, row) =>
-    restoreRow(kind.table, row.id)
-      .then(() => toast(`'${kind.name(row, data)}' 되살렸어요`))
+  const restore = (kind, row) => {
+    // 일정 줄은 장소·예약이 지워져 있으면 숨어요 → 같이 되살려야 일정에 다시 보여요 (12.03 코드 검사)
+    const target = kind.table === 'schedule' && row.placeId
+      && (data.places.find((x) => x.id === row.placeId && x.deleted) ? 'places' : data.reservations.find((x) => x.id === row.placeId && x.deleted) ? 'reservations' : '');
+    return restoreRow(kind.table, row.id)
+      .then(() => target && restoreRow(target, row.placeId))
+      .then(() => toast(`'${kind.name(row, data)}' 되살렸어요${target ? ' · ' + (target === 'places' ? '장소' : '예약') + '도 함께' : ''}`))
       .catch(() => toast('되살리지 못했어요 · 다시 시도해 주세요'));
+  };
 
   return html`<main class="screen screen--sub">
     <${SubHeader} title="최근 삭제" fallback="/home" />

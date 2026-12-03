@@ -2,7 +2,7 @@
 //   python3 -m http.server 8123 --bind 127.0.0.1 &
 //   node tests/screens.js 저장할폴더
 const { chromium } = require('playwright');
-const OUT = process.argv[2];
+const OUT = process.argv[2] || require('os').tmpdir() + '/mohani-shots'; // 폴더를 안 주면 저장소 밖 임시 폴더로 (12.03: 'undefined' 폴더가 커밋됐었음)
 const now = '2026-11-15T16:14:27.523Z';
 const base = { updatedBy: '지니', updatedAt: now, deleted: false, deletedBy: '', deletedAt: '' };
 const data = {
@@ -250,6 +250,12 @@ const data = {
   await page.click('.day-head__act--done'); await page.waitForSelector('.toast >> text=일정 1개를 제외했어요'); await shot('08-5-1-exclude-done');
   await page.waitForTimeout(600);
   console.log('exclude posted deletes:', posts.filter((p) => p.action === 'delete').length - delBefore, '| rows now:', (await page.$$('.tl')).length);
+  // 12.03 코드 검사: 편집 중에 다른 탭으로 가도 바꾼 내용이 저장돼요
+  await page.click('.day-head__act'); await page.waitForSelector('.sheet .choice'); await page.click('.sheet >> text=일정 제외'); await page.waitForSelector('.tl__out'); await page.waitForTimeout(300);
+  const delBefore2 = posts.filter((p) => p.action === 'delete').length;
+  await page.click('.tl__out >> nth=0'); await page.click('.tabbar >> text=홈'); await page.waitForTimeout(800);
+  console.log('leave mid-edit saves:', posts.filter((p) => p.action === 'delete').length - delBefore2 === 1);
+  await page.click('.tabbar >> text=일정'); await page.waitForSelector('.day-head');
   await page.click('[aria-label="일정 추가"]'); await page.waitForSelector('.modal'); await shot('08-1-schedule-form');
   await shot('08-1-schedule-form-kinds');
   await page.click('.pick-kinds >> text=숙소'); await page.waitForSelector('.sheet'); await shot('08-2-1-stay-picker');

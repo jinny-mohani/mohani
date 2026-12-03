@@ -39,7 +39,7 @@
   display: flex; justify-content: space-between;
   padding: 10px 8px calc(20px + var(--safe-bottom));
   background: var(--color-bg);
-  box-shadow: 0 -2px 16px rgba(34, 34, 34, 0.06); /* 12.03: 위 테두리 대신 연한 그림자 */
+  box-shadow: var(--shadow-tabbar); /* 12.03: 위 테두리 대신 연한 그림자 */
   border-radius: 26px 26px 0 0; /* 11.28: 위 양쪽 26 */
 }
 .tabbar a {
@@ -432,7 +432,7 @@ button.status::after { content: ''; position: absolute; inset: -8px; } /* 터치
 }
 .modal__foot--split { display: flex; gap: var(--gap-s); }
 .modal__foot--split .btn--secondary, .modal__foot--split .btn--delete { flex: 0 0 96px; }
-.modal__foot--split .btn--secondary.btn--wide { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; } /* '일정에서 빼기'처럼 긴 글자 */
+.modal__foot--split .btn--secondary.btn--wide, .modal__foot--split .btn--delete.btn--wide { flex: 0 0 auto; width: auto; padding: 0 18px; white-space: nowrap; } /* '일정에서 빼기'처럼 긴 글자 */
 
 /* 사진 전체 화면 미리보기 */
 .viewer {

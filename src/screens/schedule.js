@@ -6,7 +6,7 @@ import {
   Fab, FieldLabel } from '../ui/components.js';
 import { go, replace } from '../router.js';
 import { openOverlay, closeOverlay, replaceOverlay } from '../overlay.js';
-import { getState, refresh, myName, newId, applyLocal, markDeleted } from '../store.js';
+import { getState, refresh, myName, newId, applyLocal, markDeleted, syncing } from '../store.js';
 import { api } from '../api.js';
 import { saveLater, deleteWithUndo } from '../save.js';
 import { tripDays, dayDate, datePart, formatDay, formatTime, rangeText } from '../date.js';
@@ -101,6 +101,10 @@ export function Schedule({ data, query }) {
     setCanUndo(false);
   };
   const pick = (kind) => closeOverlay(() => { setCanUndo(false); setEdit({ day, kind }); });
+  // 편집 중에 다른 탭으로 가면 바꾼 내용이 말없이 사라졌어요 → 화면이 사라질 때 '완료'처럼 저장 (12.03 코드 검사)
+  const editingRef = useRef('');
+  editingRef.current = editing;
+  useEffect(() => () => { if (editingRef.current && ctl.current) ctl.current.commit(); }, []);
   const openEdit = () => openOverlay(html`<${Sheet} title="일정 편집">
     <div class="choice-list">
       <${Choice} icon="arrow-up-down" label=${html`<span class="choice__text">순서 변경<small>손잡이를 잡고 끌어서 순서를 바꿔요</small></span>`} onClick=${() => pick('order')} />
@@ -245,6 +249,7 @@ function Timeline({ data, day, rows, editing, ctl, onUndoable }) {
     });
     removed.forEach((x) => x.s && markDeleted('schedule', x.s.id));
     made.forEach((row) => markDeleted('schedule', row.id));
+    syncing.count++; // 저장이 끝나기 전에 자동 새로고침이 옛 시트 내용으로 덮지 않게 (12.03 코드 검사)
     const saving = (async () => {
       for (const x of removed) if (x.s) await api.remove({ code, table: 'schedule', id: x.s.id, by });
       for (const row of made) {
@@ -264,7 +269,8 @@ function Timeline({ data, day, rows, editing, ctl, onUndoable }) {
         await api.reorder({ code, table: 'schedule', ids, day, by });
       }
     })();
-    saving.then(() => refresh(), () => { toast('저장하지 못했어요 · 다시 시도해 주세요'); refresh(); });
+    const settle = () => { syncing.count = Math.max(0, syncing.count - 1); };
+    saving.then(() => { settle(); refresh(); }, () => { settle(); toast('저장하지 못했어요 · 다시 시도해 주세요'); refresh(); });
     toast(removed.length ? `일정 ${removed.length}개를 제외했어요` : '순서를 바꿨어요');
   };
   if (ctl) ctl.current = { commit, undo };
@@ -487,7 +493,7 @@ function ScheduleItemSheet({ id, name }) {
   };
   const out = () => closeOverlay(() => deleteWithUndo('schedule', id, `Day ${row.day} ${name || '일정'}`).catch(() => toast('빼지 못했어요 · 다시 시도해 주세요')));
   return html`<${Sheet} title="일정 고치기" footer=${html`<div class="modal__foot--split">
-      <${Button} variant="secondary" class="btn btn--secondary btn--wide" onClick=${out}>일정에서 빼기<//>
+      <${Button} variant="delete" class="btn btn--delete btn--wide" onClick=${out}>일정 제외<//>
       <${Button} onClick=${save}>저장하기<//>
     </div>`}>
     <div class="form">

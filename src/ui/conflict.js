@@ -19,7 +19,7 @@ const PICTURE = ['photos', 'coverImage', 'profile'];
 const MAX_ROWS = 3;
 
 const show = (v) => {
-  const t = String(v == null ? '' : v).replace(/T(\d\d:\d\d).*$/, ' $1').replace(/\s+/g, ' ').trim();
+  const t = String(v == null ? '' : v).replace(/^(\d{4}-\d{2}-\d{2})T(\d\d:\d\d).*$/, '$1 $2').replace(/\s+/g, ' ').trim();
   return t || '(비어 있음)';
 };
 

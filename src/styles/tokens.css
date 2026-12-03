@@ -45,7 +45,8 @@
   --color-outside: var(--grey-200);      /* PC에서 앱 바깥 */
   --color-bg-tint: var(--white);         /* 목록 화면 바탕 — 11.28 흰색으로 통일 (예전 #f3f4f6). 카드는 테두리+그림자로 구분 */
   --color-card-border: var(--grey-100);  /* 박스 카드 테두리 (피그마 홈·친구들 11.28) */
-  --shadow-card: 0 5px 16px rgba(34, 34, 34, 0.08); /* 박스 카드 그림자 (11.28 친구들 카드 값으로 통일) */
+  --shadow-card: 0 5px 16px rgba(34, 34, 34, 0.08);
+  --shadow-tabbar: 0 -2px 16px rgba(34, 34, 34, 0.06); /* 하단 탭바 위쪽 (12.03: 테두리 대신) */ /* 박스 카드 그림자 (11.28 친구들 카드 값으로 통일) */
   --radius-card: 18px;
 
   /* 글자 */

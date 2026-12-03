@@ -4,6 +4,7 @@
 import { saveRow, refresh, deleteRow, restoreRow, applyLocal, newId, syncing, failed, touch, uploadPhoto, getState } from './store.js';
 import { askConflict } from './ui/conflict.js';
 import { toast } from './ui/toast.js';
+import { datePart } from './date.js';
 
 // 같은 항목의 저장은 한 줄로 세워서 차례로 보내요. 앞 저장이 끝난 뒤의 수정시간을 써야
 // 빠르게 두 번 바꿔도 '내가 나와 충돌'하지 않아요 (11.28 코드 검수)
@@ -98,7 +99,13 @@ export async function saveWithCheck(table, row, baseUpdatedAt) {
 /** 삭제 + '되돌리기' 알림 (기획안: 삭제 직후 되돌리기, 이후엔 최근 삭제에서) */
 export async function deleteWithUndo(table, id, label) {
   // 12.01 사용성 점검 2번: 일정에 들어 있던 장소·예약이면 일정 줄도 같이 숨으니 알려 줘요
-  const note = (table === 'places' || table === 'reservations') && getState().data.schedule.some((s) => !s.deleted && s.placeId === id) ? ' · 일정에서도 빠져요' : '';
+  const d = getState().data;
+  const inSchedule = d.schedule.some((s) => !s.deleted && s.placeId === id);
+  // 일정에 직접 넣은 적 없는 예약도, 여행 날짜 안이면 일정에 자동으로 보여요 (schedule.js timeline과 같은 규칙)
+  const r = table === 'reservations' && d.reservations.find((x) => x.id === id);
+  const auto = !!(r && r.startAt && !d.schedule.some((s) => s.placeId === id)
+    && datePart(r.startAt) >= d.trip.startDate && datePart(r.startAt) <= d.trip.endDate);
+  const note = (table === 'places' || table === 'reservations') && (inSchedule || auto) ? ' · 일정에서도 빠져요' : '';
   const p = deleteRow(table, id);
   toast(`${label ? "'" + label + "' " : ''}삭제했어요${note}`, {
     action: '되돌리기',

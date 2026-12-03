@@ -49,26 +49,22 @@ export function ProfileSelect({ data }) {
 /**
  * 프로필 카드 고르기 (01).
  * used: 시트 기록상 누가 이미 쓰는 프로필 → '사용 중' 회색 글자 + 고르면 안내 (잠그지 않음, 12.01)
- * nowId: 지금 내 프로필 → '지금 나' · 흐리게 · 고를 수 없음 (다음 버전 '프로필 다시 고르기'용, 지금은 안 씀)
  */
-function MemberGrid({ members, picked, onPick, used, nowId }) {
+function MemberGrid({ members, picked, onPick, used }) {
   const warn = picked && used.has(picked) && members.find((m) => m.id === picked);
   return html`<div class="member-grid" role="radiogroup" aria-label="내 프로필">
       ${members.map((m) => {
-        const now = m.id === nowId;
-        const tag = now ? '지금 나' : used.has(m.id) ? '사용 중' : '';
         return html`<button
-          class=${'member-card' + (now ? ' member-card--now' : '')}
+          class="member-card"
           role="radio"
           aria-checked=${picked === m.id ? 'true' : 'false'}
-          aria-disabled=${now ? 'true' : null}
           key=${m.id}
-          onClick=${() => !now && onPick(picked === m.id ? null : m.id)}
+          onClick=${() => onPick(picked === m.id ? null : m.id)}
         >
-          ${tag && html`<span class=${'member-card__tag' + (now ? ' member-card__tag--now' : '')}>${tag}</span>`}
-          ${!now && html`<span class="member-card__check" aria-hidden="true">
+          ${used.has(m.id) && html`<span class="member-card__tag">사용 중</span>`}
+          <span class="member-card__check" aria-hidden="true">
             ${picked === m.id && html`<${Icon} name="check" size=${14} stroke=${2.5} />`}
-          </span>`}
+          </span>
           <${Avatar} member=${m} size=${80} />
           <span class="member-card__name">${m.name}</span>
           <span class="member-card__rel">${m.relation || ' '}</span>
