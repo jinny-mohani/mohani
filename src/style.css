@@ -212,6 +212,8 @@ body.booting #stage{visibility:hidden}     /* 로그인 여부를 확인하는 �
 .gd:nth-child(3) img{transform:rotate(-1deg)}
 .gd span{font:12.5px 'Jua',sans-serif;color:#fffcf2;white-space:nowrap;text-shadow:0 1px 2px rgba(90,75,140,.35)}
 .gd b{font-weight:400;display:inline-block;min-width:18px;padding:1px 4px 0;border-radius:6px;background:#fffcf2;color:#8b74c9;text-shadow:none}
+.gd b.gd-ic{vertical-align:-2px;padding:2px 4px}
+.gd b.gd-ic .ic{display:block;width:12px;height:12px;stroke-width:2.2}
 /* 내 소개 손글씨: 왼쪽 카드 위 */
 #stage.v-me #tools{display:flex;left:192px}
 #meInk{z-index:2}
