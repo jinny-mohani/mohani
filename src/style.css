@@ -204,9 +204,9 @@ body.booting #stage{visibility:hidden}     /* 로그인 여부를 확인하는 �
 .ask-ok.warn{background:#d9826b}
 
 /* ---- 내 소개: 감정 소개 · 나의 감정 기록 안내 그림 ---- */
-.guide{position:absolute;left:526px;display:flex;gap:22px}
-.gd{position:relative;width:132px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
-.gd img{display:block;width:116px;height:77px;border:3px solid #fffcf2;border-radius:10px;box-shadow:0 3px 8px rgba(70,50,120,.25);background:#fffcf2;pointer-events:none;-webkit-user-drag:none}
+.guide{position:absolute;left:526px;display:flex;gap:16px}
+.gd{position:relative;width:140px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.gd img{display:block;width:128px;height:85px;border:3px solid #fffcf2;border-radius:10px;box-shadow:0 3px 8px rgba(70,50,120,.25);background:#fffcf2;pointer-events:none;-webkit-user-drag:none}
 .gd:nth-child(1) img{transform:rotate(-2deg)}
 .gd:nth-child(2) img{transform:rotate(1.5deg)}
 .gd:nth-child(3) img{transform:rotate(-1deg)}
