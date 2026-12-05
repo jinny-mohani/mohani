@@ -153,6 +153,13 @@ export function timeText(v) {
   const [h, m] = v.split(':');
   return hourLabel(h) + (m && m !== '00' ? ` ${Number(m)}분` : '');
 }
+/** 운영시간 표기 'AM 09 : 30' (12.05 사용자 요청) — 자릿수가 같아 목록이 가지런해요 */
+export function hoursText(v) {
+  if (!v) return '';
+  const [h, m = '00'] = v.split(':');
+  const n = Number(h);
+  return `${n < 12 ? 'AM' : 'PM'} ${String(n % 12 === 0 ? 12 : n % 12).padStart(2, '0')} : ${m}`;
+}
 /** 여는 시간을 누르고 닫는 시간을 누르면 바로 저장하고 닫혀요 (탭 3번) */
 export function HoursSheet({ title = '운영시간', open, close, onPick, labels = ['여는 시간', '닫는 시간'] }) {
   const [a, setA] = useState(open || '');
@@ -175,14 +182,14 @@ export function HoursSheet({ title = '운영시간', open, close, onPick, labels
     <span class="hours-col__label">${label}</span>
     <div class="time-col" role="listbox" aria-label=${label} ref=${centerOn(fallback)}>
       ${list(cur).map((v) => html`<button role="option" key=${v} data-v=${v} aria-selected=${v === cur} aria-pressed=${v === cur ? 'true' : 'false'}
-        class="time-opt" onClick=${() => pick(v)}>${timeText(v)}</button>`)}
+        class="time-opt time-opt--hours" onClick=${() => pick(v)}>${hoursText(v)}</button>`)}
     </div>
   </div>`;
   return html`<${Sheet} title=${title} footer=${html`<div class="modal__foot--split">
       <${Button} variant="secondary" onClick=${() => done('', '')}>지우기<//>
       <${Button} disabled=${!a || !b} onClick=${() => done(a, b)}>선택 완료<//>
     </div>`}>
-    <p class="time-preview" aria-live="polite">${a ? timeText(a) : labels[0]} – ${b ? timeText(b) : labels[1]}</p>
+    <p class="time-preview" aria-live="polite">${a ? hoursText(a) : labels[0]} – ${b ? hoursText(b) : labels[1]}</p>
     <div class="time-cols">
       ${col(labels[0], a, pickA, '09:00')}
       ${col(labels[1], b, pickB, '21:00')}
@@ -191,7 +198,7 @@ export function HoursSheet({ title = '운영시간', open, close, onPick, labels
 }
 /** 운영시간 칸 하나: 누르면 HoursSheet */
 export function HoursField({ label = '운영시간', open, close, onChange, placeholder = '여는 시간 – 닫는 시간', labels }) {
-  const value = open || close ? `${timeText(open) || '?'} – ${timeText(close) || '?'}` : '';
+  const value = open || close ? `${hoursText(open) || '?'} – ${hoursText(close) || '?'}` : '';
   return html`<${SelectField} label=${label} value=${value} placeholder=${placeholder}
     onClick=${() => openOverlay(html`<${HoursSheet} title=${label} open=${open} close=${close} labels=${labels} onPick=${onChange} />`)} />`;
 }
@@ -265,7 +272,9 @@ export function PeriodField({ label = '날짜 시간', trip, start, end, onChang
 /* ───── 기간 고르기 (11.22 피그마 '체크인 · 체크아웃': 전체 화면, 달을 위아래로 이어서 스크롤) ───── */
 const monthsBetween = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
 
-export function DateRangeSheet({ title = '날짜 선택', start, end, onPick, labels = ['출발', '도착'] }) {
+export function DateRangeSheet({ title = '날짜 선택', start, end, onPick, labels = ['출발', '도착'], trip }) {
+  // 여행 기간을 회색 띠로 (12.05 사용자 요청: 체크인·체크아웃 고를 때 기준이 보이게)
+  const ts = trip && trip.startDate, te = trip && trip.endDate;
   const [s, setS] = useState(start || '');
   const [e, setE] = useState(end || '');
   const today = ymd(new Date());
@@ -279,7 +288,7 @@ export function DateRangeSheet({ title = '날짜 선택', start, end, onPick, la
   const listRef = useRef(null);
   // 처음 열면 고른 시작일이 있는 달로 스크롤
   useEffect(() => {
-    const st = parseDate(start);
+    const st = parseDate(start || ts); // 고른 날이 없으면 여행 시작 달로
     if (!st || !listRef.current) return;
     const el = listRef.current.querySelector(`[data-m="${monthsBetween(months[0], st)}"]`);
     const box = listRef.current.closest('.modal__body');
@@ -301,6 +310,7 @@ export function DateRangeSheet({ title = '날짜 선택', start, end, onPick, la
       ${s ? html`<b>${spaced(s)}</b><span class="rcal__dash">-</span>${e && html`<b>${spaced(e)}</b>`}`
         : html`<span class="rcal__hint">${labels[0]} 날짜를 골라 주세요</span>`}
     </div>
+    ${ts && te && html`<p class="rcal__legend"><i aria-hidden="true"></i>여행 기간 ${formatDay(ts)} – ${formatDay(te)}</p>`}
     <div class="rcal__week" aria-hidden="true">${WEEK.map((w) => html`<span>${w}</span>`)}</div>
     <div class="rcal__list" ref=${listRef}>
       ${months.map((m, mi) => {
@@ -314,9 +324,10 @@ export function DateRangeSheet({ title = '날짜 선택', start, end, onPick, la
               const v = ymd(d);
               const edge = v === s || v === e;
               const band = s && e && s !== e && v >= s && v <= e;
-              const cls = 'rcal__d' + (band ? ' rcal__d--band' : '') + (band && v === s ? ' rcal__d--from' : '') + (band && v === e ? ' rcal__d--to' : '') + (edge ? ' rcal__d--on' : '');
+              const inTrip = ts && te && v >= ts && v <= te && !band;
+              const cls = 'rcal__d' + (inTrip ? ' rcal__d--trip' : '') + (inTrip && v === ts ? ' rcal__d--tfrom' : '') + (inTrip && v === te ? ' rcal__d--tto' : '') + (band ? ' rcal__d--band' : '') + (band && v === s ? ' rcal__d--from' : '') + (band && v === e ? ' rcal__d--to' : '') + (edge ? ' rcal__d--on' : '');
               return html`<button key=${v} class=${cls} aria-pressed=${edge ? 'true' : 'false'}
-                aria-label=${formatDay(v) + (v === today ? ' 오늘' : '')} onClick=${() => tap(v)}>
+                aria-label=${formatDay(v) + (v === today ? ' 오늘' : '') + (ts && te && v >= ts && v <= te ? ' 여행 기간' : '')} onClick=${() => tap(v)}>
                 <span class="rcal__n">${d.getDate()}</span>${v === today && html`<small class="rcal__today">오늘</small>`}</button>`;
             })}
           </div>
@@ -327,8 +338,8 @@ export function DateRangeSheet({ title = '날짜 선택', start, end, onPick, la
 }
 
 /** 기간 칸: '12.19 (토) – 12.21 (월)' 하나로, 누르면 기간 달력 */
-export function DateRangeField({ label, start, end, onChange, placeholder = '날짜 선택', labels }) {
+export function DateRangeField({ label, start, end, onChange, placeholder = '날짜 선택', labels, trip }) {
   const text = start && end ? `${formatDay(start)} – ${formatDay(end)}` : start ? `${formatDay(start)} – ` : '';
   return html`<${SelectField} label=${label} value=${text} placeholder=${placeholder}
-    onClick=${() => openOverlay(html`<${DateRangeSheet} title=${label} start=${start} end=${end} labels=${labels} onPick=${onChange} />`)} />`;
+    onClick=${() => openOverlay(html`<${DateRangeSheet} title=${label} start=${start} end=${end} labels=${labels} trip=${trip} onPick=${onChange} />`)} />`;
 }

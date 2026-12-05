@@ -216,6 +216,13 @@ const data = {
   console.log('status saved:', JSON.stringify(posts.filter((p) => p.action === 'save').pop().row));
   await page.goto(B + '?t=CODE#/reservations/r_2'); await page.waitForSelector('.place-detail');
   await page.click('[aria-label="더 보기"]'); await page.click('.sheet >> text=수정'); await page.waitForSelector('.modal'); await shot('07-2-stay-edit');
+  // 체크인 달력: 여행 기간(12.19–12.21)은 회색 띠 + 안내 줄 (12.05)
+  await page.click('[aria-label="체크인 · 체크아웃"]'); await page.waitForSelector('.rcal__legend'); await shot('07-2-1-stay-cal');
+  await page.click('.rcal__d[aria-label^="12.25"]'); await page.waitForTimeout(100); await shot('07-2-2-stay-cal-new'); // 새로 고르기 시작 → 여행 기간이 회색으로
+  console.log('trip band days:', await page.$$eval('.rcal__d--trip', (r) => r.length), '| legend:', await page.textContent('.rcal__legend'));
+  await page.click('.modal--cal [aria-label="닫기"]'); await page.waitForTimeout(200);
+  { const c = page.locator('.layer:last-of-type input[placeholder="예) 320,000"]');
+    if (await c.count()) { await c.fill(''); await c.type('870000'); console.log('cost comma:', await c.inputValue()); } else console.log('cost field hidden'); }
   await page.click('.modal >> text=저장하기'); await page.waitForSelector('.conflict'); await shot('12-conflict');
   await page.click('text=내 글로 바꾸기'); await page.waitForTimeout(500);
   console.log('forced save:', posts.filter((p) => p.action === 'save').pop().force === true, 'modal closed:', !(await page.$('.modal')));
@@ -289,7 +296,7 @@ const data = {
     console.log('swipe changes hero:', before !== await page.getAttribute('.place-detail__heroimg img', 'src'), '| viewer opened by swipe:', !!(await page.$('.viewer'))); }
   await page.click('.place-detail__heroimg'); await page.waitForSelector('.viewer'); await shot('10-viewer'); console.log('viewer:', await page.textContent('.viewer__count')); await page.click('.viewer__close'); await page.waitForTimeout(200); await page.click('[aria-label="더 보기"]'); await shot('10-menu'); await page.click('.sheet >> text=수정'); await page.waitForSelector('.modal'); await shot('09-1-place-form');
   await page.click('[aria-label="운영시간"]'); await page.waitForSelector('.hours-col'); await shot('09-3-hours');
-  await page.click('.hours-col >> nth=0 >> text=오전 11시 30분'); await page.click('.hours-col >> nth=1 >> text=오후 9시'); await page.waitForTimeout(300);
+  await page.click('.hours-col >> nth=0 >> text=AM 11 : 30'); await page.click('.hours-col >> nth=1 >> text=PM 09 : 00'); await page.waitForTimeout(300);
   console.log('hours picked:', await page.textContent('[aria-label="운영시간"]'), '| sheet closed:', !(await page.$('.hours-col')));
   await page.click('[aria-label="닫기"]'); await page.waitForTimeout(200);
   // 사진 있는 장소 등록: 저장 누르면 바로 닫히고, 사진은 뒤에서 올라가요

@@ -160,10 +160,12 @@ export function Sheet({ title, children, footer, label, actions }) {
       <div class="sheet__top" onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
         <div class="sheet__head">
           <h2>${title}</h2>
-          ${actions}
-          <button class="icon-btn" aria-label="닫기" onClick=${() => closeOverlay()}>
-            <${Icon} name="x" />
-          </button>
+          <div class="sheet__acts">
+            ${actions}
+            <button class="icon-btn" aria-label="닫기" onClick=${() => closeOverlay()}>
+              <${Icon} name="x" />
+            </button>
+          </div>
         </div>
       </div>
       <div class="sheet__body">${children}</div>

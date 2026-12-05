@@ -130,7 +130,7 @@ export function FlightSheet({ id }) {
   // 줄마다 뜻에 맞는 채운 아이콘 (11.29: 항공사 ✈ · 예약번호 🎫 · 담당 사람 · 예약처 가게 · 좌석 의자)
   const row = (icon, label, value, extra) => value && html`<p class="fs-row"><${Icon} name=${icon} size=${16} bold /><em>${label}</em><i></i><span>${value}</span>${extra}</p>`;
   return html`<${Sheet} title=${[r.direction || '항공권', formatDay(r.startAt)].filter(Boolean).join(' · ')} label=${r.title}
-    actions=${html`<button class="icon-btn" aria-label="더 보기 (수정 · 삭제)" onClick=${more}><${Icon} name="ellipsis" /></button>`}
+    actions=${html`<button class="icon-btn" aria-label="더 보기 (수정 · 삭제)" onClick=${more}><${Icon} name="more-vertical" /></button>`}
     footer=${html`<div class="fs-foot">
       <button class="round-btn round-btn--point" aria-label="공유" onClick=${() => flightShare(r)}><${Icon} name="share-2" size=${20} /></button>
       ${mapUrl && html`<a class="btn fs-foot__map" href=${mapUrl} target="_blank" rel="noopener"><${Icon} name="map" size=${20} />출발 공항 지도</a>`}

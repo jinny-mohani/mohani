@@ -58,3 +58,12 @@ export function sized(url, width) {
 
 /** 방 크기: 숫자만 적혀 있으면 뒤에 ㎡를 붙여요 (32 → 32㎡, 예전에 적은 값도) */
 export const withSqm = (v) => { const t = String(v || '').trim(); return /^\d+(\.\d+)?$/.test(t) ? t + '㎡' : t; };
+
+/** 비용 숫자에 쉼표: '870000' → '870,000' (12.05). '1인 5만원'처럼 글자가 섞이면 그대로 둬요 */
+export function formatCost(v) {
+  const t = String(v == null ? '' : v);
+  const m = t.match(/^\s*([\d,]+)\s*(원?)\s*$/);
+  if (!m) return t;
+  const digits = m[1].replace(/,/g, '').replace(/^0+(?=\d)/, '');
+  return digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + m[2] : m[2];
+}

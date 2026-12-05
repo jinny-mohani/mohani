@@ -10,7 +10,7 @@ import { toast } from '../ui/toast.js';
 import { saveLater, deleteWithUndo } from '../save.js';
 import {
   TYPES, TYPE_ICON, STATUSES, OTHER_ICON,
-  parseAirport, parseFlight, withSqm, firstPhoto, flightBg, photoList, sortReservations, sized,
+  parseAirport, parseFlight, withSqm, firstPhoto, flightBg, photoList, sortReservations, sized, formatCost,
 } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
 import { FlightTicket, FlightSheet, StayTicket, EtcTicket } from './home-res.js';
@@ -139,8 +139,8 @@ export function ReservationDetail({ data, id }) {
   const tags = r.type === '항공권'
     ? [r.vendor && '예약처 · ' + r.vendor, r.fromTerminal && '터미널 · ' + r.fromTerminal]
     : r.type === '숙소'
-      ? [r.vendor && '예약처 ' + r.vendor, r.cost && '비용 ' + r.cost, r.roomType && '객실 ' + r.roomType, r.roomSize && '방 ' + withSqm(r.roomSize)]
-      : [r.vendor && '예약처 ' + r.vendor, r.cost && '비용 ' + r.cost, r.people && '인원 ' + r.people];
+      ? [r.vendor && '예약처 ' + r.vendor, r.cost && '비용 ' + formatCost(r.cost), r.roomType && '객실 ' + r.roomType, r.roomSize && '방 ' + withSqm(r.roomSize)]
+      : [r.vendor && '예약처 ' + r.vendor, r.cost && '비용 ' + formatCost(r.cost), r.people && '인원 ' + r.people];
   const tagList = tags.filter(Boolean);
 
   // 숙소·기타는 장소 상세와 같은 사진 틀로 (11.22: 일정에서 장소·예약을 오갈 때 화면이 같도록)
@@ -174,7 +174,7 @@ export function ReservationDetail({ data, id }) {
           : html`<span class="muted">예약번호 아직 없음</span>`}` },
         { icon: 'user', content: who && html`<span class="pd-info__line"><b>담당</b><i aria-hidden="true"></i>${who}</span>` },
         { icon: 'shop', content: r.vendor && html`<span class="pd-info__line"><b>예약처</b><i aria-hidden="true"></i>${r.vendor}</span>` },
-        { icon: 'wallet', content: r.cost && html`<span class="pd-info__line"><b>비용</b><i aria-hidden="true"></i>${r.cost}</span>` },
+        { icon: 'wallet', content: r.cost && html`<span class="pd-info__line"><b>비용</b><i aria-hidden="true"></i>${formatCost(r.cost)}</span>` },
         { icon: 'bed', content: (r.roomType || r.roomSize) && html`<span class="pd-info__line"><b>객실</b><i aria-hidden="true"></i>${[r.roomType, withSqm(r.roomSize)].filter(Boolean).join(' · ')}</span>` },
         { icon: 'users-group-rounded', content: r.people && html`<span class="pd-info__line"><b>인원</b><i aria-hidden="true"></i>${r.people}</span>` },
       ]} />
@@ -184,7 +184,7 @@ export function ReservationDetail({ data, id }) {
 
   return html`<main class="screen screen--sub detail">
     <${SubHeader} title=${title} fallback=${'/reservations?type=' + r.type}>
-      <button class="icon-btn" aria-label="더 보기" onClick=${more}><${Icon} name="ellipsis" /></button>
+      <button class="icon-btn" aria-label="더 보기" onClick=${more}><${Icon} name="more-vertical" /></button>
     <//>
     <div class="page">
       ${r.type === '항공권'

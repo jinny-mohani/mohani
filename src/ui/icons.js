@@ -59,6 +59,7 @@ export const ICONS = {
   'select-right': '<path d="M8.33 5L15.67 12L8.33 19"/>',
   'glass-back': '<path d="M15.5 19L8.5 12L15.5 5"/>',
   'glass-more': '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  'more-vertical': '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>',
   'minus-circle': '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12H16.5" stroke="#fff" stroke-width="2"/>',
 };
 

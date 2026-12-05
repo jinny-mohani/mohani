@@ -40,6 +40,8 @@ CUSTOM = {
   'glass-back': '<path d="M15.5 19L8.5 12L15.5 5"/>',
   'glass-more': '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   # 일정 편집 '일정 제외' (12.03): 채운 원 + 흰 가로줄 — Solar에 같은 모양이 없어 직접 그림
+  # 더 보기 (12.05 사용자 요청): 세로 점 3개, 채운 원 — 가로 선 점(…)은 오타처럼 보여서 바꿈
+  'more-vertical': '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>',
   'minus-circle': '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12H16.5" stroke="#fff" stroke-width="2"/>',
 }
 

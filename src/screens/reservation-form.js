@@ -9,7 +9,7 @@ import { back } from '../router.js';
 import { datePart, timePart, joinDateTime } from '../date.js';
 import { activeMembers } from '../members.js';
 import { toast } from '../ui/toast.js';
-import { OTHER_KINDS, SEATS, STATUSES, TERMINALS, normTerminal, photoList, parseFlight, withSqm } from '../reservation-util.js';
+import { OTHER_KINDS, SEATS, STATUSES, TERMINALS, normTerminal, photoList, parseFlight, withSqm, formatCost } from '../reservation-util.js';
 import { AIRPORTS, AIRLINES, airlineCode } from '../airports.js';
 import { SelectField, OptionSheet, DateField, TimeField, DateRangeField, PeriodField } from '../ui/pickers.js';
 
@@ -55,7 +55,7 @@ function toRow(type, f) {
     assignee: f.assignee,
     vendor: f.vendor.trim(),
     memo: f.memo.trim(),
-    cost: String(f.cost).trim(),
+    cost: formatCost(String(f.cost).trim()),
   };
   if (type !== '기타') delete base.status; // 11.29: 항공권·숙소는 예약 상태를 쓰지 않아요 (예전 값은 시트에 그대로)
   if (type === '항공권') {
@@ -159,7 +159,8 @@ export function ReservationForm({ type, row }) {
     placeholder=${type === '항공권' ? '예) 수하물 15kg 포함\n2시간 전 공항 도착' : '예) 주차 가능\n체크인할 때 신분증 필요'} />`;
   const bookingNo = html`<${TextField} title="예약번호" placeholder=${type === '숙소' ? '예) HT-20381' : '예) AB12CD'} value=${f.bookingNo} onInput=${set('bookingNo')} />`;
   const vendor = html`<${TextField} title="예약처" placeholder="예) 트립닷컴, 네이버 항공" value=${f.vendor} onInput=${set('vendor')} />`;
-  const cost = html`<${TextField} title="비용" placeholder="예) 320,000원" value=${f.cost} onInput=${set('cost')} />`;
+  const cost = html`<${TextField} title="비용" placeholder="예) 320,000" value=${formatCost(f.cost)} inputmode="numeric"
+    onInput=${(e) => { const v = formatCost(e.currentTarget.value); e.currentTarget.value = v; set('cost')(v); }} />`;
   const photos = html`<${PhotoField} photos=${f.photos} onChange=${set('photos')} />`;
 
   let body;
@@ -207,7 +208,7 @@ export function ReservationForm({ type, row }) {
       <${TextField} title="숙소 이름" placeholder="예) 성산 오션뷰 펜션" value=${f.title} onInput=${set('title')} />
       <div class="field">
         <${FieldLabel}>체크인 체크아웃<//>
-        <${DateRangeField} label="체크인 · 체크아웃" placeholder="체크인 – 체크아웃" start=${f.startDate} end=${f.endDate} labels=${['체크인', '체크아웃']}
+        <${DateRangeField} label="체크인 · 체크아웃" placeholder="체크인 – 체크아웃" start=${f.startDate} end=${f.endDate} labels=${['체크인', '체크아웃']} trip=${data.trip}
           onChange=${(a, b) => setF((x) => ({ ...x, startDate: a, endDate: b }))} />
       </div>
       <${TextField} title="지도 링크" placeholder="https://maps.app.goo.gl/…" value=${f.mapUrl} onInput=${set('mapUrl')}

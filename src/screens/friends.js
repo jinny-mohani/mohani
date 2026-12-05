@@ -94,8 +94,7 @@ function ProfileEdit() {
       </button>
       <${TextField} title="이름" value=${f.name} maxLength="20" onInput=${set('name')} />
       <${TextField} title="간단 소개" placeholder="예) 지니의 대학 동기" value=${f.relation} maxLength="30" onInput=${set('relation')} />
-      <${TextArea} title="소개" maxLines=${3} placeholder=${'예) 사진 담당이에요.\n가고 싶은 곳 있으면 장소에 올려주세요!'} value=${f.intro} onInput=${set('intro')}
-        help="최대 3줄 · 줄바꿈 가능 · 목록에서는 2줄까지 보여요" />
+      <${TextArea} title="소개" maxLines=${3} placeholder=${'예) 사진 담당이에요.\n가고 싶은 곳 있으면 장소에 올려주세요!'} value=${f.intro} onInput=${set('intro')} />
       <${FormError} error=${error} />
     </div>
   <//>`;

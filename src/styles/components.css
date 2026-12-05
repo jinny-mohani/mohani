@@ -212,6 +212,14 @@
 .rcal__today { position: absolute; z-index: 1; left: 0; right: 0; top: 29px; font-size: var(--fs-caption); line-height: 14px; font-weight: var(--fw-medium); color: var(--color-point); }
 /* 고른 기간: 연한 초록 띠 (시작·끝은 반쪽만) */
 .rcal__d--band { background: var(--color-point-weak); }
+/* 여행 기간 회색 띠 (12.05) — 고른 기간(초록)이 겹치면 초록이 위 */
+.rcal__d--trip { background: var(--grey-200); }
+.rcal__d--tfrom { background: linear-gradient(90deg, transparent 50%, var(--grey-200) 50%); }
+.rcal__d--tto { background: linear-gradient(90deg, var(--grey-200) 50%, transparent 50%); }
+.rcal__d--tfrom.rcal__d--tto { background: none; }
+.rcal__d--tfrom .rcal__n, .rcal__d--tto .rcal__n { background: var(--grey-200); }
+.rcal__legend { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px var(--page-x) 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-sub); }
+.rcal__legend i { width: 16px; height: 12px; border-radius: 6px; background: var(--grey-200); }
 .rcal__d--from { background: linear-gradient(90deg, transparent 50%, var(--color-point-weak) 50%); }
 .rcal__d--to { background: linear-gradient(90deg, var(--color-point-weak) 50%, transparent 50%); }
 .rcal__d--on .rcal__n { background: var(--color-point); color: #fff; font-weight: var(--fw-semibold); }
@@ -237,7 +245,8 @@
 .sheet__top { flex-shrink: 0; padding: 24px var(--page-x) 0; touch-action: none; }
 .sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-m); min-height: 44px; margin-bottom: 12px; }
 .sheet__head h2 { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-semibold); }
-.sheet__head .icon-btn { margin-right: -10px; flex-shrink: 0; }
+.sheet__acts { display: flex; align-items: center; flex-shrink: 0; margin-right: -10px; } /* 더 보기 + 닫기를 오른쪽에 붙여서 (12.05) */
+.sheet__head .icon-btn { flex-shrink: 0; }
 .sheet__body {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; /* 12.03: 시트 안은 세로로만 — 폰에서 가로 스크롤바가 생기던 문제 */ overscroll-behavior: contain;
   padding: 4px var(--page-x) calc(var(--gap-xl) + var(--safe-bottom));
@@ -506,7 +515,7 @@ button.status::after { content: ''; position: absolute; inset: -8px; } /* 터치
 .screen--tint .member-card[aria-checked='true'] { border-color: var(--color-primary); }
 
 /* 시간 고르기 */
-.time-preview { text-align: center; font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); margin: 4px 0 12px; }
+.time-preview { text-align: center; font-size: 18px; line-height: 24px; font-weight: var(--fw-bold); margin: 4px 0 12px; font-variant-numeric: tabular-nums; } /* 12.05 사용자 요청: 24 → 18 (버튼·팝업 제목과 같은 예외 크기) */
 .time-cols { display: flex; gap: 8px; }
 .period-tabs { display: flex; gap: var(--gap-s); margin-bottom: var(--gap-m); }
 .period-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-m); text-align: left; }
@@ -522,6 +531,7 @@ button.status::after { content: ''; position: absolute; inset: -8px; } /* 터치
   display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: var(--radius-m); background: var(--color-surface-weak);
 }
 .time-opt { flex-shrink: 0; min-height: var(--hit); border-radius: var(--radius-m); font-size: var(--fs-body); line-height: var(--lh-body); }
+.time-opt--hours { font-variant-numeric: tabular-nums; } /* 'AM 09 : 30' 숫자 폭을 같게 → 세로로 가지런히 */
 .time-opt[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--fw-bold); }
 .range-summary { margin: 0 0 8px; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-medium); text-align: center; }
 

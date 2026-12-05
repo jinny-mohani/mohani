@@ -684,7 +684,7 @@
 /* 11-1 · 11-2 */
 .profile-pick { position: relative; align-self: center; }
 .char-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; margin-top: 16px; }
-.char { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); text-align: center; cursor: pointer; }
+.char { min-height: 120px; /* 그림 84+8 · 라벨 2+24: 어느 줄을 골라도 아랫줄이 움직이지 않게 (12.05) */ display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); text-align: center; cursor: pointer; }
 .char b { font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-bold); color: var(--color-text); }
 .char__taken { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* '친구1 · 사용 중' 한 줄 (12.01) */
 .char__img { position: relative; display: flex; align-items: center; justify-content: center; width: 84px; height: 84px; margin-bottom: 8px; border-radius: 50%; }

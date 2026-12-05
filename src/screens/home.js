@@ -55,7 +55,7 @@ export function Home({ data, me }) {
               <span>${trip.title}</span><${Icon} name="chevron-down" size=${20} stroke=${2} />
             </button>
           </h1>
-          <p class="home-hero__date">${formatDay(trip.startDate)} 출발 · ${nightsLabel(trip)}</p>
+          <p class="home-hero__date">${formatDay(trip.startDate)}${trip.endDate && trip.endDate !== trip.startDate ? ' ~ ' + formatDay(trip.endDate) : ''} · ${nightsLabel(trip)}</p>
         </div>
       </div>
       <div class="home-members">
