@@ -1,0 +1,16 @@
+# 데이터베이스 시험 (가짜 친구로 서버 규칙 확인)
+
+이 작업 환경의 PostgreSQL 16으로 Supabase를 흉내 내서 `schema.sql`을 시험해요.
+`stub.sql`은 Supabase에만 있는 것(auth.users · auth.uid() · storage)을 가짜로 만들어요.
+
+```bash
+pg_ctlcluster 16 main start
+mkdir -p /tmp/hgdb && cp supabase/schema.sql supabase/test/*.sql /tmp/hgdb/ && chmod -R a+rX /tmp/hgdb
+cd /tmp && su postgres -c "psql -qc 'drop database if exists hg' -c 'create database hg'"
+su postgres -c "psql -q -v ON_ERROR_STOP=1 -d hg -f /tmp/hgdb/stub.sql -f /tmp/hgdb/schema.sql"
+su postgres -c "psql -q -d hg -f /tmp/hgdb/test.sql"
+```
+
+확인하는 것: 표 직접 접근 막힘 · 로그인 없으면 거절 · 외부인은 코드만으로 내용 못 봄 ·
+남의 개인 체크 리스트 못 보고 못 고침 · 연결한 자리는 못 가져감 · 연결 안 한 자리는 확인 후 가져감 ·
+동시 수정 충돌 · 날짜 줄이면 일정 이동 · 지우기(개인 항목 삭제, 자리는 '떠난 친구').
