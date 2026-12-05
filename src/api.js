@@ -1,5 +1,7 @@
 // 시트와 주고받는 함수들. 서버 쪽 설명은 apps-script/Code.gs 참고.
-import { API_URL } from './config.js';
+// 주소에 ?beta가 있으면 같은 모양의 Supabase용(supa.js)을 써요 (2차 로그인 · 2단계)
+import { API_URL, BETA } from './config.js';
+import { supaApi } from './supa.js';
 
 const TIMEOUT_MS = 20000;
 
@@ -39,7 +41,7 @@ function apiError(code, message, data) {
   return e;
 }
 
-export const api = {
+const sheetApi = {
   ping: () => call({ action: 'ping' }),
   trips: (codes) => call({ action: 'trips', codes: codes.join(',') }),
   load: (code) => call({ action: 'load', code }),
@@ -51,3 +53,5 @@ export const api = {
   reorder: (body) => call(null, { action: 'reorder', ...body }),
   upload: (body) => call(null, { action: 'upload', ...body }),
 };
+
+export const api = BETA ? supaApi : sheetApi;

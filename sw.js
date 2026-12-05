@@ -1,7 +1,7 @@
 // 서비스 워커: 앱 파일을 휴대폰에 저장해 두어, 인터넷이 약해도 앱이 열리게 해요.
 // 시트 데이터는 여기서 다루지 않고 앱이 따로 저장해요 (src/store.js).
 // 앱 파일을 바꾸면 VERSION을 올려 주세요. (네트워크 우선이라 안 올려도 새 파일을 받지만, 옛 캐시 정리용)
-const VERSION = 'v3-98';
+const VERSION = 'v3-99';
 const CACHE = 'hamkke-' + VERSION;
 const SHELL = [
   './',
@@ -22,6 +22,7 @@ const SHELL = [
   'src/main.js',
   'src/config.js',
   'src/api.js',
+  'src/supa.js',
   'src/store.js',
   'src/router.js',
   'src/overlay.js',
@@ -111,5 +112,5 @@ self.addEventListener('fetch', (e) => {
         )
     );
   }
-  // 시트(script.google.com) 요청은 그대로 통과
+  // 시트(script.google.com)·Supabase 요청은 그대로 통과
 });

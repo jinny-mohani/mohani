@@ -1,13 +1,16 @@
 // 앱 상태: 휴대폰에 기억할 것(여행 코드·내 프로필·마지막 데이터)과 시트 동기화.
 import { useEffect, useState } from './vendor/preact-htm.js';
 import { api } from './api.js';
-import { SYNC_INTERVAL_MS } from './config.js';
+import { SYNC_INTERVAL_MS, BETA } from './config.js';
 
+// ?beta(Supabase 시험)는 저장 칸 이름을 hgb.로 따로 써요 — 진짜 여행(시트)과 섞이지 않게
+const P = BETA ? 'hgb.' : 'hg.';
 const KEY = {
-  codes: 'hg.codes',       // 참여한 여행들의 초대코드
-  current: 'hg.current',   // 지금 보고 있는 여행
-  cache: (c) => 'hg.cache.' + c, // 마지막으로 불러온 데이터 (오프라인 보기용)
-  me: (c) => 'hg.me.' + c,       // 이 여행에서 고른 내 프로필
+  codes: P + 'codes',       // 참여한 여행들의 초대코드
+  current: P + 'current',   // 지금 보고 있는 여행
+  cache: (c) => P + 'cache.' + c, // 마지막으로 불러온 데이터 (오프라인 보기용)
+  me: (c) => P + 'me.' + c,       // 이 여행에서 고른 내 프로필
+  tripList: P + 'tripList',
 };
 
 // 브라우저 저장소는 사생활 보호 모드 등에서 막힐 수 있어서 항상 try로 감싸요
@@ -34,7 +37,7 @@ const state = {
   data: initialCache ? initialCache.data : null,
   lastSync: initialCache ? initialCache.savedAt : null,
   me: initialCode ? store.get(KEY.me(initialCode), null) : null,
-  tripList: store.get('hg.tripList', []), // 02 여행 목록용 요약 [{ code, trip, members }]
+  tripList: store.get(KEY.tripList, []), // 02 여행 목록용 요약 [{ code, trip, members }]
   // idle | loading(처음) | syncing(새로고침) | ok | offline | error | not_found
   status: 'idle',
   error: '',
@@ -120,7 +123,9 @@ export function refresh() {
       if (localEdits !== editsAtStart && state.data) { set({ status: 'ok' }); return; } // 불러오는 사이 내가 바꿈 → 다음 주기에 다시
       const savedAt = Date.now();
       store.set(KEY.cache(code), { data: res, savedAt });
-      set({ data: res, lastSync: savedAt, status: 'ok', error: '' });
+      // Supabase는 서버가 '내 자리'를 알려 줘요 (계정에 묶인 자리)
+      if (res.me && res.me !== state.me) store.set(KEY.me(code), res.me);
+      set({ data: res, lastSync: savedAt, status: 'ok', error: '', ...(res.me ? { me: res.me } : {}) });
     })
     .catch((e) => {
       if (e.code === 'trip_not_found') set({ status: 'not_found', error: e.message });
@@ -165,11 +170,19 @@ function cacheCurrent(data) {
 
 /** 02 여행 목록: 휴대폰에 기억된 초대코드들의 여행 요약을 불러와요 */
 export async function loadTripList() {
-  if (!state.codes.length) return;
+  if (!state.codes.length && !BETA) return; // beta는 계정에 묶인 여행을 서버가 알려 줘요
   try {
     const res = await api.trips(state.codes);
     const list = res.trips.map((t) => ({ code: t.trip.inviteCode, ...t }));
-    store.set('hg.tripList', list);
+    store.set(KEY.tripList, list);
+    if (BETA) {
+      // 서버에 있는 내 여행을 휴대폰 목록에도 더해요 (휴대폰 저장이 지워져도 다시 보이게)
+      const codes = [...state.codes, ...list.map((t) => t.code).filter((c) => !state.codes.includes(c))];
+      store.set(KEY.codes, codes);
+      list.forEach((t) => { if (t.memberId) store.set(KEY.me(t.code), t.memberId); });
+      set({ tripList: list, codes });
+      return;
+    }
     set({ tripList: list });
   } catch (e) {
     /* 오프라인이면 마지막 목록을 보여줘요 */

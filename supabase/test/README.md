@@ -23,3 +23,12 @@ su postgres -c "psql -q -d hg -f /tmp/hgdb/test.sql"
 ```bash
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/live.mjs
 ```
+
+## 앱 코드로 실제 Supabase 시험 (`beta-app.js`, 2단계)
+
+브라우저에서 `?beta`로 앱을 열고 `src/api.js`를 그대로 불러 기능 10개와 홈 화면을 확인해요. 끝나면 시험 계정을 지워요(여행은 '[시험]'으로 남음).
+
+```bash
+python3 -m http.server 8123 --bind 127.0.0.1 &
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-app.js
+```

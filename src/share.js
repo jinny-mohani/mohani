@@ -1,5 +1,6 @@
 // 초대 링크 만들기·복사·공유
 import { toast } from './ui/toast.js';
+import { BETA } from './config.js';
 
 /** 이 앱 주소 + ?t=초대코드 (GitHub Pages든 다른 곳이든 지금 주소 기준) */
 export function inviteUrl(code) {
@@ -7,6 +8,7 @@ export function inviteUrl(code) {
   url.search = '';
   url.hash = '';
   url.searchParams.set('t', code);
+  if (BETA) url.searchParams.set('beta', ''); // 시험 중에는 초대 링크도 Supabase로
   return url.toString();
 }
 
