@@ -14,3 +14,12 @@ su postgres -c "psql -q -d hg -f /tmp/hgdb/test.sql"
 확인하는 것: 표 직접 접근 막힘 · 로그인 없으면 거절 · 외부인은 코드만으로 내용 못 봄 ·
 남의 개인 체크 리스트 못 보고 못 고침 · 연결한 자리는 못 가져감 · 연결 안 한 자리는 확인 후 가져감 ·
 동시 수정 충돌 · 날짜 줄이면 일정 이동 · 지우기(개인 항목 삭제, 자리는 '떠난 친구').
+
+## 실제 Supabase에서 시험 (`live.mjs`)
+
+보이지 않는 계정 3개(지니·민지·외부인)를 실제로 만들어 같은 규칙과 사진 올리기를 확인하고, 끝나면 계정을 지워요.
+시험 여행 1개('[시험]'으로 시작)와 1px 사진은 남아요 — 데이터 옮기기(6단계) 때 정리.
+
+```bash
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/live.mjs
+```
