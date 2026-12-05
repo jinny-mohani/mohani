@@ -32,3 +32,11 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/
 python3 -m http.server 8123 --bind 127.0.0.1 &
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-app.js
 ```
+
+## 자리 고르기 흐름 (`beta-join.js`, 3단계)
+
+브라우저 4개(지니 · 민지 · 민지 새 폰 · 하늘)로 B1 자리 고르기 → B5 새 폰에서 가져오기 → B2 새 멤버를 실제 Supabase에서 확인해요. 화면은 임시 폴더에 `beta-join-B1.png` 등으로 저장. 끝나면 시험 계정을 지워요.
+
+```bash
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-join.js
+```

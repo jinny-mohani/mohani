@@ -11,7 +11,7 @@ import { Schedule } from './screens/schedule.js';
 import { Places, PlaceDetail } from './screens/places.js';
 import { Friends } from './screens/friends.js';
 import { Start, Loading, LoadError, TripNotFound } from './screens/entry.js';
-import { ProfileSelect } from './screens/profile.js';
+import { ProfileSelect, SeatSelect } from './screens/profile.js';
 import { TripList } from './screens/trips.js';
 import { ToastHost } from './ui/toast.js';
 import { DeletedList } from './screens/deleted.js';
@@ -51,12 +51,14 @@ function App() {
   if (s.status === 'not_found') {
     return page(html`<${TripNotFound} onList=${s.codes.length > 1 ? () => replace('/trips') : null} />`);
   }
+  // beta: 이 여행에 내 자리가 없으면 자리 고르기 (B1 · B2 · B5) — 서버가 알려 줘요
+  if (BETA && s.needSeat) return page(html`<${SeatSelect} />`);
   if (!s.data) {
     if (s.status === 'error') return page(html`<${LoadError} message=${s.error} onRetry=${refresh} />`);
     return page(html`<${Loading} />`);
   }
   // 처음 들어온 여행이면 프로필부터 고르기 (01)
-  if (!getMe()) return page(html`<${ProfileSelect} data=${s.data} />`);
+  if (!getMe()) return page(BETA ? html`<${SeatSelect} />` : html`<${ProfileSelect} data=${s.data} />`);
   return html`<${Main} s=${s} route=${route} />`;
 }
 

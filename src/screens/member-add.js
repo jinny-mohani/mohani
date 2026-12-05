@@ -18,7 +18,7 @@ export function usedProfiles(data, exceptId) {
  * onAdd({ name, relation, profile }) 를 부르고, 성공하면 닫혀요.
  * onAdd가 Promise를 돌려주면 저장이 끝날 때까지 버튼을 막아요.
  */
-export function MemberAddSheet({ onAdd, profile: initialProfile, usedBy = {}, title = '멤버 추가', button = '추가하기' }) {
+export function MemberAddSheet({ onAdd, profile: initialProfile, usedBy = {}, title = '멤버 추가', button = '추가하기', lead = '추가하면 이 친구도 초대 링크로 들어와서 자기 프로필을 고를 수 있어요' }) {
   const [profile, setProfile] = useState(initialProfile);
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
@@ -48,7 +48,7 @@ export function MemberAddSheet({ onAdd, profile: initialProfile, usedBy = {}, ti
     onPick=${(v) => { if (typeof v === 'string') setProfile(v); }} />`);
 
   return html`<${Modal} title=${title} footer=${html`<${Button} onClick=${submit} disabled=${busy}>${busy ? '저장 중…' : button}<//>`}>
-    <p class="lead" style="margin-top:0">추가하면 이 친구도 초대 링크로 들어와서 자기 프로필을 고를 수 있어요</p>
+    <p class="lead" style="margin-top:0">${lead}</p>
     <form class="form" style="margin-top:20px" onSubmit=${submit}>
       <button type="button" class="member-add__avatar" aria-label="프로필 캐릭터 바꾸기" onClick=${pickProfile}>
         <${Avatar} member=${{ name: name || ' ', profile }} size=${72} />

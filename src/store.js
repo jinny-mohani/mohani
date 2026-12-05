@@ -41,6 +41,7 @@ const state = {
   // idle | loading(처음) | syncing(새로고침) | ok | offline | error | not_found
   status: 'idle',
   error: '',
+  needSeat: false, // beta: 이 여행에 내 자리가 없음 → 자리 고르기(B1)
 };
 
 const listeners = new Set();
@@ -95,6 +96,7 @@ export function selectTrip(code) {
     lastSync: cache ? cache.savedAt : null,
     me: store.get(KEY.me(code), null),
     status: 'idle',
+    needSeat: false,
   });
 }
 
@@ -125,10 +127,13 @@ export function refresh() {
       store.set(KEY.cache(code), { data: res, savedAt });
       // Supabase는 서버가 '내 자리'를 알려 줘요 (계정에 묶인 자리)
       if (res.me && res.me !== state.me) store.set(KEY.me(code), res.me);
-      set({ data: res, lastSync: savedAt, status: 'ok', error: '', ...(res.me ? { me: res.me } : {}) });
+      set({ data: res, lastSync: savedAt, status: 'ok', error: '', needSeat: false, ...(res.me ? { me: res.me } : {}) });
     })
     .catch((e) => {
       if (e.code === 'trip_not_found') set({ status: 'not_found', error: e.message });
+      // beta: 이 계정에 아직 자리가 없어요 (처음 온 친구 · 새 폰 · 다른 폰이 자리를 가져감) → 자리 고르기(B1)
+      // (needSeat는 따로 둬요 — 30초마다 불러올 때 화면이 '불러오는 중'으로 깜빡이지 않게)
+      else if (e.code === 'not_member') set({ needSeat: true, status: 'ok', error: '' });
       else set({ status: state.data ? 'offline' : 'error', error: e.message });
     })
     .finally(() => {
@@ -147,6 +152,28 @@ export function startSync() {
     if (document.visibilityState === 'visible') refresh();
   });
   window.addEventListener('online', refresh);
+}
+
+/** beta B1: 자리 고르기. 다른 폰이 쓰던 자리는 takeover(B5 확인 후)로 가져와요 */
+export async function claimSeat(memberId, takeover = false) {
+  const code = state.current;
+  const res = await api.claim({ code, memberId, takeover });
+  store.set(KEY.me(code), res.memberId);
+  set({ me: res.memberId });
+  if (inFlight) await inFlight; // 고르기 전에 시작한 불러오기는 끝까지 기다렸다가
+  await refresh();
+  loadTripList();
+}
+
+/** beta B2: 목록에 내가 없어요 → 새 멤버로 참여 */
+export async function joinAsNew(member) {
+  const code = state.current;
+  const res = await api.joinNew({ code, member });
+  store.set(KEY.me(code), res.memberId);
+  set({ me: res.memberId });
+  if (inFlight) await inFlight; // 고르기 전에 시작한 불러오기는 끝까지 기다렸다가
+  await refresh();
+  loadTripList();
 }
 
 /** 지금 여행에서 고른 '나' (없으면 null) */

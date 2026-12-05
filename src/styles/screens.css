@@ -765,6 +765,24 @@
 /* 프로필 '사용 중' 표시 (12.01) */
 .member-card__tag { position: absolute; top: 10px; left: 10px; padding: 0 8px; border-radius: 10px; background: var(--grey-100);
   font-size: var(--fs-caption); line-height: 20px; font-weight: var(--fw-semibold); color: var(--grey-700); }
+.member-card__tag { display: inline-flex; align-items: center; gap: 2px; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* beta B1 '이미 들어온 친구' (12.05) — 빈 자리와 나눠서, 폰 바꾼 사람만 누르게 */
+.seat-joined { margin-top: 32px; }
+.seat-joined h3 { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); }
+.seat-joined > p { margin-top: 2px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); }
+.seat-joined ul { margin-top: 12px; border-top: 1px solid var(--color-divider); }
+.seat-joined__item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--color-divider); text-align: left; color: var(--color-text-weak); }
+.seat-joined__name { flex: 1; min-width: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-medium); color: var(--color-text); }
+.seat-joined__name small { margin-left: 6px; font-size: var(--fs-small); color: var(--color-text-weak); font-weight: var(--fw-regular, 400); }
+.seat-joined__tag { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-caption); line-height: 20px; color: var(--grey-700); }
+.seat-joined__item--locked { cursor: default; }
+.seat-joined__item--locked .avatar, .seat-joined__item--locked .seat-joined__name { opacity: 0.5; }
+/* beta B5 확인 시트 (12.05) */
+.sheet-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap-s); }
+.takeover-notes { display: flex; flex-direction: column; gap: var(--gap-s); margin-top: var(--gap-m); padding: 16px; border-radius: 12px; background: var(--grey-50);
+  font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-800); word-break: keep-all; }
+.takeover-notes li { position: relative; padding-left: 12px; }
+.takeover-notes li::before { content: ''; position: absolute; left: 0; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--grey-500); }
 .member-warn { word-break: keep-all; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--grey-50); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-800); }
 
 /* 11 친구들: 목록 아래 '친구 초대' 상자 (12.03 — 친구 카드와 같은 흰 바탕 + 회색 테두리 + 그림자) */

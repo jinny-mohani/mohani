@@ -155,4 +155,8 @@ export const supaApi = {
   reorder: ({ code, table, ids, day }) =>
     rpc('reorder', { p_code: code, p_table: table, p_ids: ids, p_day: day ? Number(day) : null }),
   upload,
+  // 3단계 · 들어오기 (B1 자리 고르기 · B2 새 멤버 · B5 새 폰에서 예전 자리 다시 고르기)
+  preview: (code) => rpc('trip_preview', { p_code: code }),
+  claim: ({ code, memberId, takeover }) => rpc('claim_seat', { p_code: code, p_member_id: memberId, p_takeover: !!takeover }),
+  joinNew: ({ code, member }) => rpc('join_as_new', { p_code: code, p_member: member }),
 };
