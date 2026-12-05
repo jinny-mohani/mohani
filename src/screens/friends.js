@@ -1,14 +1,13 @@
 // 11 친구들 · 11-1 내 프로필 수정 · 11-2 프로필 사진 선택 · 11-3 멤버 추가
 import { html, useState } from '../vendor/preact-htm.js';
-import { Avatar, Button, Icon, Modal, Sheet, TextArea, TextField, FormError } from '../ui/components.js';
+import { Avatar, Button, Icon, Modal, TextArea, TextField, FormError } from '../ui/components.js';
 import { openOverlay, closeOverlay } from '../overlay.js';
 import { getState, saveRow, uploadPhoto } from '../store.js';
 import { saveLater } from '../save.js';
-import { activeMembers, profileSrc, randomCharacter, CHARACTER_COUNT } from '../members.js';
+import { activeMembers, randomCharacter } from '../members.js';
 import { inviteUrl, copyText } from '../share.js';
-import { resizeImage } from '../image.js';
 import { toast } from '../ui/toast.js';
-import { MemberAddSheet } from './member-add.js';
+import { MemberAddSheet, ProfilePicker, usedProfiles } from './member-add.js';
 import { FriendProfile } from './home.js';
 
 function FriendRow({ m, isMe }) {
@@ -37,6 +36,7 @@ export function Friends({ data, me }) {
   const sorted = [...members.filter((m) => m.id === me), ...members.filter((m) => m.id !== me)];
   const addMember = () => openOverlay(html`<${MemberAddSheet}
     profile=${randomCharacter(members.map((m) => m.profile))}
+    usedBy=${usedProfiles(data)}
     onAdd=${(m) => { saveLater('members', m); toast(`${m.name}님을 추가했어요. 초대 링크를 보내 주세요`); }} />`);
 
   return html`<main class="screen screen--tint">
@@ -68,7 +68,7 @@ function ProfileEdit() {
   const [error, setError] = useState('');
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v && v.currentTarget ? v.currentTarget.value : v }));
 
-  const pick = () => openOverlay(html`<${ProfilePicker} current=${f.profile} photo=${photo}
+  const pick = () => openOverlay(html`<${ProfilePicker} current=${f.profile} photo=${photo} usedBy=${usedProfiles(data, me)}
     onPick=${(v) => { if (typeof v === 'string') { setPhoto(null); set('profile')(v); } else { setPhoto(v); } }} />`);
 
   const save = async () => {
@@ -101,44 +101,3 @@ function ProfileEdit() {
   <//>`;
 }
 
-/** 11-2 프로필 사진 선택 — 직접 등록 + 캐릭터 6종, 다른 친구가 쓰는 캐릭터는 고를 수 없어요 (피그마) */
-function ProfilePicker({ current, photo, onPick }) {
-  const { data, me } = getState();
-  const usedBy = {};
-  activeMembers(data).forEach((m) => { if (m.id !== me && m.profile) usedBy[String(m.profile)] = m.name; });
-  const [sel, setSel] = useState(photo || String(current || ''));
-
-  const upload = async (e) => {
-    const file = e.currentTarget.files && e.currentTarget.files[0];
-    if (!file) return;
-    try { setSel(await resizeImage(file, 600, 0.8, { keepAlpha: true })); } catch (err) { toast(err.message); }
-  };
-  const isPhoto = sel && typeof sel === 'object';
-  const ownPhoto = isPhoto ? sel.dataUrl : /^https?:/.test(String(sel)) ? sel : '';
-
-  return html`<${Sheet} title="프로필 사진 선택" footer=${html`<${Button} disabled=${!sel} onClick=${() => { onPick(sel); closeOverlay(); }}>선택 완료<//>`}>
-    <p class="lead" style="margin-top:-8px">다른 친구가 쓰고 있는 캐릭터는 고를 수 없어요</p>
-    <div class="char-grid">
-      ${Array.from({ length: CHARACTER_COUNT }, (_, i) => String(i + 1)).map((n) => {
-        const taken = usedBy[n];
-        const on = sel === n;
-        return html`<button class=${'char' + (on ? ' char--on' : '') + (taken ? ' char--taken' : '')} disabled=${!!taken}
-          aria-pressed=${on ? 'true' : 'false'} key=${n} onClick=${() => setSel(n)}
-          aria-label=${'캐릭터 ' + n + (taken ? ', ' + taken + ' 사용 중' : '')}>
-          <span class="char__img"><img src=${profileSrc(n)} alt="" />
-            ${taken && html`<span class="char__lock"><${Icon} name="lock" size=${12} stroke=${2} /></span>`}
-            ${on && html`<span class="char__check"><${Icon} name="check" size=${12} stroke=${2.5} /></span>`}
-          </span>
-          ${taken ? html`<span class="char__taken">${taken} · 사용 중</span>` : on ? html`<b class="char__label">${String(current) === n ? '지금 내 사진' : '고른 사진'}</b>` : null /* '선택 가능' 글자는 뺌 (12.01) */}
-        </button>`;
-      })}
-      <label class=${'char' + (ownPhoto ? ' char--on' : '')}>
-        <span class="char__img char__img--upload">
-          ${ownPhoto ? html`<img src=${ownPhoto} alt="" style="border-radius:50%;object-fit:cover" />` : html`<${Icon} name="image-plus" size=${24} />`}
-        </span>
-        ${ownPhoto ? html`<b class="char__label">고른 사진</b>` : html`<b>직접 등록</b>`}
-        <input type="file" accept="image/*" class="sr-only" onChange=${upload} />
-      </label>
-    </div>
-  <//>`;
-}

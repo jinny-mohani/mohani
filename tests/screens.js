@@ -133,6 +133,14 @@ const data = {
   await page.fill('.layer:last-of-type input[placeholder="예) 도윤"]', '수아');
   await page.fill('.layer:last-of-type input[placeholder="예) 지니의 사촌"]', '대학 동기');
   await shot('13-2-member-sheet');
+  // 연필(캐릭터 바꾸기) → 11-2 시트에서 고르기 · 나(지니)가 쓰는 캐릭터는 잠김 · 직접 등록 칸 없음 (12.05)
+  const charBefore = await page.getAttribute('.layer:last-of-type .member-add__avatar img', 'src');
+  await page.click('[aria-label="프로필 캐릭터 바꾸기"]'); await page.waitForSelector('.layer:last-of-type .char-grid');
+  await shot('13-2-member-picker');
+  const freeChar = page.locator('.layer:last-of-type .char:not(.char--taken):not(.char--on)').first();
+  console.log('member picker: taken', await page.$$eval('.layer:last-of-type .char--taken', (r) => r.length), '| upload slot:', await page.locator('.layer:last-of-type .char__img--upload').count());
+  await freeChar.click(); await page.click('.layer:last-of-type >> text=선택 완료'); await page.waitForTimeout(300);
+  console.log('member char changed:', charBefore !== await page.getAttribute('.layer:last-of-type .member-add__avatar img', 'src'));
   await page.click('.layer:last-of-type .modal__foot >> text=추가하기'); await page.waitForTimeout(300);
   console.log('member popup closed, trip modal kept:', (await page.$$('.modal')).length === 1);
   await shot('13-new-trip');

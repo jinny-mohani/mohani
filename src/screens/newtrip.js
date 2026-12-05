@@ -28,6 +28,7 @@ export function NewTripModal() {
   const addMember = () =>
     openOverlay(html`<${MemberAddSheet}
       profile=${randomCharacter(usedProfiles())}
+      usedBy=${Object.fromEntries([[myProfile, myName.trim() || '나'], ...members.map((m) => [m.profile, m.name])])}
       onAdd=${(m) => setMembers((list) => [...list, { ...m, key: Date.now() }])}
     />`);
 

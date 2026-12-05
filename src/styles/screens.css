@@ -314,7 +314,7 @@
 .done-hero p { color: var(--color-text-weak); font-size: var(--fs-small); line-height: var(--lh-small); }
 .note { display: flex; gap: 8px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); margin-top: var(--gap-m); }
 .note .icon { margin-top: 2px; }
-.member-add__avatar { position: relative; align-self: center; }
+.member-add__avatar { position: relative; align-self: center; padding: 0; border: 0; background: none; cursor: pointer; } /* 버튼 (12.05) — 72 + 연필, 터치 영역 44 이상 */
 .member-add__pencil {
   position: absolute; right: -2px; bottom: -2px;
   display: flex; align-items: center; justify-content: center;

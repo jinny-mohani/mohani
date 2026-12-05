@@ -5,7 +5,7 @@ import { openOverlay } from '../overlay.js';
 import { setMe, saveRow } from '../store.js';
 import { activeMembers, randomCharacter, usedMemberIds, josa } from '../members.js';
 import { formatDay } from '../date.js';
-import { MemberAddSheet } from './member-add.js';
+import { MemberAddSheet, usedProfiles } from './member-add.js';
 
 function shortDate(s) {
   return formatDay(s).replace(/ \(.\)$/, ''); // 12.19
@@ -22,6 +22,7 @@ export function ProfileSelect({ data }) {
       title="목록에 나를 추가"
       button="추가하고 입장하기"
       profile=${randomCharacter(members.map((m) => m.profile))}
+      usedBy=${usedProfiles(data)}
       onAdd=${async (m) => {
         const row = await saveRow('members', m, { by: m.name });
         setMe(row.id);
