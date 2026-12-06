@@ -121,6 +121,7 @@
 .stay-card > *:not(.sky__open) { position: relative; z-index: 1; pointer-events: none; }
 .stay-card__ends { display: flex; justify-content: space-between; gap: 8px; padding: 0 16px 13px; }
 .stay-card .sky__end small { font-size: var(--fs-helper); line-height: 16px; }
+.stay-card .sky__end span { font-weight: var(--fw-regular); } /* 12.06: 큰 글씨 = 체크인·체크아웃 시간, 아래 날짜는 보조 (400) */
 .stay-card__name { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .stay-card__name b { min-width: 0; font-size: var(--fs-small); line-height: var(--lh-small); font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stay-card > .stay-card__nights { position: absolute; top: 8px; left: 8px; } /* 11.30: N박은 카드 왼쪽 위 (이름이 길어도 다 보이게 흰 판 밖으로) */
@@ -131,7 +132,6 @@
 
 /* ── 항공권 시트 (11.29 A안) ── */
 .fs-sched:not(:empty) { margin-top: 16px; } /* 항공권 시트의 일정 정보 상자 (11.29) */
-.fs-sched .sbox-list { margin-bottom: 0; }
 .fs-rows { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
 .fs-row { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: var(--fs-body); line-height: 22px; }
 .fs-row .icon { color: var(--color-point); }
@@ -611,7 +611,7 @@
 .glass-btn { position: absolute; top: calc(12px + var(--safe-top)); display: flex; align-items: center; justify-content: center; width: var(--hit); height: var(--hit); color: var(--white); }
 .glass-btn > span {
   display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); /* 12.06 사용자 요청: 4 → 1 */
 }
 .glass-btn--left { left: 16px; }
 .glass-btn--right { right: 16px; }
@@ -753,7 +753,7 @@
 .done-later { font-size: var(--fs-helper); font-weight: var(--fw-regular); color: var(--grey-600); text-decoration: underline; }
 
 /* 장소·예약 상세의 '일정 정보' 상자 (11.29 B안) */
-.sbox-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.sbox-list { display: flex; flex-direction: column; gap: 8px; } /* 12.06: 아래 여백 20 삭제 (상세 내용과 너무 멀었음) */
 .sbox { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-bg); } /* 12.03: 그림자 빼고 회색 테두리 — 정보 상자로 보이게 */
 .sbox > .icon { color: var(--color-point); }
 .sbox > div { flex: 1; min-width: 0; }

@@ -156,18 +156,16 @@ const placeMapBtn = (r) => {
 };
 
 /** 12.08 / 토요일 (숙소 카드의 큰 날짜·요일) */
-function dayParts(v) {
+/** 숙소 카드 아래 줄: '1월 18일 (월)' */
+function stayDay(v) {
   const d = parseDate(v);
-  if (!d) return ['', ''];
-  return [`${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`, '일월화수목금토'[d.getDay()] + '요일'];
+  return d ? `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})` : '';
 }
 
-/** 홈 숙소 카드 (11.29 피그마 '숙박'): 숙소 사진(없으면 기본 그림) 위에 Check-in · Check-out 큰 날짜, 아래 흰 판에 이름 · N박 · 객실 · 예약번호 · 지도.
+/** 홈 숙소 카드 (11.29 피그마 '숙박' · 12.06 큰 글씨를 날짜 → 시간으로): 숙소 사진 위에 체크인 · 체크아웃 큰 시간 + 작은 날짜, 아래 흰 판에 이름 · N박 · 객실 · 예약번호 · 지도.
  *  누르면 지금처럼 숙소 상세 화면으로 */
 export function StayTicket({ r }) {
   const nights = nightsBetween(r.startAt, r.endAt);
-  const [d1, w1] = dayParts(r.startAt);
-  const [d2, w2] = dayParts(r.endAt);
   const inT = r.checkInTime || formatTime(r.startAt);
   const outT = formatTime(r.endAt);
   const photo = firstPhoto(r) || 'images/stay/default.jpg';
@@ -176,8 +174,8 @@ export function StayTicket({ r }) {
     <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>
     ${nights > 0 && html`<span class="stay-card__nights"><${Icon} name="bed-double" size=${12} stroke=${1.8} />${nights}박</span>`}
     <span class="stay-card__ends">
-      <span class="sky__end"><small>Check-in</small><b>${d1 || '--.--'}</b><span>${[w1, inT].filter(Boolean).join(' ')}</span></span>
-      <span class="sky__end sky__end--to"><small>Check-out</small><b>${d2 || '--.--'}</b><span>${[w2, outT].filter(Boolean).join(' ')}</span></span>
+      <span class="sky__end"><small>체크인</small><b>${inT || '--:--'}</b><span>${stayDay(r.startAt)}</span></span>
+      <span class="sky__end sky__end--to"><small>체크아웃</small><b>${outT || '--:--'}</b><span>${stayDay(r.endAt)}</span></span>
     </span>
     <span class="sky__info">
       <span class="sky__info-text">

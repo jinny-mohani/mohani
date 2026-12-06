@@ -106,7 +106,6 @@ export function PlaceDetail({ data, id }) {
   };
   const more = () => openOverlay(html`<${Sheet} title=${p.name}>
     <ul class="choice-list">
-      <li><${Choice} icon="calendar" label="일정에 추가" onClick=${() => closeOverlay(addToSchedule)} /></li>
       <li><${Choice} icon="pen" label="수정" onClick=${() => replaceOverlay(html`<${PlaceForm} row=${p} />`)} /></li>
       <li><${Choice} icon="trash-bin-minimalistic" label="삭제" danger chevron=${false} onClick=${() => closeOverlay(() => {
         deleteWithUndo('places', p.id, p.name).catch(() => toast('삭제하지 못했어요'));
