@@ -76,6 +76,14 @@ const OUT = require('os').tmpdir() + '/beta-link-';
   r.urlCleaned = page.url().replace(code, 'CODE');
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
 
+  // 돌아옴 ①-2 카카오 이메일이 이미 다른 계정(구글)에 있음 → 같은 시트(문구만 다름)
+  await page.evaluate(() => localStorage.setItem('hgb.oauth', JSON.stringify({ verifier: 'x'.repeat(64), mode: 'link', provider: 'kakao', hash: '#/friends' })));
+  await page.goto(B + '?beta&t=' + code + '&error=server_error&error_code=email_exists&error_description=Email+exists');
+  await page.waitForSelector('.sheet', { timeout: 5000 }).catch(() => {}); await shot('email-exists');
+  r.emailExists = await page.textContent('.sheet h2').catch(() => '');
+  r.emailExistsBtn = await page.textContent('.sheet .btn').catch(() => '');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+
   // 돌아옴 ② 코드가 잘못됨 → 알림
   await page.evaluate(() => localStorage.setItem('hgb.oauth', JSON.stringify({ verifier: 'x'.repeat(64), mode: 'link', provider: 'google', hash: '#/friends' })));
   await page.goto(B + '?beta&t=' + code + '&code=wrong-code');

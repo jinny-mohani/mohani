@@ -129,13 +129,17 @@ export function SignInSheet() {
 }
 
 /** 이미 다른 폰에서 연결한 카카오·구글이면: 그 계정으로 불러올지 묻기 */
-function AlreadyLinkedSheet({ provider }) {
+function AlreadyLinkedSheet({ provider, sameEmail }) {
   const name = PROVIDER_NAME[provider] || provider;
-  return html`<${Sheet} title=${'이미 연결된 ' + name + ' 계정이에요'} footer=${html`<div class="sheet-actions">
+  const title = sameEmail ? '이미 같은 이메일로 연결된 계정이 있어요' : '이미 연결된 ' + name + ' 계정이에요';
+  const body = sameEmail
+    ? '이 ' + name + ' 계정의 이메일로 다른 계정(예: Google)을 이미 연결해 뒀어요. 불러오면 그 계정의 여행으로 바뀌고, 이 폰에서 지금 쓰던 자리는 놓게 돼요.'
+    : '다른 폰에서 이 ' + name + ' 계정을 연결해 뒀어요. 불러오면 그 계정의 여행으로 바뀌고, 이 폰에서 지금 쓰던 자리는 놓게 돼요.';
+  return html`<${Sheet} title=${title} footer=${html`<div class="sheet-actions">
       <${Button} onClick=${() => startOAuth(provider, 'signin').catch((e) => toast(e.message))}>그 계정의 여행 불러오기<//>
       <button class="link-center" onClick=${() => closeOverlay()}>취소</button>
     </div>`}>
-    <p class="lead" style="margin-top:0">다른 폰에서 이 ${name} 계정을 연결해 뒀어요. 불러오면 그 계정의 여행으로 바뀌고, 이 폰에서 지금 쓰던 자리는 놓게 돼요.</p>
+    <p class="lead" style="margin-top:0">${body}</p>
   <//>`;
 }
 
@@ -165,8 +169,10 @@ export async function handleAuthReturn() {
     setTimeout(() => toast(name + ' 계정을 연결했어요'), 300);
     return false;
   }
-  if (r.error === 'identity_already_exists') {
-    setTimeout(() => openOverlay(html`<${AlreadyLinkedSheet} provider=${r.provider || 'google'} />`), 300);
+  // identity_already_exists: 이 카카오·구글이 이미 다른 계정에 붙어 있음
+  // email_exists: 이 카카오·구글의 이메일이 이미 다른 계정에 있음 (예: 같은 지메일로 구글을 먼저 연결) — 불러오기로 들어가면 Supabase가 같은 이메일 계정에 이어 줘요
+  if (r.error === 'identity_already_exists' || r.error === 'email_exists') {
+    setTimeout(() => openOverlay(html`<${AlreadyLinkedSheet} provider=${r.provider || 'google'} sameEmail=${r.error === 'email_exists'} />`), 300);
   } else if (r.error !== 'access_denied') { // 카카오·구글 화면에서 '취소'는 조용히
     setTimeout(() => toast('연결하지 못했어요. 다시 시도해 주세요 (' + r.error + ')'), 300);
   }
