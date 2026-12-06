@@ -8,7 +8,7 @@ import { useStore } from '../store.js';
 import { deleteWithUndo } from '../save.js';
 import { copyText } from '../share.js';
 import { toast } from '../ui/toast.js';
-import { formatDay, formatTime, durationText, nightsBetween, rangeText, parseDate, datePart } from '../date.js';
+import { formatDay, formatTime, durationText, nightsBetween, rangeText, parseDate, datePart, longDay } from '../date.js';
 import { memberName } from '../members.js';
 import { OTHER_ICON, parseAirport, parseFlight, firstPhoto, sortReservations, sized, withSqm } from '../reservation-util.js';
 import { ReservationForm } from './reservation-form.js';
@@ -156,11 +156,6 @@ const placeMapBtn = (r) => {
 };
 
 /** 12.08 / 토요일 (숙소 카드의 큰 날짜·요일) */
-/** 숙소 카드 아래 줄: '1월 18일 (월)' */
-function stayDay(v) {
-  const d = parseDate(v);
-  return d ? `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})` : '';
-}
 
 /** 홈 숙소 카드 (11.29 피그마 '숙박' · 12.06 큰 글씨를 날짜 → 시간으로): 숙소 사진 위에 체크인 · 체크아웃 큰 시간 + 작은 날짜, 아래 흰 판에 이름 · N박 · 객실 · 예약번호 · 지도.
  *  누르면 지금처럼 숙소 상세 화면으로 */
@@ -174,8 +169,8 @@ export function StayTicket({ r }) {
     <button class="sky__open" onClick=${() => go('/reservations/' + r.id)} aria-label=${r.title + ' 자세히 보기'}></button>
     ${nights > 0 && html`<span class="stay-card__nights"><${Icon} name="bed-double" size=${12} stroke=${1.8} />${nights}박</span>`}
     <span class="stay-card__ends">
-      <span class="sky__end"><small>체크인</small><b>${inT || '--:--'}</b><span>${stayDay(r.startAt)}</span></span>
-      <span class="sky__end sky__end--to"><small>체크아웃</small><b>${outT || '--:--'}</b><span>${stayDay(r.endAt)}</span></span>
+      <span class="sky__end"><small>체크인</small><b>${inT || '--:--'}</b><span>${longDay(r.startAt)}</span></span>
+      <span class="sky__end sky__end--to"><small>체크아웃</small><b>${outT || '--:--'}</b><span>${longDay(r.endAt)}</span></span>
     </span>
     <span class="sky__info">
       <span class="sky__info-text">

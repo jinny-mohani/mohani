@@ -7,12 +7,8 @@ import { api } from '../api.js';
 import { toast } from '../ui/toast.js';
 import { Loading, LoadError } from './entry.js';
 import { activeMembers, randomCharacter, usedMemberIds, josa } from '../members.js';
-import { formatDay } from '../date.js';
+import { longDay } from '../date.js';
 import { MemberAddSheet, usedProfiles } from './member-add.js';
-
-function shortDate(s) {
-  return formatDay(s).replace(/ \(.\)$/, ''); // 12.19
-}
 
 export function ProfileSelect({ data }) {
   const [picked, setPicked] = useState(null);
@@ -35,7 +31,7 @@ export function ProfileSelect({ data }) {
   return html`<main class="full screen--tint">
     <h1 class="page-title">${trip.title}에<br />초대받았어요</h1>
     <p class="page-sub">
-      ${owner ? owner.name + '님이 초대했어요 · ' : ''}${shortDate(trip.startDate)} – ${shortDate(trip.endDate)}
+      ${owner ? owner.name + '님이 초대했어요 · ' : ''}${longDay(trip.startDate)} ~ ${longDay(trip.endDate)}
     </p>
 
     <h2 style="font-size:var(--fs-heading);font-weight:700;margin-top:40px">나는 누구인가요?</h2>
@@ -143,7 +139,7 @@ export function SeatSelect() {
   return html`<main class="full screen--tint">
     <p class="page-sub" style="margin-top:0">${owner ? owner.name + '님이 초대했어요' : '초대받은 여행이에요'}</p>
     <h1 class="page-title">${trip.title}</h1>
-    <p class="page-sub">${shortDate(trip.startDate)} – ${shortDate(trip.endDate)}</p>
+    <p class="page-sub">${longDay(trip.startDate)}${trip.endDate && trip.endDate !== trip.startDate ? ' ~ ' + longDay(trip.endDate) : ''}</p>
 
     <h2 style="font-size:var(--fs-heading);font-weight:700;margin-top:40px">이 여행에서 나는 누구예요?</h2>
     <p class="muted" style="font-size:var(--fs-small);margin:4px 0 20px">

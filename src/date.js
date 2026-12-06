@@ -15,6 +15,13 @@ export function formatDay(s) {
   return `${d.getMonth() + 1}.${d.getDate()} (${WEEK[d.getDay()]})`;
 }
 
+/** 1월 10일(월) — 초대 화면·숙소 카드 (12.06 사용자 표기) */
+export function longDay(s) {
+  const d = parseDate(s);
+  if (!d) return '';
+  return `${d.getMonth() + 1}월 ${d.getDate()}일(${WEEK[d.getDay()]})`;
+}
+
 /** 15:00 */
 export function formatTime(s) {
   const m = String(s || '').match(/T(\d{2}:\d{2})/);
