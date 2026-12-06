@@ -575,11 +575,49 @@ exception when others then
 end $$;
 
 -- 내 정보 지우기 / 계정 삭제 (C3). 같이 쓴 글은 남기고, 내 자리는 '떠난 친구'로
-create or replace function public.delete_me()
-returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-declare uid uuid; s public.members; v_msg text; v_det text;
+-- 나 혼자 쓰던 여행: 내 자리 말고는 계정이 묶인 자리가 없는 여행 (아무도 안 들어온 여행)
+-- 지우기 때 이런 여행은 통째로 지워요(사진 포함). 친구가 들어온 여행은 남기고 내 자리만 '떠난 친구'로.
+create or replace function public._solo_trip_ids(uid uuid)
+returns setof text language sql stable security definer set search_path = public, pg_temp as $$
+  select distinct m.trip_id from public.members m
+   where m.user_id = uid
+     and not exists (select 1 from public.members o
+                      where o.trip_id = m.trip_id and o.user_id is not null and o.user_id <> uid)
+$$;
+
+-- 사진 지우기 권한 확인용: 나 혼자 쓰던 여행의 사진인가? (지우기 전에 앱이 저장 공간 API로 사진을 지워요)
+create or replace function public._is_my_solo_trip(p_trip text)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select auth.uid() is not null and p_trip in (select public._solo_trip_ids(auth.uid()))
+$$;
+
+-- C3 지우기 확인 화면용: 무엇이 지워지고 무엇이 남는지 + 지울 사진 이름
+create or replace function public.delete_preview()
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare uid uuid; v_msg text; v_det text;
 begin
   uid := public._uid();
+  return jsonb_build_object('ok', true,
+    'solo', coalesce((select jsonb_agg(t.data->>'title' order by t.data->>'startDate')
+                        from public.trips t where t.id in (select public._solo_trip_ids(uid)) and not t.deleted), '[]'::jsonb),
+    'shared', (select count(distinct m.trip_id) from public.members m
+                where m.user_id = uid and m.trip_id not in (select public._solo_trip_ids(uid))),
+    'photos', coalesce((select jsonb_agg(o.name) from storage.objects o
+                         where o.bucket_id = 'photos' and split_part(o.name, '/', 1) in (select public._solo_trip_ids(uid))), '[]'::jsonb));
+exception when others then
+  get stacked diagnostics v_msg = message_text, v_det = pg_exception_detail;
+  return public._err(v_msg, v_det);
+end $$;
+
+create or replace function public.delete_me()
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare uid uuid; s public.members; v_msg text; v_det text; v_solo int;
+begin
+  uid := public._uid();
+  -- ① 나 혼자 쓰던 여행은 통째로 (멤버·예약·체크 리스트·장소·일정은 함께 지워져요)
+  with gone as (delete from public.trips where id in (select public._solo_trip_ids(uid)) returning 1)
+  select count(*) into v_solo from gone;
+  -- ② 친구와 함께 쓰는 여행: 나만 보는 목록은 지우고, 내 자리는 '떠난 친구'로
   for s in select * from public.members where user_id = uid loop
     delete from public.items
      where trip_id = s.trip_id and kind = 'checklist' and public._is_personal(data) and data->>'assignee' = s.id;
@@ -589,8 +627,9 @@ begin
            updated_by = '떠난 친구', updated_at = public._stamp(updated_at)
      where id = s.id;
   end loop;
+  -- ③ 계정과 연결 정보(카카오·구글)
   delete from auth.users where id = uid;
-  return jsonb_build_object('ok', true);
+  return jsonb_build_object('ok', true, 'soloDeleted', v_solo);
 exception when others then
   get stacked diagnostics v_msg = message_text, v_det = pg_exception_detail;
   return public._err(v_msg, v_det);
@@ -613,7 +652,8 @@ begin
      where n.nspname = 'public' and p.proname in (
        '_random_id','_ts','_stamp','_keys','_pick','_fail','_err','_trip_json','_is_linked','_member_json','_item_json',
        '_is_personal','_visible','_uid','_trip_by_code','_my_seat','_name','_prefix','_clamp_schedule','_items_json','_is_member_trip',
-       'trip_preview','claim_seat','join_as_new','my_trips','load_trip','create_trip','save_row','set_deleted','toggle_done','reorder','delete_me')
+       '_solo_trip_ids','_is_my_solo_trip',
+       'trip_preview','claim_seat','join_as_new','my_trips','load_trip','create_trip','save_row','set_deleted','toggle_done','reorder','delete_me','delete_preview')
   loop
     execute format('revoke all on function %s from public, anon', f.sig);
     if left(f.proname, 1) = '_' then
@@ -626,6 +666,7 @@ end $$;
 
 -- 사진 권한 확인은 저장 공간 규칙에서 부르므로 계정이 있는 사람에게 열어 둬요 (참/거짓만 돌려줘요)
 grant execute on function public._is_member_trip(text) to authenticated;
+grant execute on function public._is_my_solo_trip(text) to authenticated;
 
 -- ───────────────────────── 사진 저장 공간 ─────────────────────────
 -- 'photos' 통: 주소를 아는 사람은 볼 수 있고(지금의 구글 드라이브 '링크가 있는 사람'과 같음),
@@ -639,3 +680,13 @@ drop policy if exists "photos: 멤버만 올리기" on storage.objects;
 create policy "photos: 멤버만 올리기" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'photos' and public._is_member_trip((storage.foldername(name))[1]));
+
+-- 지우기(5단계): 나 혼자 쓰던 여행의 사진만 지울 수 있어요. 저장 공간 API로 지울 때는 '보기' 권한도 함께 필요해서 같은 범위로 열어요.
+drop policy if exists "photos: 혼자 쓰던 여행만 보기" on storage.objects;
+create policy "photos: 혼자 쓰던 여행만 보기" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'photos' and public._is_my_solo_trip((storage.foldername(name))[1]));
+drop policy if exists "photos: 혼자 쓰던 여행만 지우기" on storage.objects;
+create policy "photos: 혼자 쓰던 여행만 지우기" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'photos' and public._is_my_solo_trip((storage.foldername(name))[1]));

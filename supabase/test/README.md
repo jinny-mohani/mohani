@@ -13,7 +13,7 @@ su postgres -c "psql -q -d hg -f /tmp/hgdb/test.sql"
 
 확인하는 것: 표 직접 접근 막힘 · 로그인 없으면 거절 · 외부인은 코드만으로 내용 못 봄 ·
 남의 개인 체크 리스트 못 보고 못 고침 · 연결한 자리는 못 가져감 · 연결 안 한 자리는 확인 후 가져감 ·
-동시 수정 충돌 · 날짜 줄이면 일정 이동 · 지우기(개인 항목 삭제, 자리는 '떠난 친구').
+동시 수정 충돌 · 날짜 줄이면 일정 이동 · 지우기(혼자 쓰던 여행은 통째로, 개인 항목 삭제, 자리는 '떠난 친구') · 지우기 미리보기 · 혼자 여행 사진 권한.
 
 ## 실제 Supabase에서 시험 (`live.mjs`)
 
@@ -47,4 +47,12 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/
 
 ```bash
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-link.js
+```
+
+## 내 정보 지우기 (`beta-delete.js`, 5단계)
+
+지니(혼자 여행 + 사진 1장, 함께 여행)와 민지(함께 여행에 들어옴)를 만들고, 지니가 C3 화면에서 지우기 → 혼자 여행·사진 삭제, 함께 여행은 남고 지니 자리는 '떠난 친구', 민지는 그대로 쓰는지 확인해요. 끝에 민지 계정도 지워요(남은 시험 데이터 없음). `patch-5-delete.sql`을 Supabase에서 실행한 뒤에 돌려요.
+
+```bash
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-delete.js
 ```

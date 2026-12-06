@@ -78,8 +78,24 @@ select jsonb_array_length(public.reorder(:'code','schedule', array[:'s3'::jsonb-
 \echo '== 16 delete + restore place'
 select public.set_deleted(:'code','places', :'p'::jsonb->'row'->>'id', true)->'row'->>'deletedBy';
 select public.set_deleted(:'code','places', :'p'::jsonb->'row'->>'id', false)->'row'->>'deleted';
-\echo '== 17 A deletes self: personal gone, seat left, user gone'
-select public.delete_me()->>'ok';
+-- A 혼자 쓰는 여행 + 사진 1장
+select public.create_trip('{"title":"혼자 제주","startDate":"2026-11-01","endDate":"2026-11-02"}', '[{"name":"지니","isOwner":true},{"name":"아직 안 온 친구"}]') as solo \gset
+select :'solo'::jsonb->'trip'->>'id' as soloid \gset
+reset role;
+insert into storage.objects (bucket_id, name) values ('photos', :'soloid' || '/a.jpg'), ('photos', 'other/b.jpg');
+set role authenticated;
+\echo '== 17a preview: solo [혼자 제주], shared 1, photos 1 / solo check true, shared false'
+select public.delete_preview()->>'solo', public.delete_preview()->>'shared', jsonb_array_length(public.delete_preview()->'photos');
+select public._is_my_solo_trip(:'soloid'), public._is_my_solo_trip(:'code');
+\echo '== 17b B cannot treat A solo trip as own'
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+select public._is_my_solo_trip(:'soloid');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+\echo '== 17 A deletes self: solo trip gone, personal gone, seat left, user gone'
+select public.delete_me()->>'soloDeleted';
+reset role;
+select count(*) from public.trips where id = :'soloid';
+set role authenticated;
 reset role;
 select count(*) from public.items where data->>'title'='고데기';
 select data->>'name', user_id is null from public.members where id = :'jini';

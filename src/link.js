@@ -1,11 +1,11 @@
 // 계정 연결 화면들 (2차 로그인 · 4단계, ?beta에서만) — 와이어프레임 3판 A4 · A6 · B4 · B6 · C1 · C2 · C4
 // 연결은 선택이에요(C안). 보이지 않는 계정에 카카오·구글을 붙여 두면 폰을 바꿔도 여행·내 자리·나만 보는 목록이 이어져요.
 import { html, useState, useEffect } from './vendor/preact-htm.js';
-import { Button, Icon, Modal, Sheet } from './ui/components.js';
+import { Button, CheckRow, Icon, Modal, Sheet } from './ui/components.js';
 import { openOverlay, closeOverlay } from './overlay.js';
 import { toast } from './ui/toast.js';
 import { BETA } from './config.js';
-import { startOAuth, finishOAuth, fetchUser, cachedUser, clearLocal } from './supa.js';
+import { startOAuth, finishOAuth, fetchUser, cachedUser, clearLocal, deletePreview, deleteMe } from './supa.js';
 
 const PROVIDER_NAME = { google: 'Google', kakao: '카카오' };
 const NUDGED = (kind) => 'hgb.nudged.' + kind; // 권하기는 종류마다 딱 한 번 ('나중에'면 다시 안 물음)
@@ -97,7 +97,68 @@ export function MeModal() {
           <p>폰을 바꾸거나 앱을 지우면 여행과 나만 보는 목록을 다시 열 수 없어요. 계정을 연결해 두세요.</p>
         </section>
         <div style="margin-top:20px"><${LinkButtons} /></div>`}
-    <p class="me-foot">이용약관 · 개인정보처리방침 · 내 정보 지우기는 다음 단계에서 추가돼요</p>
+    <nav class="me-links" aria-label="약관">
+      <a href="terms.html" target="_blank" rel="noopener">이용약관<${Icon} name="chevron-right" size=${20} /></a>
+      <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침<${Icon} name="chevron-right" size=${20} /></a>
+    </nav>
+    <div class="me-delete">
+      <button class="link-center" onClick=${() => openOverlay(html`<${DeleteModal} linked=${u.linked} />`)}>${u.linked ? '계정 삭제' : '내 정보 지우기'}</button>
+    </div>
+  <//>`;
+}
+
+/**
+ * C3 지우기 확인 — 지워지는 것과 남는 것을 먼저 보여 주고, 확인 체크를 해야 버튼이 켜져요(닐슨 5번 오류 예방).
+ * 삭제 버튼은 앱 규칙대로 회색(12.03 사용성 점검 20번). 연결 전이면 '내 정보 지우기', 연결 후면 '계정 삭제'.
+ */
+function DeleteModal({ linked }) {
+  const [pre, setPre] = useState(null);
+  const [err, setErr] = useState('');
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const load = () => { setErr(''); deletePreview().then(setPre).catch((e) => setErr(e.message || '불러오지 못했어요')); };
+  useEffect(load, []);
+  const verb = linked ? '계정 삭제' : '내 정보 지우기';
+  const run = async () => {
+    setBusy(true);
+    try {
+      await deleteMe();
+    } catch (e) {
+      setBusy(false);
+      toast((e.message || '지우지 못했어요') + ' 다시 시도해 주세요.');
+      return;
+    }
+    clearLocal(); // 이 폰의 계정·여행 기록도 함께
+    sessionStorage.setItem('hgb.after', linked ? '계정을 삭제했어요' : '내 정보를 지웠어요');
+    location.replace(location.pathname + '?beta');
+  };
+  const solo = (pre && pre.solo) || [];
+  const shared = (pre && pre.shared) || 0;
+  return html`<${Modal} title=${verb} footer=${html`<div class="sheet-actions">
+      <${Button} variant="delete" disabled=${!pre || !ok || busy} onClick=${run}>${busy ? '지우는 중…' : verb}<//>
+      <button class="link-center" onClick=${() => closeOverlay()}>취소</button>
+    </div>`}>
+    <h2 class="del-title">${linked ? '계정을 삭제할까요?' : '내 정보를 지울까요?'}</h2>
+    <p class="lead" style="margin-top:4px">지우면 되돌릴 수 없어요</p>
+    ${err
+      ? html`<div class="del-box"><p>${err}</p><button class="link-center" onClick=${load}>다시 불러오기</button></div>`
+      : !pre
+        ? html`<div class="del-box"><p>확인하는 중…</p></div>`
+        : html`<div class="del-box">
+            <b>지워져요</b>
+            <ul>
+              ${linked && html`<li>연결한 카카오·Google 정보와 이메일</li>`}
+              <li>나만 보는 체크 리스트</li>
+              ${solo.length > 0 && html`<li>나 혼자 쓰던 여행 ${solo.length}개, 사진까지 모두<small>${solo.join(', ')}</small></li>`}
+              <li>이 폰에 저장된 여행 기록</li>
+            </ul>
+            ${shared > 0 && html`<b class="del-box__next">남아요</b>
+            <ul>
+              <li>친구들과 같이 쓴 예약·일정·장소 (여행 ${shared}개)</li>
+              <li>그 여행의 내 자리는 '떠난 친구'로 바뀌어요</li>
+            </ul>`}
+          </div>
+          <div class="del-confirm" style="margin-top:16px"><${CheckRow} checked=${ok} label="위 내용을 확인했어요" onToggle=${() => setOk(!ok)} /></div>`}
   <//>`;
 }
 

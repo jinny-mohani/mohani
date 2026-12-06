@@ -253,3 +253,26 @@ export function clearLocal({ keepAuth = false } = {}) {
   const keep = keepAuth ? [AUTH_KEY, USER_KEY] : [];
   Object.keys(localStorage).filter((k) => k.startsWith('hgb.') && !keep.includes(k)).forEach((k) => localStorage.removeItem(k));
 }
+
+// ───────── 지우기 (5단계 · C3) ─────────
+/** 무엇이 지워지고 남는지: { solo: [혼자 쓰던 여행 이름], shared: 함께 쓰는 여행 수, photos: [지울 사진] } */
+export const deletePreview = () => rpc('delete_preview');
+
+/**
+ * 내 정보 지우기: ① 혼자 쓰던 여행의 사진 → ② 계정·연결 정보·나만 보는 목록 (서버 delete_me)
+ * 사진은 저장 공간 API로만 지울 수 있어서 앱이 먼저 지워요. 사진이 실패해도 계정 지우기는 계속해요.
+ */
+export async function deleteMe() {
+  const pre = await deletePreview();
+  if (pre.photos && pre.photos.length) {
+    try {
+      const s = await session();
+      await request('/storage/v1/object/photos', {
+        method: 'DELETE',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prefixes: pre.photos }),
+      });
+    } catch (e) { /* 사진은 다음 정리 때 */ }
+  }
+  return rpc('delete_me');
+}

@@ -1,0 +1,18 @@
+/* 약관·개인정보처리방침 같은 글 페이지 (privacy.html · terms.html) */
+body { margin: 0; font-family: var(--font); color: var(--color-text); background: var(--white); -webkit-text-size-adjust: 100%; }
+.doc { max-width: 640px; margin: 0 auto; padding: 24px 20px 64px; word-break: keep-all; overflow-wrap: anywhere; }
+.doc .doc__back { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-weak); text-decoration: none; font-size: var(--fs-small); }
+.doc h1 { margin: 8px 0 4px; font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); }
+.doc__date { margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); }
+.doc__lead { margin: 20px 0 0; padding: 16px; border-radius: 12px; background: var(--grey-50); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-800); }
+.doc h2 { margin: 32px 0 8px; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-bold); }
+.doc p, .doc li, .doc td, .doc th { font-size: var(--fs-small); line-height: 22px; color: var(--grey-800); }
+.doc p { margin: 8px 0 0; }
+.doc ul, .doc ol { margin: 8px 0 0; padding-left: 20px; list-style: disc; }
+.doc li { margin-top: 4px; }
+.doc table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+.doc th, .doc td { padding: 8px; border: 1px solid var(--color-divider); text-align: left; vertical-align: top; }
+.doc tr > :first-child { width: 32%; }
+.doc th { background: var(--grey-50); font-weight: var(--fw-semibold); color: var(--color-text); }
+.doc a { color: var(--color-point); }
+.doc mark { background: #fff3c4; color: inherit; padding: 0 2px; } /* 초안: 지니님이 채울 칸 (출시 전에 지워요) */

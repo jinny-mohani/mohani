@@ -808,7 +808,19 @@
 .me-box p { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); }
 .me-help { margin-top: 12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); word-break: keep-all; }
 .me-actions { margin-top: 24px; }
-.me-foot { margin-top: 32px; text-align: center; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--grey-500); }
+.me-links { margin-top: 24px; border-top: 1px solid var(--color-divider); }
+.me-links a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--color-divider); color: var(--color-text); text-decoration: none; font-size: var(--fs-body); line-height: var(--lh-body); }
+.me-links a svg { color: var(--color-icon-faint); }
+.me-delete { margin-top: 24px; text-align: center; }
+.me-delete .link-center { color: var(--color-text-weak); }
+/* C3 지우기 확인 */
+.del-title { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); }
+.del-box { margin-top: 20px; padding: 16px; border: 1px solid var(--color-divider); border-radius: 12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-800); }
+.del-box b { display: block; color: var(--color-text); font-weight: var(--fw-bold); }
+.del-box__next { margin-top: 16px; }
+.del-box ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
+.del-box li { margin-top: 2px; word-break: keep-all; }
+.del-box li small { display: block; color: var(--color-text-weak); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 .trips-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .me-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-surface); color: var(--grey-800); flex-shrink: 0; }
 .friend__account { pointer-events: auto !important; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; border-radius: 12px; background: var(--grey-50); text-align: left; color: var(--grey-700); }
@@ -816,3 +828,6 @@
 .friend__account span { flex: 1; min-width: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-weak); }
 .start__hint--link { margin-top: 8px; }
 .link-inline { padding: 8px 2px; font-weight: var(--fw-semibold); color: var(--color-text); text-decoration: underline; }
+/* 확인 체크: 할 일 체크와 달리 줄을 긋지 않고, 체크하면 초록으로 '준비됨'을 알려요 */
+.del-confirm .check-row[aria-checked='true'] .check-row__label { text-decoration: none; color: var(--color-text); font-weight: var(--fw-medium); }
+.del-confirm .check-row[aria-checked='true'] .checkbox { border-color: var(--color-point); background: var(--color-point); color: var(--white); }
