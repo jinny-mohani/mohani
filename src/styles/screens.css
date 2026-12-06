@@ -795,9 +795,9 @@
 .link-btns { display: flex; flex-direction: column; gap: 8px; }
 .link-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: var(--radius-m);
   font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); }
+.link-btn--kakao { background: #FEE500; color: rgba(0, 0, 0, 0.85); } /* 카카오 안내: 노란 바탕 + 검은 말풍선 + 85% 검정 글씨 (색 토큰 예외: 브랜드 규정) */
 .link-btn--google { background: var(--white); border: 1px solid var(--color-border-strong); color: #1f1f1f; } /* 구글 안내: 흰 바탕 + 회색 테두리 + 4색 G */
 .link-btn:disabled { opacity: 0.6; }
-.link-btns__soon { text-align: center; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-weak); }
 .link-note { margin-top: 4px; text-align: center; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-weak); }
 .me-warn { padding: 16px; border-radius: 12px; background: var(--grey-50); }
 .me-warn b { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); }

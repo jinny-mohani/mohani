@@ -1,5 +1,5 @@
 // 계정 연결 화면들 (2차 로그인 · 4단계, ?beta에서만) — 와이어프레임 3판 A4 · A6 · B4 · B6 · C1 · C2 · C4
-// 연결은 선택이에요(C안). 보이지 않는 계정에 구글(다음에 카카오)을 붙여 두면 폰을 바꿔도 여행·내 자리·나만 보는 목록이 이어져요.
+// 연결은 선택이에요(C안). 보이지 않는 계정에 카카오·구글을 붙여 두면 폰을 바꿔도 여행·내 자리·나만 보는 목록이 이어져요.
 import { html, useState, useEffect } from './vendor/preact-htm.js';
 import { Button, Icon, Modal, Sheet } from './ui/components.js';
 import { openOverlay, closeOverlay } from './overlay.js';
@@ -18,24 +18,33 @@ const GoogleMark = () => html`<svg width="20" height="20" viewBox="0 0 48 48" ar
   <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
 </svg>`;
 
+/** 카카오 말풍선 표시 (카카오 로그인 디자인 안내: 노란 바탕 #FEE500 + 검은 말풍선) */
+const KakaoMark = () => html`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+  <path fill="#000" d="M12 3C6.48 3 2 6.5 2 10.82c0 2.8 1.86 5.25 4.66 6.63-.2.75-.74 2.72-.85 3.14-.13.52.19.51.4.37.17-.11 2.62-1.78 3.68-2.5.69.1 1.39.15 2.11.15 5.52 0 10-3.5 10-7.8S17.52 3 12 3z"/>
+</svg>`;
+
 /** 연결 버튼들. mode: link(지금 계정에 붙이기) | signin(연결해 둔 계정으로 불러오기) */
 export function LinkButtons({ mode = 'link' }) {
   const [busy, setBusy] = useState('');
   const go = async (provider) => {
     setBusy(provider);
     try {
-      await startOAuth(provider, mode); // 구글 화면으로 이동해요
+      await startOAuth(provider, mode); // 카카오·구글 화면으로 이동해요
     } catch (e) {
       setBusy('');
       toast(e.message || '연결을 시작하지 못했어요');
     }
   };
   const verb = mode === 'signin' ? '불러오기' : '연결';
+  const label = (p) => busy === p ? PROVIDER_NAME[p] + '로 이동 중…' : PROVIDER_NAME[p] + '로 ' + verb;
+  // 순서: 카카오 → Google (한국에서 더 많이 쓰는 쪽을 위에)
   return html`<div class="link-btns">
-    <button class="link-btn link-btn--google" disabled=${!!busy} onClick=${() => go('google')}>
-      <${GoogleMark} />${busy === 'google' ? 'Google로 이동 중…' : 'Google로 ' + verb}
+    <button class="link-btn link-btn--kakao" disabled=${!!busy} onClick=${() => go('kakao')}>
+      <${KakaoMark} />${label('kakao')}
     </button>
-    <p class="link-btns__soon">카카오 ${verb}은 곧 추가돼요</p>
+    <button class="link-btn link-btn--google" disabled=${!!busy} onClick=${() => go('google')}>
+      <${GoogleMark} />${label('google')}
+    </button>
   </div>`;
 }
 
@@ -119,7 +128,7 @@ export function SignInSheet() {
   <//>`;
 }
 
-/** 이미 다른 폰에서 연결한 구글이면: 그 계정으로 불러올지 묻기 */
+/** 이미 다른 폰에서 연결한 카카오·구글이면: 그 계정으로 불러올지 묻기 */
 function AlreadyLinkedSheet({ provider }) {
   const name = PROVIDER_NAME[provider] || provider;
   return html`<${Sheet} title=${'이미 연결된 ' + name + ' 계정이에요'} footer=${html`<div class="sheet-actions">
@@ -145,7 +154,7 @@ export async function handleAuthReturn() {
   }
   const r = await finishOAuth();
   if (!r) return false;
-  const name = PROVIDER_NAME[r.provider] || 'Google';
+  const name = PROVIDER_NAME[r.provider] || '계정';
   if (r.ok && r.mode === 'signin') {
     clearLocal({ keepAuth: true });
     sessionStorage.setItem('hgb.after', name + ' 계정으로 내 여행을 불러왔어요');
@@ -158,7 +167,7 @@ export async function handleAuthReturn() {
   }
   if (r.error === 'identity_already_exists') {
     setTimeout(() => openOverlay(html`<${AlreadyLinkedSheet} provider=${r.provider || 'google'} />`), 300);
-  } else if (r.error !== 'access_denied') { // 구글 화면에서 '취소'는 조용히
+  } else if (r.error !== 'access_denied') { // 카카오·구글 화면에서 '취소'는 조용히
     setTimeout(() => toast('연결하지 못했어요. 다시 시도해 주세요 (' + r.error + ')'), 300);
   }
   return false;

@@ -14,6 +14,9 @@ const OUT = require('os').tmpdir() + '/beta-link-';
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('https://fonts.googleapis.com/**', (r) => r.abort());
   let googleUrl = '';
+  let kakaoUrl = '';
+  page.on('request', (q) => { if (q.url().startsWith('https://kauth.kakao.com/')) kakaoUrl = q.url(); }); // 리다이렉트로 넘어가는 요청은 route가 못 잡을 때가 있어 요청 기록으로 확인
+  await page.route('https://kauth.kakao.com/**', (r) => { kakaoUrl = r.request().url(); r.fulfill({ body: 'kakao' }); });
   await page.route('https://accounts.google.com/**', (r) => { googleUrl = r.request().url(); r.fulfill({ body: 'google' }); });
   await page.route(SUPA + '/**', async (route) => {
     const req = route.request();
@@ -34,6 +37,13 @@ const OUT = require('os').tmpdir() + '/beta-link-';
   await page.click('.sheet .link-btn--google'); await page.waitForTimeout(3000);
   r.signinGoesToGoogle = page.url().startsWith('https://accounts.google.com/') || googleUrl.includes('client_id=');
   googleUrl = '';
+  // 카카오로 불러오기 → 카카오 화면 (버튼 순서: 카카오 → Google)
+  await page.goto(B + '?beta'); await page.waitForSelector('.start');
+  await page.click('text=내 여행 불러오기'); await page.waitForSelector('.sheet');
+  r.btnOrder = await page.$$eval('.sheet .link-btn', (b) => b.map((x) => x.textContent.trim()));
+  await page.click('.sheet .link-btn--kakao'); await page.waitForTimeout(3000);
+  r.kakaoSigninGoesToKakao = page.url().startsWith('https://kauth.kakao.com/') || kakaoUrl.includes('client_id=');
+  kakaoUrl = '';
 
   // 여행 만들기 → A4 권하기 (한 번만)
   await page.goto(B + '?beta'); await page.waitForSelector('.start');
@@ -78,6 +88,10 @@ const OUT = require('os').tmpdir() + '/beta-link-';
   r.c4 = (await page.textContent('.friend__account')).trim();
   await page.click('.friend__account'); await page.waitForSelector('.modal'); await shot('C1-me');
   r.c1 = await page.textContent('.me-warn b');
+  await page.click('.modal .link-btn--kakao'); await page.waitForTimeout(2500);
+  r.kakaoLinkGoesToKakao = kakaoUrl.includes('client_id=');
+  await page.goto(B + '?beta&t=' + code + '#/friends'); await page.waitForSelector('.friend__account');
+  r.kakaoOauthSaved = await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('hgb.oauth') || 'null'); return o && o.provider + ':' + o.mode + ':' + o.hash; });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
 
   // 내 여행 목록 오른쪽 위 내 정보
