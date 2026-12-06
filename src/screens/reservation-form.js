@@ -210,6 +210,11 @@ export function ReservationForm({ type, row }) {
         <${FieldLabel}>체크인 체크아웃<//>
         <${DateRangeField} label="체크인 · 체크아웃" placeholder="체크인 – 체크아웃" start=${f.startDate} end=${f.endDate} labels=${['체크인', '체크아웃']} trip=${data.trip}
           onChange=${(a, b) => setF((x) => ({ ...x, startDate: a, endDate: b }))} />
+        <div class="field-pair">
+          <${TimeField} label="체크인 시간" value=${f.startTime} onChange=${set('startTime')} placeholder="체크인 시간" />
+          <span class="field-pair__dash">–</span>
+          <${TimeField} label="체크아웃 시간" value=${f.endTime} onChange=${set('endTime')} placeholder="체크아웃 시간" />
+        </div>
       </div>
       <${TextField} title="지도 링크" placeholder="https://maps.app.goo.gl/…" value=${f.mapUrl} onInput=${set('mapUrl')}
         help="구글 지도 앱에서 공유 → 링크 복사로 붙여 넣어요" />

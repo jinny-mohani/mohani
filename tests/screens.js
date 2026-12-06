@@ -216,6 +216,7 @@ const data = {
   console.log('status saved:', JSON.stringify(posts.filter((p) => p.action === 'save').pop().row));
   await page.goto(B + '?t=CODE#/reservations/r_2'); await page.waitForSelector('.place-detail');
   await page.click('[aria-label="더 보기"]'); await page.click('.sheet >> text=수정'); await page.waitForSelector('.modal'); await shot('07-2-stay-edit');
+  console.log('stay times:', await page.textContent('[aria-label="체크인 시간"]'), '/', await page.textContent('[aria-label="체크아웃 시간"]'));
   // 체크인 달력: 여행 기간(12.19–12.21)은 회색 띠 + 안내 줄 (12.05)
   await page.click('[aria-label="체크인 · 체크아웃"]'); await page.waitForSelector('.rcal__legend'); await shot('07-2-1-stay-cal');
   await page.click('.rcal__d[aria-label^="12.25"]'); await page.waitForTimeout(100); await shot('07-2-2-stay-cal-new'); // 새로 고르기 시작 → 여행 기간이 회색으로
