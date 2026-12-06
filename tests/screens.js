@@ -217,6 +217,14 @@ const data = {
   await page.goto(B + '?t=CODE#/reservations/r_2'); await page.waitForSelector('.place-detail');
   await page.click('[aria-label="더 보기"]'); await page.click('.sheet >> text=수정'); await page.waitForSelector('.modal'); await shot('07-2-stay-edit');
   console.log('stay times:', await page.textContent('[aria-label="체크인 시간"]'), '/', await page.textContent('[aria-label="체크아웃 시간"]'));
+  // 30분 칸 고르기 (12.06): 체크인 12:00–22:00 · 누르면 바로 닫힘
+  await page.click('[aria-label="체크인 시간"]'); await page.waitForSelector('.slot-grid'); await page.waitForTimeout(400); await shot('07-2-3-checkin-slots');
+  console.log('checkin slots:', await page.$$eval('.slot', (r) => r.length), '| pressed:', await page.textContent('.slot[aria-pressed="true"]'));
+  await page.click('.slot[aria-label="오후 4시"]'); await page.waitForTimeout(300);
+  console.log('checkin picked:', await page.textContent('[aria-label="체크인 시간"]'), '| sheet closed:', !(await page.$('.slot-grid')));
+  await page.click('[aria-label="체크아웃 시간"]'); await page.waitForSelector('.slot-grid'); await page.waitForTimeout(400); await shot('07-2-4-checkout-slots');
+  console.log('checkout slots:', await page.$$eval('.slot', (r) => r.length));
+  await page.click('.sheet [aria-label="닫기"]'); await page.waitForTimeout(300);
   // 체크인 달력: 여행 기간(12.19–12.21)은 회색 띠 + 안내 줄 (12.05)
   await page.click('[aria-label="체크인 · 체크아웃"]'); await page.waitForSelector('.rcal__legend'); await shot('07-2-1-stay-cal');
   await page.click('.rcal__d[aria-label^="12.25"]'); await page.waitForTimeout(100); await shot('07-2-2-stay-cal-new'); // 새로 고르기 시작 → 여행 기간이 회색으로

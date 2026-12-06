@@ -11,7 +11,7 @@ import { activeMembers } from '../members.js';
 import { toast } from '../ui/toast.js';
 import { OTHER_KINDS, SEATS, STATUSES, TERMINALS, normTerminal, photoList, parseFlight, withSqm, formatCost } from '../reservation-util.js';
 import { AIRPORTS, AIRLINES, airlineCode } from '../airports.js';
-import { SelectField, OptionSheet, DateField, TimeField, DateRangeField, PeriodField } from '../ui/pickers.js';
+import { SelectField, OptionSheet, DateField, TimeField, DateRangeField, PeriodField, SlotField } from '../ui/pickers.js';
 
 function initial(type, row) {
   const r = row || {};
@@ -211,9 +211,9 @@ export function ReservationForm({ type, row }) {
         <${DateRangeField} label="체크인 · 체크아웃" placeholder="체크인 – 체크아웃" start=${f.startDate} end=${f.endDate} labels=${['체크인', '체크아웃']} trip=${data.trip}
           onChange=${(a, b) => setF((x) => ({ ...x, startDate: a, endDate: b }))} />
         <div class="field-pair">
-          <${TimeField} label="체크인 시간" value=${f.startTime} onChange=${set('startTime')} placeholder="체크인 시간" />
+          <${SlotField} label="체크인 시간" value=${f.startTime} onChange=${set('startTime')} placeholder="체크인 시간" from="12:00" to="22:00" />
           <span class="field-pair__dash">–</span>
-          <${TimeField} label="체크아웃 시간" value=${f.endTime} onChange=${set('endTime')} placeholder="체크아웃 시간" />
+          <${SlotField} label="체크아웃 시간" value=${f.endTime} onChange=${set('endTime')} placeholder="체크아웃 시간" from="06:00" to="13:00" />
         </div>
       </div>
       <${TextField} title="지도 링크" placeholder="https://maps.app.goo.gl/…" value=${f.mapUrl} onInput=${set('mapUrl')}

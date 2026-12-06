@@ -146,6 +146,32 @@ export function TimeField({ label, value, onChange, placeholder = '시간' }) {
     onClick=${() => openOverlay(html`<${TimeSheet} title=${label} value=${value} onPick=${onChange} />`)} />`;
 }
 
+/* ───── 30분 칸 고르기 (12.06 · 네이버 예약처럼): 정해진 시간대만 오전/오후 칸으로 펼쳐 한 번에 누름 ─────
+ * 스크롤 목록 대신 한눈에 보이는 칸 → 찾기·누르기가 빨라요 (피츠의 법칙 · 재인). 누르면 바로 저장하고 닫혀요 */
+export function SlotSheet({ title = '시간 선택', value, from = '00:00', to = '23:30', onPick }) {
+  const toMin = (t) => { const [h, m] = t.split(':'); return Number(h) * 60 + Number(m); };
+  const slots = [];
+  for (let m = toMin(from); m <= toMin(to); m += 30) slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  if (value && !slots.includes(value)) { slots.push(value); slots.sort(); } // 범위 밖 예전 값도 보이게
+  const label = (t) => { const [h, m] = t.split(':'); const n = Number(h) % 12 || 12; return `${n}:${m}`; };
+  const groups = [['오전', slots.filter((t) => t < '12:00')], ['오후', slots.filter((t) => t >= '12:00')]].filter((g) => g[1].length);
+  const done = (v) => { onPick(v); closeOverlay(); };
+  return html`<${Sheet} title=${title} footer=${value ? html`<${Button} variant="secondary" onClick=${() => done('')}>시간 지우기<//>` : null}>
+    ${groups.map(([name, list]) => html`<section class="slot-group" key=${name}>
+      <h3>${name}</h3>
+      <div class="slot-grid" role="listbox" aria-label=${title + ' ' + name}>
+        ${list.map((t) => html`<button role="option" key=${t} class="slot" aria-selected=${t === value} aria-pressed=${t === value ? 'true' : 'false'}
+          aria-label=${timeText(t)} onClick=${() => done(t)}>${label(t)}</button>`)}
+      </div>
+    </section>`)}
+  <//>`;
+}
+/** 30분 칸 고르기 입력칸 */
+export function SlotField({ label, value, onChange, placeholder = '시간', from, to }) {
+  return html`<${SelectField} label=${label} value=${timeText(value)} placeholder=${placeholder}
+    onClick=${() => openOverlay(html`<${SlotSheet} title=${label} value=${value} from=${from} to=${to} onPick=${onChange} />`)} />`;
+}
+
 /* ───── 운영시간 고르기: 여는 시간 | 닫는 시간을 한 팝업에서 (30분 단위) ───── */
 const HALF_HOURS = HOURS.flatMap((h) => [`${h}:00`, `${h}:30`]);
 export function timeText(v) {
