@@ -8,6 +8,7 @@ import { randomCharacter, josa } from '../members.js';
 import { resizeImage } from '../image.js';
 import { inviteUrl, copyText, shareInvite } from '../share.js';
 import { MemberAddSheet } from './member-add.js';
+import { maybeNudge } from '../link.js';
 import { DateRangeField } from '../ui/pickers.js';
 import { toast } from '../ui/toast.js';
 
@@ -158,12 +159,13 @@ export function TripCreated({ trip }) {
   };
   const later = () => {
     // 팝업을 닫으면 만들기 전 주소로 돌아가므로, 새 여행 코드를 주소에 다시 붙여요
-    if (shared) return closeAllOverlays(() => { enterFromUrl(); replace('/home'); });
+    // beta: 홈에 오면 계정 연결을 한 번 권해요 (A4 · 손실 회피 — 방금 만든 걸 잃기 싫을 때)
+    if (shared) return closeAllOverlays(() => { enterFromUrl(); replace('/home'); maybeNudge('create', 500); });
     // 아직 안 보냈으면 방금 만든 여행의 홈으로 들어가서 한 번 더 안내 (02-1 · 12.01: 여행 목록 대신 홈으로)
     closeAllOverlays(() => {
       enterFromUrl();
       replace('/home');
-      setTimeout(() => openOverlay(html`<${InviteSheet} trip=${trip} />`), 50);
+      setTimeout(() => openOverlay(html`<${InviteSheet} trip=${trip} />`, { onClose: () => maybeNudge('create', 500) }), 50);
     });
   };
   return html`<div class="modal" role="dialog" aria-modal="true" aria-label="여행을 만들었어요">

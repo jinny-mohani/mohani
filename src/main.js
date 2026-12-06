@@ -2,6 +2,7 @@
 import { html, render, useEffect } from './vendor/preact-htm.js';
 import { useStore, enterFromUrl, startSync, refresh, getMe, loadTripList } from './store.js';
 import { BETA } from './config.js';
+import { handleAuthReturn } from './link.js';
 import { useRoute, replace } from './router.js';
 import { OverlayHost } from './overlay.js';
 import { TabBar, OfflineBanner, SubHeader, Todo } from './ui/components.js';
@@ -78,11 +79,15 @@ function Main({ s, route }) {
   `;
 }
 
-enterFromUrl();
-render(html`<${App} />`, document.getElementById('app'));
-startSync();
-// ?beta: 열자마자 보이지 않는 계정을 준비하고, 계정에 묶인 내 여행을 불러와요
-if (BETA) loadTripList();
+// beta: 구글에서 돌아온 길이면 먼저 마무리해요 (불러오기면 깨끗하게 다시 열어요)
+const reopening = await handleAuthReturn();
+if (!reopening) {
+  enterFromUrl();
+  render(html`<${App} />`, document.getElementById('app'));
+  startSync();
+  // ?beta: 열자마자 보이지 않는 계정을 준비하고, 계정에 묶인 내 여행을 불러와요
+  if (BETA) loadTripList();
+}
 
 // 홈 화면에 추가했을 때 앱처럼 동작하고, 인터넷이 약해도 열리게
 if ('serviceWorker' in navigator) {

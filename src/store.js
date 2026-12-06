@@ -256,6 +256,10 @@ export async function saveRow(table, row, opts = {}) {
     by: opts.by || myName(),
   });
   const saved = res.row;
+  // beta B4: 나만 보는 목록을 처음 저장하면 계정 연결을 한 번 권해요 (link.js가 들어요)
+  if (BETA && table === 'checklist' && res.created && ['개인 짐', '개인 할 일'].includes(saved.group)) {
+    window.dispatchEvent(new Event('hg:personal-saved'));
+  }
   const d = state.data;
   localEdits++;
   if (d) {

@@ -8,6 +8,8 @@ import { parseDate } from '../date.js';
 import { inviteUrl, copyText } from '../share.js';
 import { NewTripModal } from './newtrip.js';
 import { sized } from '../reservation-util.js';
+import { BETA } from '../config.js';
+import { MeModal } from '../link.js';
 
 function dateRange(trip) {
   const s = parseDate(trip.startDate);
@@ -58,7 +60,10 @@ export function TripList() {
       ? html`<${SubHeader} title="" fallback="/home" />`
       : null}
     <div class="page">
-      <h1 class="page-title" style=${s.current ? '' : 'padding-top:20px'}>내 여행</h1>
+      <div class="trips-head" style=${s.current ? '' : 'padding-top:20px'}>
+        <h1 class="page-title">내 여행</h1>
+        ${BETA && html`<button class="me-btn" aria-label="내 정보" onClick=${() => openOverlay(html`<${MeModal} />`)}><${Icon} name="user" size=${22} /></button>`}
+      </div>
       <ul class="trip-list" style="margin-top:28px">
         ${list.map(({ code, trip, members }) => {
           const d = dday(trip);

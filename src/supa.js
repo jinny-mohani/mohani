@@ -160,3 +160,96 @@ export const supaApi = {
   claim: ({ code, memberId, takeover }) => rpc('claim_seat', { p_code: code, p_member_id: memberId, p_takeover: !!takeover }),
   joinNew: ({ code, member }) => rpc('join_as_new', { p_code: code, p_member: member }),
 };
+
+// ───────── 계정 연결 (4단계 · 구글 / 카카오는 다음에) ─────────
+// 바깥 로그인 화면에 다녀오는 방식(OAuth). 돌아올 때 주소에 ?code=… 가 붙고, 그걸 출입증으로 바꿔요(PKCE).
+// 앱 주소의 # 뒤는 화면 이동용이라, 토큰을 #에 받는 방식 대신 ?code 방식을 써요.
+const OAUTH_KEY = 'hgb.oauth';
+const USER_KEY = 'hgb.user';
+
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pkcePair() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  return { verifier, challenge };
+}
+/** 돌아올 주소: 지금 주소에서 # 과 지난번 code·error 는 빼고 (# 화면은 따로 기억했다가 되돌려요) */
+function returnUrl() {
+  const u = new URL(location.href);
+  ['code', 'error', 'error_code', 'error_description'].forEach((k) => u.searchParams.delete(k));
+  u.hash = '';
+  return u.toString();
+}
+
+/** 연결(link: 지금 계정에 구글을 붙임) 또는 불러오기(signin: 구글에 붙어 있는 계정으로 들어감) 시작 → 구글 화면으로 이동 */
+export async function startOAuth(provider, mode) {
+  const { verifier, challenge } = await pkcePair();
+  localStorage.setItem(OAUTH_KEY, JSON.stringify({ verifier, mode, provider, hash: location.hash, at: Date.now() }));
+  const q = new URLSearchParams({ provider, redirect_to: returnUrl(), code_challenge: challenge, code_challenge_method: 's256' });
+  if (mode === 'signin') {
+    location.assign(SUPABASE_URL + '/auth/v1/authorize?' + q);
+    return;
+  }
+  q.set('skip_http_redirect', 'true');
+  const s = await session();
+  const res = await request('/auth/v1/user/identities/authorize?' + q, {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + s.access_token },
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.url) throw apiError('link_failed', '연결을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  location.assign(json.url);
+}
+
+/** 앱을 열 때: 구글에서 돌아온 길이면 마무리해요. 아니면 null */
+export async function finishOAuth() {
+  const u = new URL(location.href);
+  const hashParams = new URLSearchParams(u.hash.replace(/^#/, '').includes('error=') ? u.hash.slice(1) : '');
+  const code = u.searchParams.get('code');
+  const error = u.searchParams.get('error_code') || u.searchParams.get('error') || hashParams.get('error_code') || hashParams.get('error');
+  if (!code && !error) return null;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(OAUTH_KEY)); } catch (e) { /* 없음 */ }
+  localStorage.removeItem(OAUTH_KEY);
+  // 주소 정리: code·error 지우고, 떠날 때의 화면(#)으로
+  ['code', 'error', 'error_code', 'error_description'].forEach((k) => u.searchParams.delete(k));
+  u.hash = (saved && saved.hash) || '';
+  history.replaceState(null, '', u);
+  const mode = saved ? saved.mode : 'link';
+  const provider = saved ? saved.provider : '';
+  if (error) return { ok: false, mode, provider, error };
+  if (!saved || !saved.verifier) return { ok: false, mode, provider, error: 'no_verifier' };
+  try {
+    await authCall('token?grant_type=pkce', { auth_code: code, code_verifier: saved.verifier });
+  } catch (e) {
+    return { ok: false, mode, provider, error: e.code || 'exchange_failed' };
+  }
+  await fetchUser().catch(() => {});
+  return { ok: true, mode, provider };
+}
+
+/** 지금 계정 정보 (연결 여부·이메일). 휴대폰에도 기억해 둬요 */
+export async function fetchUser() {
+  const s = await session();
+  const res = await request('/auth/v1/user', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + s.access_token } });
+  const u = await res.json();
+  if (!res.ok) throw apiError('user_failed', '계정 정보를 불러오지 못했어요.');
+  const ids = (u.identities || []).filter((i) => i.provider !== 'anonymous');
+  const first = ids[0];
+  const info = {
+    linked: !u.is_anonymous && ids.length > 0,
+    providers: ids.map((i) => i.provider),
+    email: (first && first.identity_data && first.identity_data.email) || u.email || '',
+    name: (first && first.identity_data && (first.identity_data.full_name || first.identity_data.name)) || '',
+  };
+  try { localStorage.setItem(USER_KEY, JSON.stringify(info)); } catch (e) { /* 무시 */ }
+  return info;
+}
+export function cachedUser() {
+  try { return JSON.parse(localStorage.getItem(USER_KEY)) || { linked: false, providers: [] }; } catch (e) { return { linked: false, providers: [] }; }
+}
+
+/** 이 폰의 beta 기록(계정·여행 목록·캐시) 지우기 — 로그아웃·다른 계정으로 불러오기 전에 */
+export function clearLocal({ keepAuth = false } = {}) {
+  const keep = keepAuth ? [AUTH_KEY, USER_KEY] : [];
+  Object.keys(localStorage).filter((k) => k.startsWith('hgb.') && !keep.includes(k)).forEach((k) => localStorage.removeItem(k));
+}

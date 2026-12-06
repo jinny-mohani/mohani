@@ -9,6 +9,21 @@ import { inviteUrl, copyText } from '../share.js';
 import { toast } from '../ui/toast.js';
 import { MemberAddSheet, ProfilePicker, usedProfiles } from './member-add.js';
 import { FriendProfile } from './home.js';
+import { BETA } from '../config.js';
+import { MeModal } from '../link.js';
+import { cachedUser } from '../supa.js';
+
+/** C4 내 카드 안 '계정 연결' 줄 (beta) — 늘 보는 친구들 탭에서도 내 정보로 (닐슨 7번 · 유연성) */
+function AccountRow() {
+  const u = cachedUser();
+  const names = (u.providers || []).map((p) => ({ google: 'Google', kakao: '카카오' }[p] || p)).join(' · ');
+  return html`<button class="friend__account" onClick=${() => openOverlay(html`<${MeModal} />`)}>
+    <${Icon} name=${u.linked ? 'circle-check' : 'lock'} size=${18} />
+    <b>${u.linked ? names + ' 연결됨' : '계정 연결'}</b>
+    <span>${u.linked ? '' : '이 폰에만 저장돼 있어요'}</span>
+    <${Icon} name="select-right" size=${18} stroke=${1.8} />
+  </button>`;
+}
 
 function FriendRow({ m, isMe }) {
   const rel = [m.isOwner && '개설자', m.relation && m.relation !== '개설자' && m.relation].filter(Boolean).join(' · ');
@@ -25,6 +40,7 @@ function FriendRow({ m, isMe }) {
       </div>
     </div>
     ${m.intro && html`<p class="friend__intro clamp-2">${m.intro}</p>`}
+    ${isMe && BETA && html`<${AccountRow} />`}
     ${isMe && html`<button class="icon-btn friend__edit" aria-label="내 프로필 수정" onClick=${() => openOverlay(html`<${ProfileEdit} />`)}>
       <${Icon} name="pencil" size=${16} /></button>`}
   </li>`;

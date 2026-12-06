@@ -40,3 +40,11 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/
 ```bash
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-join.js
 ```
+
+## 계정 연결 화면 (`beta-link.js`, 4단계)
+
+권하기 시트(A4·B4), 내 정보(C1·C4), 시작 화면 불러오기(B6), 구글 화면으로 넘어가기, 돌아온 경우(이미 연결된 구글 · 잘못된 코드)를 확인해요. 실제 구글 로그인은 사람이 해야 해서 빼요.
+
+```bash
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-link.js
+```
