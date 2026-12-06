@@ -3,7 +3,7 @@ import { html } from '../vendor/preact-htm.js';
 import { Button, Empty, Icon } from '../ui/components.js';
 import { openOverlay } from '../overlay.js';
 import { NewTripModal } from './newtrip.js';
-import { BETA } from '../config.js';
+import { SUPA } from '../config.js';
 import { SignInSheet } from '../link.js';
 
 /** 00 시작 화면 (첫 접속 · 저장된 여행 없음) */
@@ -18,7 +18,7 @@ export function Start() {
     <div class="full__spacer" style="flex:2"></div>
     <${Button} onClick=${() => openOverlay(html`<${NewTripModal} />`)}>새 여행 만들기<//>
     <p class="start__hint">초대받았다면 받은 링크를 눌러 주세요</p>
-    ${BETA && html`<p class="start__hint start__hint--link">계정을 연결했다면 <button class="link-inline" onClick=${() => openOverlay(html`<${SignInSheet} />`)}>내 여행 불러오기</button></p>`}
+    ${SUPA && html`<p class="start__hint start__hint--link">계정을 연결했다면 <button class="link-inline" onClick=${() => openOverlay(html`<${SignInSheet} />`)}>내 여행 불러오기</button></p>`}
   </main>`;
 }
 

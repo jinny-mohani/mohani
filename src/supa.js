@@ -1,11 +1,11 @@
-// Supabase와 주고받는 함수들 (2차 로그인 · 2단계, ?beta일 때만).
+// Supabase와 주고받는 함수들 (2차 로그인 · 갈아탄 뒤 또는 ?beta 주소).
 // api.js(시트용)와 똑같은 모양으로 답해요 — 화면 코드는 어느 쪽인지 몰라도 돼요.
 // 서버 규칙은 supabase/schema.sql 참고. 라이브러리(supabase-js) 없이 fetch로 직접 불러요:
 // 빌드 없이 쓰는 앱이라 파일이 작고, 필요한 기능(보이지 않는 계정·함수 부르기·사진 올리기)이 3가지뿐이라서요.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, STORE_PREFIX } from './config.js';
 
 const TIMEOUT_MS = 20000;
-const AUTH_KEY = 'hgb.auth'; // 이 휴대폰의 보이지 않는 계정 (지우면 자리를 다시 골라야 해요)
+const AUTH_KEY = STORE_PREFIX + 'auth'; // 이 휴대폰의 보이지 않는 계정 (지우면 자리를 다시 골라야 해요)
 
 function apiError(code, message, data) {
   const e = new Error(message);
@@ -164,8 +164,8 @@ export const supaApi = {
 // ───────── 계정 연결 (4단계 · 구글 / 카카오는 다음에) ─────────
 // 바깥 로그인 화면에 다녀오는 방식(OAuth). 돌아올 때 주소에 ?code=… 가 붙고, 그걸 출입증으로 바꿔요(PKCE).
 // 앱 주소의 # 뒤는 화면 이동용이라, 토큰을 #에 받는 방식 대신 ?code 방식을 써요.
-const OAUTH_KEY = 'hgb.oauth';
-const USER_KEY = 'hgb.user';
+const OAUTH_KEY = STORE_PREFIX + 'oauth';
+const USER_KEY = STORE_PREFIX + 'user';
 
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function pkcePair() {
@@ -248,10 +248,10 @@ export function cachedUser() {
   try { return JSON.parse(localStorage.getItem(USER_KEY)) || { linked: false, providers: [] }; } catch (e) { return { linked: false, providers: [] }; }
 }
 
-/** 이 폰의 beta 기록(계정·여행 목록·캐시) 지우기 — 로그아웃·다른 계정으로 불러오기 전에 */
+/** 이 폰의 기록(계정·여행 목록·캐시) 지우기 — 로그아웃·다른 계정으로 불러오기 전에 */
 export function clearLocal({ keepAuth = false } = {}) {
   const keep = keepAuth ? [AUTH_KEY, USER_KEY] : [];
-  Object.keys(localStorage).filter((k) => k.startsWith('hgb.') && !keep.includes(k)).forEach((k) => localStorage.removeItem(k));
+  Object.keys(localStorage).filter((k) => k.startsWith(STORE_PREFIX) && !keep.includes(k)).forEach((k) => localStorage.removeItem(k));
 }
 
 // ───────── 지우기 (5단계 · C3) ─────────

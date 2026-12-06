@@ -56,10 +56,16 @@ const folder = {
   createFolder: () => folder,
   createFile: (b) => (files.push(b), { getId: () => 'FILE' + files.length, setSharing() {} }),
 };
+const drive = [];
+const props = {};
 const chainAny = new Proxy({}, { get: (t, k) => () => chainAny });
 const ctx = {
   SpreadsheetApp: { getActiveSpreadsheet: () => ss, newDataValidation: () => chainAny },
-  DriveApp: { getRootFolder: () => folder, Access: {}, Permission: {} },
+  DriveApp: { getRootFolder: () => folder, Access: {}, Permission: {},
+    createFile: (name, content) => (drive.push({ name, content }), { getUrl: () => 'https://drive/' + name }) },
+  MimeType: { PLAIN_TEXT: 'text/plain' },
+  PropertiesService: { getScriptProperties: () => ({
+    getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: (k) => { delete props[k]; } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   Utilities: {
     getUuid: () => crypto.randomUUID(),
@@ -173,4 +179,26 @@ assert.ok(get({ action: 'load', code: ' ' + code + ' ' }).ok);
 assert.strictEqual(sheets['일정'].data[1][0], s1.id);
 assert.strictEqual(sheets['멤버'].data[2][2], '친구1');
 
+// 11. 6단계: 읽기 전용이면 쓰기는 막히고 읽기는 돼요
+ctx.lockForMove();
+r = post({ action: 'save', code, table: 'places', row: { name: '막혀야 함' } });
+assert.strictEqual(r.error, 'read_only');
+assert.ok(get({ action: 'load', code }).ok);
+ctx.unlockForMove();
+assert.ok(post({ action: 'save', code, table: 'places', row: { name: '다시 됨' } }).ok);
+
+// 12. 6단계: Supabase로 옮길 SQL 파일 — 모든 탭, 줄 수, 따옴표 안전
+post({ action: 'save', code, table: 'places', row: { name: '달러 $hg$ 들어간 이름' } });
+const ex = ctx.exportForSupabase();
+const file = drive[drive.length - 1];
+assert.ok(file.name.startsWith('함께가요-옮기기-') && file.name.endsWith('.sql'));
+const m = file.content.match(/select public\._import_sheet\(\$(\w+)\$([\s\S]*)\$\1\$::jsonb\);/);
+assert.ok(m && m[1] !== 'hg', '내용에 $hg$가 있으면 다른 따옴표를 써요');
+const dump = JSON.parse(m[2]);
+assert.deepStrictEqual(Object.keys(dump.counts).sort(), ['checklist', 'members', 'places', 'reservations', 'schedule', 'trips']);
+assert.strictEqual(dump.trips.length, ex.counts.trips);
+assert.ok(dump.trips.every((t) => t.inviteCode && !('_row' in t)));
+assert.ok(dump.places.some((p) => p.name === '다시 됨'));
+
+if (process.env.EXPORT_TO) fs.writeFileSync(process.env.EXPORT_TO, file.content); // 로컬 DB에 넣어 보기용
 console.log('모든 테스트 통과 ✓');

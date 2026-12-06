@@ -4,11 +4,12 @@ import { html, useState, useEffect } from './vendor/preact-htm.js';
 import { Button, CheckRow, Icon, Modal, Sheet } from './ui/components.js';
 import { openOverlay, closeOverlay } from './overlay.js';
 import { toast } from './ui/toast.js';
-import { BETA } from './config.js';
+import { SUPA, STORE_PREFIX, HOME_QUERY } from './config.js';
 import { startOAuth, finishOAuth, fetchUser, cachedUser, clearLocal, deletePreview, deleteMe } from './supa.js';
 
 const PROVIDER_NAME = { google: 'Google', kakao: '카카오' };
-const NUDGED = (kind) => 'hgb.nudged.' + kind; // 권하기는 종류마다 딱 한 번 ('나중에'면 다시 안 물음)
+const AFTER = STORE_PREFIX + 'after'; // 새로 연 뒤 보여 줄 알림 한 줄 (sessionStorage)
+const NUDGED = (kind) => STORE_PREFIX + 'nudged.' + kind; // 권하기는 종류마다 딱 한 번 ('나중에'면 다시 안 물음)
 
 /** 구글 'G' 표시 (구글 로그인 버튼 안내에 맞춘 4색) */
 const GoogleMark = () => html`<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
@@ -63,7 +64,7 @@ function NudgeSheet({ kind }) {
 
 /** 권하기: 연결 안 했고, 이 종류를 아직 안 물었을 때 한 번만 */
 export function maybeNudge(kind, delay = 400) {
-  if (!BETA || cachedUser().linked) return;
+  if (!SUPA || cachedUser().linked) return;
   try {
     if (localStorage.getItem(NUDGED(kind))) return;
     localStorage.setItem(NUDGED(kind), '1');
@@ -72,7 +73,7 @@ export function maybeNudge(kind, delay = 400) {
 }
 
 // B4: 개인 체크 리스트를 처음 저장했을 때 (store.js가 알려 줘요)
-if (BETA) window.addEventListener('hg:personal-saved', () => maybeNudge('personal'));
+if (SUPA) window.addEventListener('hg:personal-saved', () => maybeNudge('personal'));
 
 /** C1 내 정보 · 연결 전 / C2 연결 후 */
 export function MeModal() {
@@ -129,8 +130,8 @@ function DeleteModal({ linked }) {
       return;
     }
     clearLocal(); // 이 폰의 계정·여행 기록도 함께
-    sessionStorage.setItem('hgb.after', linked ? '계정을 삭제했어요' : '내 정보를 지웠어요');
-    location.replace(location.pathname + '?beta');
+    sessionStorage.setItem(AFTER, linked ? '계정을 삭제했어요' : '내 정보를 지웠어요');
+    location.replace(location.pathname + HOME_QUERY);
   };
   const solo = (pre && pre.solo) || [];
   const shared = (pre && pre.shared) || 0;
@@ -171,7 +172,7 @@ function maskEmail(e) {
 function LogoutSheet() {
   const out = () => {
     clearLocal(); // 이 폰의 계정·여행 기록을 지우고 처음 화면으로 (서버의 여행은 그대로)
-    location.replace(location.pathname + '?beta');
+    location.replace(location.pathname + HOME_QUERY);
   };
   return html`<${Sheet} title="로그아웃할까요?" footer=${html`<div class="sheet-actions">
       <${Button} onClick=${out}>로그아웃<//>
@@ -211,10 +212,10 @@ function AlreadyLinkedSheet({ provider, sameEmail }) {
  * 돌려주는 값: true면 페이지를 다시 여는 중이라 나머지 시작은 건너뛰어요
  */
 export async function handleAuthReturn() {
-  if (!BETA) return false;
-  const after = sessionStorage.getItem('hgb.after');
+  if (!SUPA) return false;
+  const after = sessionStorage.getItem(AFTER);
   if (after) {
-    sessionStorage.removeItem('hgb.after');
+    sessionStorage.removeItem(AFTER);
     setTimeout(() => toast(after), 300);
   }
   const r = await finishOAuth();
@@ -222,8 +223,8 @@ export async function handleAuthReturn() {
   const name = PROVIDER_NAME[r.provider] || '계정';
   if (r.ok && r.mode === 'signin') {
     clearLocal({ keepAuth: true });
-    sessionStorage.setItem('hgb.after', name + ' 계정으로 내 여행을 불러왔어요');
-    location.replace(location.pathname + '?beta#/trips');
+    sessionStorage.setItem(AFTER, name + ' 계정으로 내 여행을 불러왔어요');
+    location.replace(location.pathname + HOME_QUERY + '#/trips');
     return true;
   }
   if (r.ok) {

@@ -9,7 +9,7 @@ import { inviteUrl, copyText } from '../share.js';
 import { toast } from '../ui/toast.js';
 import { MemberAddSheet, ProfilePicker, usedProfiles } from './member-add.js';
 import { FriendProfile } from './home.js';
-import { BETA } from '../config.js';
+import { SUPA } from '../config.js';
 import { MeModal } from '../link.js';
 import { cachedUser } from '../supa.js';
 
@@ -40,7 +40,7 @@ function FriendRow({ m, isMe }) {
       </div>
     </div>
     ${m.intro && html`<p class="friend__intro clamp-2">${m.intro}</p>`}
-    ${isMe && BETA && html`<${AccountRow} />`}
+    ${isMe && SUPA && html`<${AccountRow} />`}
     ${isMe && html`<button class="icon-btn friend__edit" aria-label="내 프로필 수정" onClick=${() => openOverlay(html`<${ProfileEdit} />`)}>
       <${Icon} name="pencil" size=${16} /></button>`}
   </li>`;

@@ -1,16 +1,17 @@
 // 앱 상태: 휴대폰에 기억할 것(여행 코드·내 프로필·마지막 데이터)과 시트 동기화.
 import { useEffect, useState } from './vendor/preact-htm.js';
 import { api } from './api.js';
-import { SYNC_INTERVAL_MS, BETA } from './config.js';
+import { SYNC_INTERVAL_MS, SUPA, STORE_PREFIX } from './config.js';
 
-// ?beta(Supabase 시험)는 저장 칸 이름을 hgb.로 따로 써요 — 진짜 여행(시트)과 섞이지 않게
-const P = BETA ? 'hgb.' : 'hg.';
+// ?beta(Supabase 시험)는 저장 칸 이름을 hgb.로 따로 써요 — 진짜 여행과 섞이지 않게
+const P = STORE_PREFIX;
 const KEY = {
   codes: P + 'codes',       // 참여한 여행들의 초대코드
   current: P + 'current',   // 지금 보고 있는 여행
   cache: (c) => P + 'cache.' + c, // 마지막으로 불러온 데이터 (오프라인 보기용)
   me: (c) => P + 'me.' + c,       // 이 여행에서 고른 내 프로필
   tripList: P + 'tripList',
+  reclaimed: P + 'reclaimed', // 6단계: 자리를 다시 묶어 본 여행들
 };
 
 // 브라우저 저장소는 사생활 보호 모드 등에서 막힐 수 있어서 항상 try로 감싸요
@@ -41,7 +42,7 @@ const state = {
   // idle | loading(처음) | syncing(새로고침) | ok | offline | error | not_found
   status: 'idle',
   error: '',
-  needSeat: false, // beta: 이 여행에 내 자리가 없음 → 자리 고르기(B1)
+  needSeat: false, // Supabase: 이 여행에 내 자리가 없음 → 자리 고르기(B1)
 };
 
 const listeners = new Set();
@@ -154,6 +155,29 @@ export function startSync() {
   window.addEventListener('online', refresh);
 }
 
+// 다시 묶기에서 '그만 시도'할 답: 자리가 이미 다른 계정에 있거나, 여행·자리가 없음 → 그 여행을 열 때 자리 고르기에 맡겨요
+const RECLAIM_FINAL = ['seat_taken', 'seat_locked', 'not_found', 'trip_not_found', 'no_code'];
+
+/**
+ * 6단계 자동 다시 묶기: 시트 시절에 이 폰이 고른 '내 프로필'(hg.me.코드)이 있으면
+ * 그 자리를 이 폰의 보이지 않는 계정에 묶어요. 그래서 친구들은 아무것도 안 해도 돼요.
+ * 여행마다 한 번만 해요 (인터넷 문제로 못 했으면 다음에 열 때 다시).
+ */
+export async function reclaimSeats() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const done = store.get(KEY.reclaimed, []);
+  const todo = state.codes.filter((c) => !done.includes(c) && store.get(KEY.me(c), null));
+  for (const code of todo) {
+    try {
+      await api.claim({ code, memberId: store.get(KEY.me(code), null), takeover: false });
+      done.push(code);
+    } catch (e) {
+      if (RECLAIM_FINAL.includes(e.code)) done.push(code);
+    }
+  }
+  if (todo.length) store.set(KEY.reclaimed, done);
+}
+
 /** beta B1: 자리 고르기. 다른 폰이 쓰던 자리는 takeover(B5 확인 후)로 가져와요 */
 export async function claimSeat(memberId, takeover = false) {
   const code = state.current;
@@ -197,12 +221,12 @@ function cacheCurrent(data) {
 
 /** 02 여행 목록: 휴대폰에 기억된 초대코드들의 여행 요약을 불러와요 */
 export async function loadTripList() {
-  if (!state.codes.length && !BETA) return; // beta는 계정에 묶인 여행을 서버가 알려 줘요
+  if (!state.codes.length && !SUPA) return; // Supabase는 계정에 묶인 여행을 서버가 알려 줘요
   try {
     const res = await api.trips(state.codes);
     const list = res.trips.map((t) => ({ code: t.trip.inviteCode, ...t }));
     store.set(KEY.tripList, list);
-    if (BETA) {
+    if (SUPA) {
       // 서버에 있는 내 여행을 휴대폰 목록에도 더해요 (휴대폰 저장이 지워져도 다시 보이게)
       const codes = [...state.codes, ...list.map((t) => t.code).filter((c) => !state.codes.includes(c))];
       store.set(KEY.codes, codes);
@@ -257,7 +281,7 @@ export async function saveRow(table, row, opts = {}) {
   });
   const saved = res.row;
   // beta B4: 나만 보는 목록을 처음 저장하면 계정 연결을 한 번 권해요 (link.js가 들어요)
-  if (BETA && table === 'checklist' && res.created && ['개인 짐', '개인 할 일'].includes(saved.group)) {
+  if (SUPA && table === 'checklist' && res.created && ['개인 짐', '개인 할 일'].includes(saved.group)) {
     window.dispatchEvent(new Event('hg:personal-saved'));
   }
   const d = state.data;

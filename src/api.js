@@ -1,7 +1,8 @@
 // 시트와 주고받는 함수들. 서버 쪽 설명은 apps-script/Code.gs 참고.
-// 주소에 ?beta가 있으면 같은 모양의 Supabase용(supa.js)을 써요 (2차 로그인 · 2단계)
-import { API_URL, BETA } from './config.js';
+// 갈아탄 뒤(config SUPABASE_ON)나 ?beta 주소면 같은 모양의 Supabase용(supa.js)을 써요 (2차 로그인)
+import { API_URL, SUPA } from './config.js';
 import { supaApi } from './supa.js';
+import { toast } from './ui/toast.js';
 
 const TIMEOUT_MS = 20000;
 
@@ -30,7 +31,13 @@ async function call(params, body) {
   } catch (e) {
     throw apiError('bad_response', '서버 응답을 읽지 못했어요.');
   }
-  if (!json.ok) throw apiError(json.error, json.message, json);
+  if (!json.ok) {
+    // 6단계 옮기는 날: 시트가 읽기 전용이면 '새로 열기'를 권해요 (새로 열면 Supabase 버전을 받아요)
+    if (json.error === 'read_only') {
+      toast(json.message, { important: true, duration: 10000, action: '새로 열기', onAction: () => location.reload() });
+    }
+    throw apiError(json.error, json.message, json);
+  }
   return json;
 }
 
@@ -54,4 +61,4 @@ const sheetApi = {
   upload: (body) => call(null, { action: 'upload', ...body }),
 };
 
-export const api = BETA ? supaApi : sheetApi;
+export const api = SUPA ? supaApi : sheetApi;

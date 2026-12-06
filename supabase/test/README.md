@@ -9,6 +9,7 @@ mkdir -p /tmp/hgdb && cp supabase/schema.sql supabase/test/*.sql /tmp/hgdb/ && c
 cd /tmp && su postgres -c "psql -qc 'drop database if exists hg' -c 'create database hg'"
 su postgres -c "psql -q -v ON_ERROR_STOP=1 -d hg -f /tmp/hgdb/stub.sql -f /tmp/hgdb/schema.sql"
 su postgres -c "psql -q -d hg -f /tmp/hgdb/test.sql"
+su postgres -c "psql -q -d hg -f /tmp/hgdb/test-import.sql"   # 6단계 시트 옮기기
 ```
 
 확인하는 것: 표 직접 접근 막힘 · 로그인 없으면 거절 · 외부인은 코드만으로 내용 못 봄 ·
@@ -55,4 +56,14 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/
 
 ```bash
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/beta-delete.js
+```
+
+## 갈아타기 (`cutover.js`, 6단계)
+
+앱 스위치(`SUPABASE_ON`)를 켠 날을 흉내 내요(저장 칸은 진짜 여행과 같은 `hg.`). ① 시트 시절 '내 프로필' 기억만 있는 폰 → 자리가 저절로 다시 묶여 바로 홈 ② 같은 기억의 다른 브라우저 → 자리 고르기 ③ 예전 앱이 읽기 전용 시트에 저장 → '새로 열기' 알림. 끝나면 시험 계정·여행을 지워요.
+
+시트 쪽(`lockForMove` · `exportForSupabase`)은 `node apps-script/test/run.js`가 확인해요. `EXPORT_TO=/tmp/hgdb/export.sql`을 붙이면 만든 SQL 파일을 저장해서 로컬 DB에 넣어 볼 수 있어요.
+
+```bash
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/cutover.js
 ```

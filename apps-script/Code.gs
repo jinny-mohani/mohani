@@ -120,6 +120,9 @@ function respond_(req) {
   try {
     const action = ACTIONS[req.action];
     if (!action) throw apiError_('unknown_action', '알 수 없는 요청이에요: ' + req.action);
+    if (WRITE_ACTIONS.indexOf(req.action) >= 0 && isReadOnly_()) {
+      throw apiError_('read_only', '앱이 새 버전으로 바뀌었어요. 앱을 닫았다가 다시 열어 주세요.');
+    }
     const result = action(req);
     return json_(Object.assign({ ok: true, serverTime: now_() }, result));
   } catch (err) {
@@ -142,6 +145,9 @@ const ACTIONS = {
   reorder: reorder_,
   upload: upload_,
 };
+
+/** 쓰기 요청 — 옮기는 날(읽기 전용)에는 막아요 */
+const WRITE_ACTIONS = ['create_trip', 'save', 'delete', 'restore', 'toggle_done', 'reorder', 'upload'];
 
 // ───────────────────────── 읽기 ─────────────────────────
 
@@ -678,4 +684,46 @@ function setup() {
     Logger.log('샘플 여행 초대코드: ' + res.trip.inviteCode);
   }
   Logger.log('설정 완료! 처음이면 [배포 → 새 배포], 코드를 고친 뒤라면 [배포 → 배포 관리 → 새 버전]으로 배포해 주세요.');
+}
+
+// ───────────────────────── 6단계 · Supabase로 옮기기 ─────────────────────────
+// 셋 다 Apps Script 편집기 위쪽에서 함수를 고르고 [실행]을 눌러 써요. (웹 앱 주소로는 부를 수 없어요)
+
+/** 옮기는 날 ①: 시트를 읽기 전용으로 — 친구 폰의 예전 앱이 더는 저장하지 못하게 */
+function lockForMove() {
+  PropertiesService.getScriptProperties().setProperty('READ_ONLY', 'on');
+  Logger.log('읽기 전용으로 바꿨어요. 이제 앱에서 저장하면 "앱이 새 버전으로 바뀌었어요" 안내가 떠요.');
+}
+
+/** 되돌리기: 다시 시트로 저장할 수 있게 */
+function unlockForMove() {
+  PropertiesService.getScriptProperties().deleteProperty('READ_ONLY');
+  Logger.log('읽기 전용을 풀었어요. 앱에서 다시 시트로 저장할 수 있어요.');
+}
+
+function isReadOnly_() {
+  return PropertiesService.getScriptProperties().getProperty('READ_ONLY') === 'on';
+}
+
+/**
+ * 옮기는 날 ②: 시트 전체를 Supabase에 넣는 SQL 파일로 만들어 구글 드라이브에 저장해요.
+ * 실행 기록(로그)에 파일 주소와 탭별 줄 수가 나와요. 파일 내용을 Supabase SQL Editor에 붙여 넣고 Run.
+ * 다 옮긴 뒤 이 파일은 지워 주세요 (여행 내용이 다 들어 있어요).
+ */
+function exportForSupabase() {
+  const out = { counts: {} };
+  Object.keys(TABLES).forEach((name) => {
+    out[name] = readTable_(name).rows.map(strip_);
+    out.counts[name] = out[name].length;
+  });
+  const json = JSON.stringify(out);
+  let tag = 'hg';
+  while (json.indexOf('$' + tag + '$') >= 0) tag = 'hg' + randomId_(4); // 내용과 겹치지 않는 따옴표
+  const sql = '-- 함께 가요! 시트 → Supabase (' + now_() + ')\n' +
+    'select public._import_sheet($' + tag + '$' + json + '$' + tag + '$::jsonb);\n';
+  const stamp = Utilities.formatDate(new Date(), ss_().getSpreadsheetTimeZone(), 'yyyyMMdd-HHmm');
+  const file = DriveApp.createFile('함께가요-옮기기-' + stamp + '.sql', sql, MimeType.PLAIN_TEXT);
+  Logger.log('파일: ' + file.getUrl());
+  Logger.log('탭별 줄 수: ' + JSON.stringify(out.counts));
+  return { url: file.getUrl(), counts: out.counts };
 }

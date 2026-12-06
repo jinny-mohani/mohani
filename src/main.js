@@ -1,7 +1,7 @@
 // 함께 가요! — 앱 시작점
 import { html, render, useEffect } from './vendor/preact-htm.js';
-import { useStore, enterFromUrl, startSync, refresh, getMe, loadTripList } from './store.js';
-import { BETA } from './config.js';
+import { useStore, enterFromUrl, startSync, refresh, getMe, loadTripList, reclaimSeats } from './store.js';
+import { SUPA } from './config.js';
 import { handleAuthReturn } from './link.js';
 import { useRoute, replace } from './router.js';
 import { OverlayHost } from './overlay.js';
@@ -52,14 +52,14 @@ function App() {
   if (s.status === 'not_found') {
     return page(html`<${TripNotFound} onList=${s.codes.length > 1 ? () => replace('/trips') : null} />`);
   }
-  // beta: 이 여행에 내 자리가 없으면 자리 고르기 (B1 · B2 · B5) — 서버가 알려 줘요
-  if (BETA && s.needSeat) return page(html`<${SeatSelect} />`);
+  // Supabase: 이 여행에 내 자리가 없으면 자리 고르기 (B1 · B2 · B5) — 서버가 알려 줘요
+  if (SUPA && s.needSeat) return page(html`<${SeatSelect} />`);
   if (!s.data) {
     if (s.status === 'error') return page(html`<${LoadError} message=${s.error} onRetry=${refresh} />`);
     return page(html`<${Loading} />`);
   }
   // 처음 들어온 여행이면 프로필부터 고르기 (01)
-  if (!getMe()) return page(BETA ? html`<${SeatSelect} />` : html`<${ProfileSelect} data=${s.data} />`);
+  if (!getMe()) return page(SUPA ? html`<${SeatSelect} />` : html`<${ProfileSelect} data=${s.data} />`);
   return html`<${Main} s=${s} route=${route} />`;
 }
 
@@ -79,14 +79,18 @@ function Main({ s, route }) {
   `;
 }
 
-// beta: 구글에서 돌아온 길이면 먼저 마무리해요 (불러오기면 깨끗하게 다시 열어요)
+// Supabase: 카카오·구글에서 돌아온 길이면 먼저 마무리해요 (불러오기면 깨끗하게 다시 열어요)
 const reopening = await handleAuthReturn();
 if (!reopening) {
   enterFromUrl();
   render(html`<${App} />`, document.getElementById('app'));
-  startSync();
-  // ?beta: 열자마자 보이지 않는 계정을 준비하고, 계정에 묶인 내 여행을 불러와요
-  if (BETA) loadTripList();
+  if (SUPA) {
+    // Supabase: 열자마자 보이지 않는 계정을 준비하고, 예전에 고른 내 자리를 다시 묶은 뒤(6단계)
+    // 계정에 묶인 내 여행을 불러와요
+    reclaimSeats().catch(() => {}).finally(() => { startSync(); loadTripList(); });
+  } else {
+    startSync();
+  }
 }
 
 // 홈 화면에 추가했을 때 앱처럼 동작하고, 인터넷이 약해도 열리게
