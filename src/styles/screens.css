@@ -245,6 +245,7 @@
 /* ───── 02 여행 목록 ───── */
 .trip-list { display: flex; flex-direction: column; gap: 20px; }
 .trip-card {
+  position: relative;
   display: flex; flex-direction: column; gap: var(--gap-l);
   padding: 16px 16px 20px; border: 1px solid var(--color-card-border); border-radius: var(--radius-card); background: var(--color-bg); box-shadow: var(--shadow-card);
 }
@@ -260,6 +261,13 @@
 .trip-card__date { display: block; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--color-text-weak); }
 .trip-card--past .trip-card__title { color: var(--color-text-weak); }
 .trip-card .member-stack { padding: 0 4px; }
+/* 카드 ⋮ (12.07): 사진 오른쪽 위, 어떤 사진 위에서도 보이게 흰 동그라미 — 눌리는 곳 44 */
+.trip-card__more {
+  position: absolute; top: 18px; right: 18px; z-index: 1;
+  display: flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+}
+.trip-card__more::before { content: ''; position: absolute; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.trip-card__more svg { position: relative; color: var(--grey-800); }
 .pick-kinds { display: flex; gap: var(--gap-s); }
 .pick-kinds .btn-outline { flex: 1; min-width: 0; min-height: 52px; padding: 0 8px; font-size: var(--fs-small); white-space: nowrap; }
 .btn-outline {

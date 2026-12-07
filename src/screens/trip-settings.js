@@ -2,7 +2,7 @@
 import { html, useState } from '../vendor/preact-htm.js';
 import { Button, CheckRow, Icon, Modal, Sheet, TextField, FormError, FieldLabel } from '../ui/components.js';
 import { closeOverlay, closeAllOverlays, openOverlay } from '../overlay.js';
-import { getState, saveRow, uploadPhoto, refresh, getMe, myName, deleteTrip, restoreTrip, forgetTrip } from '../store.js';
+import { getState, saveRow, uploadPhoto, refresh, getMe, myName, deleteTrip, restoreTrip, forgetTrip, meOf } from '../store.js';
 import { go, replace } from '../router.js';
 import { tripDays } from '../date.js';
 import { isPersonal } from '../checklist.js';
@@ -118,7 +118,7 @@ export function TripSettings() {
       </div>
       <${FormError} error=${error} />
       ${getMe() && getMe().isOwner && html`<div class="trip-delete">
-        <button class="link-center" onClick=${() => openOverlay(html`<${DeleteTripModal} />`)}>여행 삭제</button>
+        <button class="link-center" onClick=${() => openOverlay(html`<${DeleteTripModal} code=${current} title=${trip.title} />`)}>여행 삭제</button>
       </div>`}
     </div>
   <//>`;
@@ -128,21 +128,24 @@ export function TripSettings() {
  * 여행 삭제 확인 (12.07) — 내 정보 지우기(C3)와 같은 모양: 사라지는 것을 먼저 보여 주고 확인 체크를 해야 버튼이 켜져요(닐슨 5번 오류 예방).
  * 지운 뒤 몇 초 동안은 '되돌리기'로 살릴 수 있어요(닐슨 3번 사용자 통제와 자유).
  */
-function DeleteTripModal() {
-  const { data, me } = getState();
-  const title = data.trip.title || '이 여행';
-  const live = (t) => data[t].filter((r) => !r.deleted && !(t === 'checklist' && isPersonal(r) && r.assignee !== me)).length;
-  const counts = [['예약', live('reservations')], ['일정', live('schedule')], ['장소', live('places')], ['체크 리스트', live('checklist')]]
+export function DeleteTripModal({ code, title: rawTitle, members }) {
+  // 지금 열린 여행이면 사라질 개수를 세어 보여 주고, 목록(02)에서 연 다른 여행이면 묶어서 말해요
+  const { data, current } = getState();
+  const me = meOf(code);
+  const d = code === current ? data : null;
+  const title = rawTitle || '이 여행';
+  const live = (t) => d[t].filter((r) => !r.deleted && !(t === 'checklist' && isPersonal(r) && r.assignee !== me)).length;
+  const counts = d && [['예약', live('reservations')], ['일정', live('schedule')], ['장소', live('places')], ['체크 리스트', live('checklist')]]
     .filter(([, n]) => n > 0).map(([k, n]) => k + ' ' + n + '개').join(' · ');
-  const friends = data.members.filter((m) => !m.deleted && m.id !== me).length;
+  const friends = (d ? d.members : members || []).filter((m) => !m.deleted && m.id !== me).length;
+  const myNameHere = ((d ? d.members : members || []).find((m) => m.id === me) || {}).name || '';
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
   const run = async () => {
     setBusy(true);
-    const by = myName();
-    let code;
+    const by = myNameHere || myName();
     try {
-      code = await deleteTrip();
+      await deleteTrip(code, by);
     } catch (e) {
       setBusy(false);
       toast((e.message || '삭제하지 못했어요') + ' 다시 시도해 주세요.');
@@ -150,7 +153,7 @@ function DeleteTripModal() {
     }
     closeAllOverlays(() => {
       forgetTrip(code);
-      replace(getState().codes.length ? '/trips' : '/home');
+      if (getState().codes.length) { if (location.hash !== '#/trips') replace('/trips'); } else replace('/home');
       toast(`'${title}' 여행을 삭제했어요`, {
         action: '되돌리기',
         duration: 8000,
@@ -169,7 +172,7 @@ function DeleteTripModal() {
     <div class="del-box">
       <b>함께 사라져요</b>
       <ul>
-        <li>${counts ? counts : '이 여행에 쓴 내용 모두'}</li>
+        <li>${counts || '이 여행에 쓴 예약·일정·장소·체크 리스트 모두'}</li>
         ${friends > 0 && html`<li>친구 ${friends}명의 화면에서도 사라져요</li>`}
       </ul>
       <b class="del-box__next">되돌리기</b>

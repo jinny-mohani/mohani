@@ -95,6 +95,32 @@ const openSettings = (page) => page.evaluate(async () => {
   r.restored = !db.deleted;
   r.ownerCodesAfter = await owner.evaluate(() => localStorage.getItem('hg.codes'));
 
+  // 02 목록: ⋮ 메뉴 (개설자 수정·삭제 / 친구 수정만), + 추가 버튼
+  await owner.evaluate(() => { location.hash = '#/trips'; });
+  await owner.waitForSelector('.trip-card__more');
+  r.fab = await owner.getAttribute('.fab', 'aria-label');
+  r.oldBottomButton = await owner.locator('main .btn >> text=새 여행 만들기').count();
+  await owner.waitForTimeout(500); await owner.screenshot({ path: OUT + '5-list.png' });
+  await owner.click('.trip-card__more'); await owner.waitForSelector('.sheet .choice');
+  r.ownerMenu = await owner.$$eval('.sheet .choice', (els) => els.map((e) => e.textContent.trim()));
+  await owner.waitForTimeout(300); await owner.screenshot({ path: OUT + '6-menu.png' });
+  await owner.click('.sheet .choice >> text=수정'); await owner.waitForSelector('text=여행 설정');
+  r.editOpens = await owner.inputValue('.modal input');
+  await owner.goBack(); await owner.waitForTimeout(500);
+  await owner.click('.trip-card__more'); await owner.waitForSelector('.sheet .choice');
+  await owner.click('.sheet .choice >> text=삭제'); await owner.waitForSelector('text=이 여행을 삭제할까요?');
+  r.listBox = (await owner.textContent('.del-box')).replace(/\s+/g, ' ').trim();
+  await owner.click('.del-confirm .check-row'); await owner.click('.btn--delete');
+  await owner.waitForSelector('text=새 여행 만들기', { timeout: 10000 });
+  r.listDeleted = db.deleted;
+  db.deleted = false;
+  await friend.evaluate(() => { location.hash = '#/trips'; }); await friend.reload();
+  await friend.waitForSelector('.trip-card__more', { timeout: 10000 });
+  await friend.click('.trip-card__more'); await friend.waitForSelector('.sheet .choice');
+  r.friendMenu = await friend.$$eval('.sheet .choice', (els) => els.map((e) => e.textContent.trim()));
+  await friend.goBack(); await friend.waitForTimeout(300);
+  await friend.evaluate(() => { location.hash = '#/home'; });
+
   // 다시 지운 뒤 친구가 '처음 화면으로' → 목록에서 빠짐
   db.deleted = true;
   await friend.click('text=처음 화면으로');

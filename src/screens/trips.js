@@ -1,8 +1,10 @@
 // 02 여행 목록
 import { html, useEffect } from '../vendor/preact-htm.js';
-import { Button, Icon, LabelDday, MemberStack, SubHeader } from '../ui/components.js';
-import { openOverlay } from '../overlay.js';
-import { useStore, loadTripList, selectTrip, refresh } from '../store.js';
+import { Icon, LabelDday, MemberStack, SubHeader, Sheet, Choice, Fab } from '../ui/components.js';
+import { openOverlay, replaceOverlay, closeAllOverlays } from '../overlay.js';
+import { useStore, loadTripList, selectTrip, refresh, getState, meOf } from '../store.js';
+import { TripSettings, DeleteTripModal } from './trip-settings.js';
+import { toast } from '../ui/toast.js';
 import { replace } from '../router.js';
 import { parseDate } from '../date.js';
 import { inviteUrl, copyText } from '../share.js';
@@ -55,6 +57,27 @@ export function TripList() {
     replace('/home');
   };
 
+  // 카드 ⋮ (12.07): 수정은 누구나(모두가 편집자), 삭제는 만든 사람만 — 예약 상세의 ⋮ 시트와 같은 모양
+  const more = (code, trip, members) => {
+    const me = members.find((m) => m.id === meOf(code));
+    openOverlay(html`<${Sheet} title=${trip.title}>
+      <ul class="choice-list">
+        <li><${Choice} icon="pen" label="수정" onClick=${() => edit(code)} /></li>
+        ${me && me.isOwner && html`<li><${Choice} icon="trash-bin-minimalistic" label="삭제" danger chevron=${false}
+          onClick=${() => replaceOverlay(html`<${DeleteTripModal} code=${code} title=${trip.title} members=${members} />`)} /></li>`}
+      </ul>
+    <//>`);
+  };
+  // 수정: 그 여행을 열어 두고(목록에 머문 채) 여행 설정을 띄워요
+  const edit = (code) => closeAllOverlays(async () => {
+    if (code !== getState().current) {
+      selectTrip(code);
+      await refresh();
+    }
+    if (!getState().data) return toast('여행을 불러오지 못했어요. 다시 시도해 주세요');
+    openOverlay(html`<${TripSettings} />`);
+  });
+
   return html`<main class="screen screen--sub screen--tint">
     ${s.current
       ? html`<${SubHeader} title="" fallback="/home" />`
@@ -80,6 +103,9 @@ export function TripList() {
                 ${d.text && html`<${LabelDday} text=${d.text} past=${d.past} />`}
               </span>
             </button>
+            <button class="trip-card__more" aria-label=${trip.title + ' 더 보기 (수정 · 삭제)'} onClick=${() => more(code, trip, members)}>
+              <${Icon} name="more-vertical" size=${20} />
+            </button>
             <${MemberStack} members=${members} />
             ${!d.past &&
             html`<button class="btn-outline" onClick=${() => copyText(inviteUrl(code))}>
@@ -89,9 +115,7 @@ export function TripList() {
         })}
       </ul>
       ${!list.length && html`<p class="muted" style="margin-top:28px">여행을 불러오고 있어요…</p>`}
-      <div style="margin-top:32px">
-        <${Button} onClick=${() => openOverlay(html`<${NewTripModal} />`)}>새 여행 만들기<//>
-      </div>
     </div>
+    <${Fab} sub=${true} label="새 여행 만들기" onClick=${() => openOverlay(html`<${NewTripModal} />`)} />
   </main>`;
 }

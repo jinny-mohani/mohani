@@ -203,10 +203,14 @@ export async function joinAsNew(member) {
 }
 
 /** 여행 삭제 (03-4, 개설자만). 서버에서 지운 뒤, 이 폰에서 잊는 건 부르는 쪽이 forgetTrip으로 (열린 팝업을 먼저 닫게) */
-export async function deleteTrip() {
-  const code = state.current;
-  await api.deleteTrip({ code, memberId: state.me, by: myName() });
+export async function deleteTrip(code = state.current, by = myName()) {
+  await api.deleteTrip({ code, memberId: meOf(code), by });
   return code;
+}
+
+/** 그 여행에서 이 폰이 고른 내 자리 id (02 목록의 ⋮ 메뉴용) */
+export function meOf(code) {
+  return code === state.current && state.me ? state.me : store.get(KEY.me(code), null);
 }
 
 /** 삭제 직후 '되돌리기' — 다시 살리고 그 여행을 열어요 */
