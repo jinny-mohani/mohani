@@ -378,6 +378,7 @@
 /* 추가 버튼이 있는 화면에서는 알림을 버튼 위로 */
 #app:has(.fab) .toast { bottom: calc(154px + var(--safe-bottom)); }
 #app:has(.fab--sub) .toast { bottom: calc(82px + var(--safe-bottom)); }
+#app:has(.start) .toast { bottom: calc(160px + var(--safe-bottom)); } /* 시작 화면: '새 여행 만들기' 버튼 위로 (12.07 여행 삭제 알림) */
 
 /* 정사각형 사진 카드 (항공권·숙소) */
 .res-item { display: flex; flex-direction: column; gap: 12px; }
@@ -813,6 +814,9 @@
 .me-links a svg { color: var(--color-icon-faint); }
 .me-delete { margin-top: 24px; text-align: center; }
 .me-delete .link-center { color: var(--color-text-weak); }
+/* 03-4 여행 설정 맨 아래 '여행 삭제' (12.07, 개설자만) — 삭제는 작게 한 줄로 */
+.trip-delete { margin-top: 32px; text-align: center; }
+.trip-delete .link-center { color: var(--color-text-weak); }
 /* C3 지우기 확인 */
 .del-title { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-bold); }
 .del-box { margin-top: 20px; padding: 16px; border: 1px solid var(--color-divider); border-radius: 12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--grey-800); }

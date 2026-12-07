@@ -42,6 +42,7 @@ const state = {
   // idle | loading(처음) | syncing(새로고침) | ok | offline | error | not_found
   status: 'idle',
   error: '',
+  tripDeleted: false, // 지금 여행을 만든 친구가 삭제했음 (not_found와 함께)
   needSeat: false, // Supabase: 이 여행에 내 자리가 없음 → 자리 고르기(B1)
 };
 
@@ -97,6 +98,7 @@ export function selectTrip(code) {
     lastSync: cache ? cache.savedAt : null,
     me: store.get(KEY.me(code), null),
     status: 'idle',
+    tripDeleted: false,
     needSeat: false,
   });
 }
@@ -131,7 +133,7 @@ export function refresh() {
       set({ data: res, lastSync: savedAt, status: 'ok', error: '', needSeat: false, ...(res.me ? { me: res.me } : {}) });
     })
     .catch((e) => {
-      if (e.code === 'trip_not_found') set({ status: 'not_found', error: e.message });
+      if (e.code === 'trip_not_found' || e.code === 'trip_deleted') set({ status: 'not_found', error: e.message, tripDeleted: e.code === 'trip_deleted' });
       // beta: 이 계정에 아직 자리가 없어요 (처음 온 친구 · 새 폰 · 다른 폰이 자리를 가져감) → 자리 고르기(B1)
       // (needSeat는 따로 둬요 — 30초마다 불러올 때 화면이 '불러오는 중'으로 깜빡이지 않게)
       else if (e.code === 'not_member') set({ needSeat: true, status: 'ok', error: '' });
@@ -156,7 +158,7 @@ export function startSync() {
 }
 
 // 다시 묶기에서 '그만 시도'할 답: 자리가 이미 다른 계정에 있거나, 여행·자리가 없음 → 그 여행을 열 때 자리 고르기에 맡겨요
-const RECLAIM_FINAL = ['seat_taken', 'seat_locked', 'not_found', 'trip_not_found', 'no_code'];
+const RECLAIM_FINAL = ['seat_taken', 'seat_locked', 'not_found', 'trip_not_found', 'trip_deleted', 'no_code'];
 
 /**
  * 6단계 자동 다시 묶기: 시트 시절에 이 폰이 고른 '내 프로필'(hg.me.코드)이 있으면
@@ -198,6 +200,38 @@ export async function joinAsNew(member) {
   if (inFlight) await inFlight; // 고르기 전에 시작한 불러오기는 끝까지 기다렸다가
   await refresh();
   loadTripList();
+}
+
+/** 여행 삭제 (03-4, 개설자만). 서버에서 지운 뒤, 이 폰에서 잊는 건 부르는 쪽이 forgetTrip으로 (열린 팝업을 먼저 닫게) */
+export async function deleteTrip() {
+  const code = state.current;
+  await api.deleteTrip({ code, memberId: state.me, by: myName() });
+  return code;
+}
+
+/** 삭제 직후 '되돌리기' — 다시 살리고 그 여행을 열어요 */
+export async function restoreTrip(code, by) {
+  await api.restoreTrip({ code, memberId: store.get(KEY.me(code), null), by });
+  selectTrip(code);
+  await refresh();
+  loadTripList();
+}
+
+/** 이 폰의 여행 목록에서 빼요 (지운 여행). 주소의 ?t= 도 지워서 다시 열어도 안 돌아오게 */
+export function forgetTrip(code) {
+  const codes = state.codes.filter((c) => c !== code);
+  const tripList = state.tripList.filter((t) => t.code !== code);
+  store.set(KEY.codes, codes);
+  store.set(KEY.tripList, tripList);
+  try { localStorage.removeItem(KEY.cache(code)); } catch (e) { /* 무시 */ }
+  const isCurrent = state.current === code;
+  if (isCurrent) {
+    try { localStorage.removeItem(KEY.current); } catch (e) { /* 무시 */ }
+    const url = new URL(location.href);
+    url.searchParams.delete('t');
+    history.replaceState(history.state, '', url);
+  }
+  set({ codes, tripList, ...(isCurrent ? { current: null, data: null, me: null, status: 'idle', tripDeleted: false, needSeat: false } : {}) });
 }
 
 /** 지금 여행에서 고른 '나' (없으면 null) */

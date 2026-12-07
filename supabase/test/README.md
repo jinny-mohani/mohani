@@ -10,6 +10,7 @@ cd /tmp && su postgres -c "psql -qc 'drop database if exists hg' -c 'create data
 su postgres -c "psql -q -v ON_ERROR_STOP=1 -d hg -f /tmp/hgdb/stub.sql -f /tmp/hgdb/schema.sql"
 su postgres -c "psql -q -d hg -f /tmp/hgdb/test.sql"
 su postgres -c "psql -q -d hg -f /tmp/hgdb/test-import.sql"   # 6단계 시트 옮기기
+su postgres -c "psql -q -d hg -f /tmp/hgdb/test-trip-delete.sql"   # 12.07 여행 삭제
 ```
 
 확인하는 것: 표 직접 접근 막힘 · 로그인 없으면 거절 · 외부인은 코드만으로 내용 못 봄 ·
@@ -67,3 +68,7 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/
 ```bash
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/test/cutover.js
 ```
+
+## 여행 삭제 화면 (`tests/trip-delete.js`, 12.07)
+
+가짜 시트로 개설자 삭제 → 확인 창 → 시작 화면 + 되돌리기, 친구에겐 버튼 없음, 지운 뒤 친구 화면('여행이 삭제됐어요')을 확인해요. `node tests/trip-delete.js [캡처 폴더]`

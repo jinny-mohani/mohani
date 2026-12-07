@@ -144,10 +144,12 @@ const ACTIONS = {
   toggle_done: toggleDone_,
   reorder: reorder_,
   upload: upload_,
+  delete_trip: (req) => setTripDeleted_(req, true),
+  restore_trip: (req) => setTripDeleted_(req, false),
 };
 
 /** 쓰기 요청 — 옮기는 날(읽기 전용)에는 막아요 */
-const WRITE_ACTIONS = ['create_trip', 'save', 'delete', 'restore', 'toggle_done', 'reorder', 'upload'];
+const WRITE_ACTIONS = ['create_trip', 'save', 'delete', 'restore', 'toggle_done', 'reorder', 'upload', 'delete_trip', 'restore_trip'];
 
 // ───────────────────────── 읽기 ─────────────────────────
 
@@ -306,6 +308,33 @@ function setDeleted_(req, deleted) {
     });
     writeRow_(table, current._row, next);
     return { row: strip_(next) };
+  });
+}
+
+/**
+ * 여행 삭제(표시만) / 되살리기 (03-4 여행 설정, 12.07). 여행을 만든 사람(개설자)만.
+ * 친구 화면에서도 사라지고, 다시 열면 '여행이 삭제됐어요'가 보여요.
+ * POST { action:'delete_trip' | 'restore_trip', code, memberId, by }
+ */
+function setTripDeleted_(req, deleted) {
+  const code = String(req.code || '').trim();
+  if (!code) throw apiError_('no_code', '초대 링크가 필요해요.');
+  return withLock_(() => {
+    const table = readTable_('trips');
+    const trip = table.rows.find((t) => String(t.inviteCode).trim() === code);
+    if (!trip || (deleted && trip.deleted)) throw apiError_('trip_not_found', '여행을 찾을 수 없어요.');
+    const owner = readTable_('members').rows.find((m) => m.id === req.memberId && m.tripId === trip.id && !m.deleted);
+    if (!owner || !owner.isOwner) throw apiError_('forbidden', '여행을 만든 사람만 삭제할 수 있어요.');
+    const stamp = now_();
+    const next = Object.assign({}, trip, {
+      deleted: deleted,
+      deletedBy: deleted ? (req.by || '') : '',
+      deletedAt: deleted ? stamp : '',
+      updatedBy: req.by || '',
+      updatedAt: laterThan_(trip.updatedAt, stamp),
+    });
+    writeRow_(table, trip._row, next);
+    return { row: publicTrip_(next) };
   });
 }
 
@@ -507,8 +536,9 @@ function publicTrip_(trip) {
 function tripByCode_(code) {
   if (!code) throw apiError_('no_code', '초대 링크가 필요해요.');
   code = String(code).trim();
-  const trip = readTable_('trips').rows.find((t) => String(t.inviteCode).trim() === code && !t.deleted);
+  const trip = readTable_('trips').rows.find((t) => String(t.inviteCode).trim() === code);
   if (!trip) throw apiError_('trip_not_found', '여행을 찾을 수 없어요. 초대 링크를 다시 확인해 주세요.');
+  if (trip.deleted) throw apiError_('trip_deleted', '여행을 만든 친구가 이 여행을 삭제했어요.');
   return trip;
 }
 

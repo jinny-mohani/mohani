@@ -155,6 +155,9 @@ export const supaApi = {
   reorder: ({ code, table, ids, day }) =>
     rpc('reorder', { p_code: code, p_table: table, p_ids: ids, p_day: day ? Number(day) : null }),
   upload,
+  // 여행 삭제 · 되살리기 (12.07, 개설자만)
+  deleteTrip: ({ code }) => rpc('set_trip_deleted', { p_code: code, p_deleted: true }),
+  restoreTrip: ({ code }) => rpc('set_trip_deleted', { p_code: code, p_deleted: false }),
   // 3단계 · 들어오기 (B1 자리 고르기 · B2 새 멤버 · B5 새 폰에서 예전 자리 다시 고르기)
   preview: (code) => rpc('trip_preview', { p_code: code }),
   claim: ({ code, memberId, takeover }) => rpc('claim_seat', { p_code: code, p_member_id: memberId, p_takeover: !!takeover }),

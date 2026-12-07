@@ -1,6 +1,6 @@
 // 함께 가요! — 앱 시작점
 import { html, render, useEffect } from './vendor/preact-htm.js';
-import { useStore, enterFromUrl, startSync, refresh, getMe, loadTripList, reclaimSeats } from './store.js';
+import { useStore, enterFromUrl, startSync, refresh, getMe, loadTripList, reclaimSeats, forgetTrip } from './store.js';
 import { SUPA } from './config.js';
 import { handleAuthReturn } from './link.js';
 import { useRoute, replace } from './router.js';
@@ -50,7 +50,9 @@ function App() {
   if (route.tab === 'trips' && s.codes.length) return page(html`<${TripList} />`); // 02 여행 목록
   if (!s.current) return page(html`<${Start} />`); // 00 시작
   if (s.status === 'not_found') {
-    return page(html`<${TripNotFound} onList=${s.codes.length > 1 ? () => replace('/trips') : null} />`);
+    const leave = () => { forgetTrip(s.current); replace(s.codes.length > 1 ? '/trips' : '/home'); };
+    return page(html`<${TripNotFound} onList=${s.codes.length > 1 ? () => replace('/trips') : null}
+      deleted=${s.tripDeleted} message=${s.error} hasOthers=${s.codes.length > 1} onLeave=${leave} />`);
   }
   // Supabase: 이 여행에 내 자리가 없으면 자리 고르기 (B1 · B2 · B5) — 서버가 알려 줘요
   if (SUPA && s.needSeat) return page(html`<${SeatSelect} />`);

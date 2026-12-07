@@ -192,8 +192,9 @@ returns public.trips language plpgsql stable security definer set search_path = 
 declare t public.trips;
 begin
   if coalesce(trim(p_code), '') = '' then perform public._fail('no_code', '초대 링크가 필요해요.'); end if;
-  select * into t from public.trips where invite_code = trim(p_code) and not deleted;
+  select * into t from public.trips where invite_code = trim(p_code);
   if not found then perform public._fail('trip_not_found', '여행을 찾을 수 없어요. 초대 링크를 다시 확인해 주세요.'); end if;
+  if t.deleted then perform public._fail('trip_deleted', '여행을 만든 친구가 이 여행을 삭제했어요.'); end if;
   return t;
 end $$;
 
@@ -574,6 +575,30 @@ exception when others then
   return public._err(v_msg, v_det);
 end $$;
 
+-- 여행 삭제(표시만) / 되살리기 (03-4 여행 설정, 12.07). 여행을 만든 사람(개설자 자리를 가진 계정)만
+create or replace function public.set_trip_deleted(p_code text, p_deleted boolean default true)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare uid uuid; t public.trips; me public.members; v_msg text; v_det text;
+begin
+  uid := public._uid();
+  if coalesce(trim(p_code), '') = '' then perform public._fail('no_code', '초대 링크가 필요해요.'); end if;
+  select * into t from public.trips where invite_code = trim(p_code) for update;
+  if not found or (p_deleted and t.deleted) then perform public._fail('trip_not_found', '여행을 찾을 수 없어요.'); end if;
+  select * into me from public.members where trip_id = t.id and user_id = uid and not deleted order by ord nulls last limit 1;
+  if not found or not coalesce((me.data->>'isOwner')::boolean, false) then
+    perform public._fail('forbidden', '여행을 만든 사람만 삭제할 수 있어요.');
+  end if;
+  update public.trips
+     set deleted = p_deleted,
+         deleted_by = case when p_deleted then public._name(me) end, deleted_at = case when p_deleted then now() end,
+         updated_by = public._name(me), updated_at = public._stamp(t.updated_at)
+   where id = t.id returning * into t;
+  return jsonb_build_object('ok', true, 'row', public._trip_json(t));
+exception when others then
+  get stacked diagnostics v_msg = message_text, v_det = pg_exception_detail;
+  return public._err(v_msg, v_det);
+end $$;
+
 -- 내 정보 지우기 / 계정 삭제 (C3). 같이 쓴 글은 남기고, 내 자리는 '떠난 친구'로
 -- 나 혼자 쓰던 여행: 내 자리 말고는 계정이 묶인 자리가 없는 여행 (아무도 안 들어온 여행)
 -- 지우기 때 이런 여행은 통째로 지워요(사진 포함). 친구가 들어온 여행은 남기고 내 자리만 '떠난 친구'로.
@@ -741,7 +766,7 @@ begin
        '_random_id','_ts','_stamp','_keys','_pick','_fail','_err','_trip_json','_is_linked','_member_json','_item_json',
        '_is_personal','_visible','_uid','_trip_by_code','_my_seat','_name','_prefix','_clamp_schedule','_items_json','_is_member_trip',
        '_solo_trip_ids','_is_my_solo_trip','_parse_ts','_int','_bool','_import_sheet',
-       'trip_preview','claim_seat','join_as_new','my_trips','load_trip','create_trip','save_row','set_deleted','toggle_done','reorder','delete_me','delete_preview')
+       'trip_preview','claim_seat','join_as_new','my_trips','load_trip','create_trip','save_row','set_deleted','toggle_done','reorder','delete_me','delete_preview','set_trip_deleted')
   loop
     execute format('revoke all on function %s from public, anon', f.sig);
     if left(f.proname, 1) = '_' then

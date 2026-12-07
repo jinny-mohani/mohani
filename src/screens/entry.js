@@ -39,7 +39,18 @@ export function LoadError({ message, onRetry }) {
   </main>`;
 }
 
-export function TripNotFound({ onList }) {
+export function TripNotFound({ onList, deleted, message, onLeave, hasOthers }) {
+  // 12.07 여행 삭제: 만든 친구가 지운 여행 → 이 폰의 목록에서도 빼고 나가요
+  if (deleted) {
+    return html`<main class="screen screen--sub">
+      <${Empty}
+        icon="trash-2"
+        title="여행이 삭제됐어요"
+        text=${message || '여행을 만든 친구가 이 여행을 삭제했어요.'}
+        action=${html`<${Button} variant="secondary" onClick=${onLeave}>${hasOthers ? '내 여행 목록' : '처음 화면으로'}<//>`}
+      />
+    </main>`;
+  }
   return html`<main class="screen screen--sub">
     <${Empty}
       icon="link"

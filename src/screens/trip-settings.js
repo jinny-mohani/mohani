@@ -1,9 +1,9 @@
-// 03-4 홈 › 여행 설정 (전체 화면 팝업) — 멤버 누구나 고칠 수 있어요
+// 03-4 홈 › 여행 설정 (전체 화면 팝업) — 멤버 누구나 고칠 수 있어요. 맨 아래 '여행 삭제'는 만든 사람만 (12.07)
 import { html, useState } from '../vendor/preact-htm.js';
-import { Button, Icon, Modal, Sheet, TextField, FormError, FieldLabel } from '../ui/components.js';
+import { Button, CheckRow, Icon, Modal, Sheet, TextField, FormError, FieldLabel } from '../ui/components.js';
 import { closeOverlay, closeAllOverlays, openOverlay } from '../overlay.js';
-import { getState, saveRow, uploadPhoto, refresh } from '../store.js';
-import { go } from '../router.js';
+import { getState, saveRow, uploadPhoto, refresh, getMe, myName, deleteTrip, restoreTrip, forgetTrip } from '../store.js';
+import { go, replace } from '../router.js';
 import { tripDays } from '../date.js';
 import { isPersonal } from '../checklist.js';
 import { resizeImage } from '../image.js';
@@ -117,6 +117,66 @@ export function TripSettings() {
         </div>
       </div>
       <${FormError} error=${error} />
+      ${getMe() && getMe().isOwner && html`<div class="trip-delete">
+        <button class="link-center" onClick=${() => openOverlay(html`<${DeleteTripModal} />`)}>여행 삭제</button>
+      </div>`}
     </div>
+  <//>`;
+}
+
+/**
+ * 여행 삭제 확인 (12.07) — 내 정보 지우기(C3)와 같은 모양: 사라지는 것을 먼저 보여 주고 확인 체크를 해야 버튼이 켜져요(닐슨 5번 오류 예방).
+ * 지운 뒤 몇 초 동안은 '되돌리기'로 살릴 수 있어요(닐슨 3번 사용자 통제와 자유).
+ */
+function DeleteTripModal() {
+  const { data, me } = getState();
+  const title = data.trip.title || '이 여행';
+  const live = (t) => data[t].filter((r) => !r.deleted && !(t === 'checklist' && isPersonal(r) && r.assignee !== me)).length;
+  const counts = [['예약', live('reservations')], ['일정', live('schedule')], ['장소', live('places')], ['체크 리스트', live('checklist')]]
+    .filter(([, n]) => n > 0).map(([k, n]) => k + ' ' + n + '개').join(' · ');
+  const friends = data.members.filter((m) => !m.deleted && m.id !== me).length;
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    const by = myName();
+    let code;
+    try {
+      code = await deleteTrip();
+    } catch (e) {
+      setBusy(false);
+      toast((e.message || '삭제하지 못했어요') + ' 다시 시도해 주세요.');
+      return;
+    }
+    closeAllOverlays(() => {
+      forgetTrip(code);
+      replace(getState().codes.length ? '/trips' : '/home');
+      toast(`'${title}' 여행을 삭제했어요`, {
+        action: '되돌리기',
+        duration: 8000,
+        onAction: () => restoreTrip(code, by)
+          .then(() => { replace('/home'); toast('여행을 되살렸어요'); })
+          .catch(() => toast('되살리지 못했어요. 다시 시도해 주세요')),
+      });
+    });
+  };
+  return html`<${Modal} title="여행 삭제" footer=${html`<div class="sheet-actions">
+      <${Button} variant="delete" disabled=${!ok || busy} onClick=${run}>${busy ? '삭제하는 중…' : '여행 삭제'}<//>
+      <button class="link-center" onClick=${() => closeOverlay()}>취소</button>
+    </div>`}>
+    <h2 class="del-title">이 여행을 삭제할까요?</h2>
+    <p class="lead" style="margin-top:4px">${title}</p>
+    <div class="del-box">
+      <b>함께 사라져요</b>
+      <ul>
+        <li>${counts ? counts : '이 여행에 쓴 내용 모두'}</li>
+        ${friends > 0 && html`<li>친구 ${friends}명의 화면에서도 사라져요</li>`}
+      </ul>
+      <b class="del-box__next">되돌리기</b>
+      <ul>
+        <li>삭제한 뒤 잠깐 뜨는 '되돌리기'를 누르면 다시 살릴 수 있어요</li>
+      </ul>
+    </div>
+    <div class="del-confirm" style="margin-top:16px"><${CheckRow} checked=${ok} label="위 내용을 확인했어요" onToggle=${() => setOk(!ok)} /></div>
   <//>`;
 }

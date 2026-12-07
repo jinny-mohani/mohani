@@ -179,6 +179,22 @@ assert.ok(get({ action: 'load', code: ' ' + code + ' ' }).ok);
 assert.strictEqual(sheets['일정'].data[1][0], s1.id);
 assert.strictEqual(sheets['멤버'].data[2][2], '친구1');
 
+// 10-1. 여행 삭제·되살리기 (12.07): 개설자만, 지우면 불러오기는 trip_deleted, 목록에서는 빠짐
+{
+  const ms = get({ action: 'load', code }).members;
+  const owner = ms.find((x) => x.isOwner);
+  const friend = ms.find((x) => !x.isOwner);
+  assert.strictEqual(post({ action: 'delete_trip', code, memberId: friend.id, by: friend.name }).error, 'forbidden');
+  r = post({ action: 'delete_trip', code, memberId: owner.id, by: owner.name });
+  assert.ok(r.ok && r.row.deleted === true && r.row.deletedBy === owner.name, JSON.stringify(r));
+  assert.strictEqual(get({ action: 'load', code }).error, 'trip_deleted');
+  assert.deepStrictEqual(get({ action: 'trips', codes: code }).missing, [code]);
+  assert.strictEqual(post({ action: 'delete_trip', code, memberId: owner.id }).error, 'trip_not_found'); // 두 번 지우기
+  r = post({ action: 'restore_trip', code, memberId: owner.id, by: owner.name });
+  assert.ok(r.ok && r.row.deleted === false);
+  assert.ok(get({ action: 'load', code }).ok);
+}
+
 // 11. 6단계: 읽기 전용이면 쓰기는 막히고 읽기는 돼요
 ctx.lockForMove();
 r = post({ action: 'save', code, table: 'places', row: { name: '막혀야 함' } });

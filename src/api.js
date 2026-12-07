@@ -59,6 +59,8 @@ const sheetApi = {
   toggleDone: (body) => call(null, { action: 'toggle_done', ...body }),
   reorder: (body) => call(null, { action: 'reorder', ...body }),
   upload: (body) => call(null, { action: 'upload', ...body }),
+  deleteTrip: (body) => call(null, { action: 'delete_trip', ...body }),
+  restoreTrip: (body) => call(null, { action: 'restore_trip', ...body }),
 };
 
 export const api = SUPA ? supaApi : sheetApi;
