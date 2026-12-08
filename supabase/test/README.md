@@ -72,3 +72,7 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node supabase/
 ## 여행 삭제 화면 (`tests/trip-delete.js`, 12.07)
 
 가짜 시트로 개설자 삭제 → 확인 창 → 시작 화면 + 되돌리기, 친구에겐 버튼 없음, 지운 뒤 친구 화면('여행이 삭제됐어요')을 확인해요. `node tests/trip-delete.js [캡처 폴더]`
+
+## 여행 삭제 실제 Supabase (`trip-delete-live.js`, 12.07)
+
+친구는 못 지움 · 개설자 삭제 → 친구는 '여행이 삭제됐어요' · 개설자 목록에서 빠짐 · 되살리기. 끝나면 시험 계정·여행을 지워요. `patch-7-trip-delete.sql` 실행 뒤에 돌려요.
