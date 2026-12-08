@@ -5,7 +5,8 @@ let current = null;
 let timer = null;
 let lockUntil = 0; // 중요한 알림(앱이 새 버전으로 바뀜)이 떠 있는 동안은 다른 알림으로 덮지 않아요
 const listeners = new Set();
-const emit = () => listeners.forEach((fn) => fn());
+let version = 0; // 알림이 바뀔 때마다 +1
+const emit = () => { version++; listeners.forEach((fn) => fn()); };
 
 /** toast('링크를 복사했어요') 또는 toast('삭제했어요', { action: '되돌리기', onAction }) */
 export function toast(text, opts = {}) {
@@ -22,9 +23,12 @@ export function toast(text, opts = {}) {
 
 export function ToastHost() {
   const [, force] = useState(0);
+  const seen = version;
   useEffect(() => {
     const fn = () => force((n) => n + 1);
     listeners.add(fn);
+    // 화면이 바뀌는 순간(그렸지만 아직 듣기 전)에 온 알림도 놓치지 않게 (12.08: 여행 삭제 실패 알림이 안 보였음)
+    if (version !== seen) fn();
     return () => listeners.delete(fn);
   }, []);
   if (!current) return null;

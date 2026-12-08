@@ -2,7 +2,7 @@
 import { html, useState } from '../vendor/preact-htm.js';
 import { Button, CheckRow, Icon, Modal, Sheet, TextField, FormError, FieldLabel } from '../ui/components.js';
 import { closeOverlay, closeAllOverlays, openOverlay } from '../overlay.js';
-import { getState, saveRow, uploadPhoto, refresh, getMe, myName, deleteTrip, restoreTrip, forgetTrip, meOf } from '../store.js';
+import { getState, saveRow, uploadPhoto, refresh, getMe, myName, deleteTrip, restoreTrip, meOf } from '../store.js';
 import { go, replace } from '../router.js';
 import { tripDays } from '../date.js';
 import { isPersonal } from '../checklist.js';
@@ -140,31 +140,27 @@ export function DeleteTripModal({ code, title: rawTitle, members }) {
   const friends = (d ? d.members : members || []).filter((m) => !m.deleted && m.id !== me).length;
   const myNameHere = ((d ? d.members : members || []).find((m) => m.id === me) || {}).name || '';
   const [ok, setOk] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const run = async () => {
-    setBusy(true);
+  // 화면은 바로 바꾸고 서버는 뒤에서 (12.08 속도 개선). 서버가 실패하면 목록을 되돌리고 알려요
+  const run = () => {
     const by = myNameHere || myName();
-    try {
-      await deleteTrip(code, by);
-    } catch (e) {
-      setBusy(false);
-      toast((e.message || '삭제하지 못했어요') + ' 다시 시도해 주세요.');
-      return;
-    }
     closeAllOverlays(() => {
-      forgetTrip(code);
+      deleteTrip(code, by).catch(() => toast('여행을 삭제하지 못했어요. 다시 시도해 주세요'));
       if (getState().codes.length) { if (location.hash !== '#/trips') replace('/trips'); } else replace('/home');
       toast(`'${title}' 여행을 삭제했어요`, {
         action: '되돌리기',
         duration: 8000,
-        onAction: () => restoreTrip(code, by)
-          .then(() => { replace('/home'); toast('여행을 되살렸어요'); })
-          .catch(() => toast('되살리지 못했어요. 다시 시도해 주세요')),
+        onAction: () => {
+          const { reopened, done } = restoreTrip(code, by);
+          if (reopened) replace('/home');
+          else if (location.hash !== '#/trips') replace('/trips');
+          toast('여행을 되살렸어요');
+          done.catch(() => toast('되살리지 못했어요. 잠시 뒤 다시 시도해 주세요'));
+        },
       });
     });
   };
   return html`<${Modal} title="여행 삭제" footer=${html`<div class="sheet-actions">
-      <${Button} variant="delete" disabled=${!ok || busy} onClick=${run}>${busy ? '삭제하는 중…' : '여행 삭제'}<//>
+      <${Button} variant="delete" disabled=${!ok} onClick=${run}>여행 삭제<//>
       <button class="link-center" onClick=${() => closeOverlay()}>취소</button>
     </div>`}>
     <h2 class="del-title">이 여행을 삭제할까요?</h2>

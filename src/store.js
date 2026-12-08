@@ -202,10 +202,56 @@ export async function joinAsNew(member) {
   loadTripList();
 }
 
-/** 여행 삭제 (03-4, 개설자만). 서버에서 지운 뒤, 이 폰에서 잊는 건 부르는 쪽이 forgetTrip으로 (열린 팝업을 먼저 닫게) */
-export async function deleteTrip(code = state.current, by = myName()) {
-  await api.deleteTrip({ code, memberId: meOf(code), by });
-  return code;
+// 여행 삭제는 화면을 먼저 바꾸고 서버는 뒤에서 (12.08: 시트는 요청마다 3~6초라 되돌리기가 18초 걸렸음)
+const tripUndo = {}; // 코드 → { 삭제 요청, 지우기 전 모습 }
+
+/**
+ * 여행 삭제 (02 ⋮ · 03-4, 개설자만). 이 폰 목록에서 바로 빼고 서버 삭제는 뒤에서 해요.
+ * 돌려주는 값: 서버 삭제 약속 — 실패하면 목록을 원래대로 돌려 놓고 실패로 끝나요 (부르는 쪽이 알림)
+ */
+export function deleteTrip(code = state.current, by = myName()) {
+  const before = { wasCurrent: state.current === code, entry: state.tripList.find((t) => t.code === code), index: state.codes.indexOf(code) };
+  const req = api.deleteTrip({ code, memberId: meOf(code), by });
+  tripUndo[code] = { req, before };
+  forgetTrip(code, { keepCache: true }); // 되돌리기 때 바로 다시 보이게 마지막 내용은 남겨요
+  return req.catch((e) => {
+    if (tripUndo[code] && tripUndo[code].req === req) putTripBack(code);
+    delete tripUndo[code];
+    throw e;
+  });
+}
+
+/** 지운 여행을 이 폰 목록·화면에 바로 다시 넣어요 (지울 때 열려 있었으면 그 여행을 다시 열어요) */
+function putTripBack(code) {
+  const u = tripUndo[code];
+  if (!u || state.codes.includes(code)) return u ? u.before.wasCurrent : false;
+  const codes = [...state.codes];
+  codes.splice(Math.max(0, Math.min(u.before.index, codes.length)), 0, code);
+  const tripList = u.before.entry ? [...state.tripList, u.before.entry] : state.tripList;
+  store.set(KEY.codes, codes);
+  store.set(KEY.tripList, tripList);
+  set({ codes, tripList });
+  if (u.before.wasCurrent) selectTrip(code);
+  return u.before.wasCurrent;
+}
+
+/**
+ * 삭제 직후 '되돌리기' — 화면은 바로 되돌리고, 서버는 삭제 요청이 끝난 뒤 되살려요.
+ * 돌려주는 값: { reopened: 지울 때 열려 있던 여행이라 다시 열었나, done: 서버 되살리기 약속 }
+ */
+export function restoreTrip(code, by) {
+  const u = tripUndo[code];
+  const reopened = putTripBack(code);
+  const done = (async () => {
+    if (u) {
+      try { await u.req; } catch (e) { return; } // 삭제가 실패했으면 되살릴 것도 없어요
+    }
+    await api.restoreTrip({ code, memberId: meOf(code), by });
+    delete tripUndo[code];
+    if (state.current === code) refresh();
+    loadTripList();
+  })();
+  return { reopened, done };
 }
 
 /** 그 여행에서 이 폰이 고른 내 자리 id (02 목록의 ⋮ 메뉴용) */
@@ -213,21 +259,13 @@ export function meOf(code) {
   return code === state.current && state.me ? state.me : store.get(KEY.me(code), null);
 }
 
-/** 삭제 직후 '되돌리기' — 다시 살리고 그 여행을 열어요 */
-export async function restoreTrip(code, by) {
-  await api.restoreTrip({ code, memberId: store.get(KEY.me(code), null), by });
-  selectTrip(code);
-  await refresh();
-  loadTripList();
-}
-
 /** 이 폰의 여행 목록에서 빼요 (지운 여행). 주소의 ?t= 도 지워서 다시 열어도 안 돌아오게 */
-export function forgetTrip(code) {
+export function forgetTrip(code, { keepCache = false } = {}) {
   const codes = state.codes.filter((c) => c !== code);
   const tripList = state.tripList.filter((t) => t.code !== code);
   store.set(KEY.codes, codes);
   store.set(KEY.tripList, tripList);
-  try { localStorage.removeItem(KEY.cache(code)); } catch (e) { /* 무시 */ }
+  if (!keepCache) try { localStorage.removeItem(KEY.cache(code)); } catch (e) { /* 무시 */ }
   const isCurrent = state.current === code;
   if (isCurrent) {
     try { localStorage.removeItem(KEY.current); } catch (e) { /* 무시 */ }
