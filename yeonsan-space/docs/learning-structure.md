@@ -3,6 +3,7 @@
 > 상태: 초안 (2026-12-13). 3단계-1. 회색 시제품에 그대로 넣을 최소 규칙.
 > 숫자는 모두 **임시값**이다. 아이 테스트(3단계-3) 뒤 고친다.
 > 근거 자료: `game-design.md` v0.4 (대상·입력·범위), `reference/letsyeonsan-rules.md`
+> 화면 흐름(화이트보드): https://claude.ai/artifact/8dkaTBw2gv3wfGfVdaPbso
 
 ## 0. 한눈에
 | 항목 | 정한 내용 (임시) |
