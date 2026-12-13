@@ -359,6 +359,23 @@ function makeProblems() {
   }
   return out;
 }
+// 보통 단계(5~7살): 10 이하 덧셈·뺄셈. 구구단은 6~7살 '어려움' 단계에서만
+function makeBasicProblems() {
+  const out = [], seen = new Set();
+  while (out.length < 10) {
+    const plus = Math.random() < 0.6;
+    let a, b, c;
+    if (plus) { a = 1 + rnd(8); b = 1 + rnd(9 - a); c = a + b; } else { a = 2 + rnd(9); b = 1 + rnd(a - 1); c = a - b; }
+    const type = plus && Math.random() < 0.3 ? 1 : 0, op = plus ? "+" : "-", key = a + op + b + type;
+    if (seen.has(key)) continue; seen.add(key);
+    const ans = type === 1 ? b : c;
+    const hint = !plus ? `${a}개에서 ${b}개를 빼면 몇 개 남을까?` : type === 1 ? `${a}에서 몇 개 더 세면 ${josa(c, "이", "가")} 될까?` : `${a}개와 ${b}개를 함께 세어 봐!`;
+    const picks = new Set();
+    for (const v of [ans + 1, ans - 1, ans + 2, ans - 2, ans + 3].sort(() => Math.random() - 0.5)) if (v >= 0 && v !== ans && picks.size < 3) picks.add(v);
+    out.push({ a, b, c, op, type, ans, hint, choices: [ans, ...picks].sort(() => Math.random() - 0.5) });
+  }
+  return out;
+}
 // 객관식 보기: 흔한 실수(이웃한 단, ±1, ±2)로 만들고 0 이하는 빼기
 function makeChoices(a, b, c, type, ans) {
   const pool = type === 0 ? [c + a, c - a, c + b, c - b, c + 1, c - 1, c + 10, c - 10] : [ans + 1, ans - 1, ans + 2, ans - 2, ans + 3];
@@ -408,7 +425,7 @@ class Game {
     this.restart();
   }
   restart() {
-    this.probs = makeProblems(); this.i = 0; this.input = ""; this.tries = 0; this.first = 0; this.marks = [];
+    this.probs = this.style.basic ? makeBasicProblems() : makeProblems(); this.i = 0; this.input = ""; this.tries = 0; this.first = 0; this.marks = [];
     this.phase = "play"; this.pt = 0; this.t = 0; this.prog = 0; this.hint = false; this.msg = ""; this.shake = 0; this.enter = 1; this.pressed = null;
     this.combo = 0; this.flash = 0; this.quake = 0; this.rings = []; this.floats = []; this.wrong = new Set(); this.picked = -1;
   }
@@ -501,7 +518,7 @@ class Game {
     const p = this.p, blank = p.type === 0 ? 2 : p.type === 1 ? 1 : 0;
     const vals = [p.a, p.b, p.c], toks = [];
     const slot = (idx) => idx === blank ? { box: true } : { t: String(vals[idx]) };
-    toks.push(slot(0), { t: "×" }, slot(1), { t: "=" }, slot(2));
+    toks.push(slot(0), { t: p.op || "×" }, slot(1), { t: "=" }, slot(2));
     const gap = 3 * s, boxW = 14 * s + 6, boxH = FONT_H * s + 6;
     let total = 0; for (const t of toks) total += (t.box ? boxW : P.tw(t.t, s)) + gap; total -= gap;
     let x = Math.round(cx - total / 2);
@@ -694,7 +711,7 @@ const B = {
   },
   drawHud(g, P, L) {
     const p = this.pal, s = L.scene;
-    P.text("곱셈 항로 7", s.x + 6, s.y + 5, p.text);
+    P.text(this.hudLabel || "곱셈 항로 7", s.x + 6, s.y + 5, p.text);
     drawPips(g, P, s.x + s.w - 58, s.y + 8, 52, { full: p.cyan, half: "#2a8aa0", cur: p.yellow, empty: "#2e2066" });
   },
   drawProblem(g, P, r) {
@@ -811,7 +828,7 @@ const C = {
 /* ───────── 페이지 연결 ───────── */
 const D = {
   id: "D", name: "B+A 조합", tagline: "B의 운석 부수기 장면 + A의 문제 모니터 + 큰 객관식 버튼 4개. 연속으로 맞힐수록 폭발이 커져요",
-  eqOnRock: false, reticle: true, big: true, choice: true, idleText: "정답을 골라 발사!",
+  eqOnRock: false, reticle: true, big: true, choice: true, basic: true, hudLabel: "덧셈 뺄셈 1", idleText: "정답을 골라 발사!",
   okKey: { fill: "#d63f86", hi: "#ff7ab5", lo: "#7d1d4b", label: "발사", blink: ["#ffe14d", "#7d1d4b"] },
   pal: { bg: "#120a2e", star: "#ffffff", cyan: "#3ee8ff", pink: "#ff4fa3", yellow: "#ffe14d", text: "#f4ecff",
     panel: "#3a3466", hi: "#5d5596", lo: "#221d40", dark: "#120d26", crt: "#0b1030", crt2: "#0e1438", crtText: "#3ee8ff", amber: "#ffe14d",
