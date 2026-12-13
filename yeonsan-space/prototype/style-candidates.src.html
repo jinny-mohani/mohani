@@ -103,7 +103,7 @@ footer { color: var(--dim); font-size: 12px; border-top: 1px solid var(--rail); 
     <canvas id="sky" aria-hidden="true"></canvas>
     <span class="eyebrow">연산게임 v3 · 픽셀 리뉴얼 · 2단계 스타일 정하기</span>
     <h1>연산 우주여행<br>스타일 시안</h1>
-    <p class="lead">첫 검토에서 고른 방향을 합친 <strong>D안(B의 운석 장면 + A의 모니터와 키패드)</strong>을 맨 앞에 두었어요. 비교용으로 처음 후보 A, B, C도 남겨 뒀습니다. 휴대폰과 태블릿 화면 모두 실제로 풀 수 있습니다. 화면의 키패드를 누르거나, 키보드 숫자와 <kbd>Enter</kbd> <kbd>Backspace</kbd>로 풀어 보세요.</p>
+    <p class="lead">첫 검토에서 고른 방향을 합친 <strong>D안(B의 운석 장면 + A의 모니터 + 큰 객관식 버튼)</strong>을 맨 앞에 두었어요. 비교용으로 처음 후보 A, B, C(키패드 방식)도 남겨 뒀습니다. 휴대폰과 태블릿 화면 모두 실제로 풀 수 있어요. D안은 화면의 보기 버튼을 누르거나 키보드 <kbd>1</kbd>~<kbd>4</kbd>로, A·B·C는 키패드나 키보드 숫자와 <kbd>Enter</kbd>로 풀어 보세요.</p>
   </header>
 
   <section aria-labelledby="cand-h">
@@ -116,7 +116,7 @@ footer { color: var(--dim); font-size: 12px; border-top: 1px solid var(--rail); 
       </div>
       <div class="device">
         <div class="bezel tablet"><canvas class="game" id="cv-tablet" tabindex="0" aria-label="태블릿 가로 화면 게임"></canvas></div>
-        <p class="cap"><span class="px">태블릿 가로</span>320×240 픽셀. 왼쪽은 장면, 오른쪽은 문제와 키패드</p>
+        <p class="cap"><span class="px">태블릿 가로</span>320×240 픽셀. 왼쪽은 장면, 오른쪽은 문제와 보기 버튼(D안)</p>
       </div>
     </div>
     <div class="notes" id="notes"></div>
@@ -355,16 +355,37 @@ function makeProblems() {
     if (type === 0) { ans = c; hint = `${josa(a, "을", "를")} ${b}번 더하면 얼마일까?`; }
     else if (type === 1) { ans = b; hint = `${a}씩 몇 번 뛰어 세면 ${josa(c, "이", "가")} 될까?`; }
     else { ans = a; hint = `${b}단 구구단에서 ${josa(c, "을", "를")} 찾아 봐!`; }
-    out.push({ a, b, c, type, ans, hint });
+    out.push({ a, b, c, type, ans, hint, choices: makeChoices(a, b, c, type, ans) });
   }
   return out;
+}
+// 객관식 보기: 흔한 실수(이웃한 단, ±1, ±2)로 만들고 0 이하는 빼기
+function makeChoices(a, b, c, type, ans) {
+  const pool = type === 0 ? [c + a, c - a, c + b, c - b, c + 1, c - 1, c + 10, c - 10] : [ans + 1, ans - 1, ans + 2, ans - 2, ans + 3];
+  const picks = new Set();
+  const cand = pool.filter(v => v > 0 && v !== ans && v < 100).sort(() => Math.random() - 0.5);
+  for (const v of cand) { if (picks.size >= 3) break; picks.add(v); }
+  let d = 1; while (picks.size < 3) { if (ans + d !== ans) picks.add(ans + d); d++; }
+  return [ans, ...picks].sort(() => Math.random() - 0.5);
 }
 const OK_WORDS = ["정답!", "멋져요!", "완벽해!", "잘했어!"];
 
 /* ───────── 게임 한 판 ───────── */
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"];
-function layout(W, H) {
+function layout(W, H, choice) {
   const P = 6;
+  if (choice) { // 객관식: 큰 버튼 2×2
+    if (H >= W) {
+      const g = 6, bh = 34, bw = Math.floor((W - 2 * P - g) / 2), kpW = bw * 2 + g, kpH = bh * 2 + g;
+      const kp = { x: Math.floor((W - kpW) / 2), y: H - P - kpH, w: kpW, h: kpH, kw: bw, kh: bh, g, cols: 2 };
+      const prob = { x: P, y: kp.y - 6 - 70, w: W - 2 * P, h: 70 };
+      return { portrait: true, kp, prob, scene: { x: 0, y: 0, w: W, h: prob.y - 6 }, P, choice: true };
+    }
+    const sw = Math.floor(W * 0.55), x0 = sw + P, rw = W - sw - 2 * P;
+    const g = 5, bh = 40, bw = Math.floor((rw - g) / 2), kpW = bw * 2 + g, kpH = bh * 2 + g;
+    const kp = { x: x0 + Math.floor((rw - kpW) / 2), y: H - P - kpH, w: kpW, h: kpH, kw: bw, kh: bh, g, cols: 2 };
+    return { portrait: false, kp, prob: { x: x0, y: P, w: rw, h: kp.y - 2 * P }, scene: { x: 0, y: 0, w: sw, h: H }, P, choice: true };
+  }
   if (H >= W) {
     const g = 4, kh = 24, kw = Math.floor((W - 2 * P - 2 * g) / 3), kpW = kw * 3 + g * 2, kpH = kh * 4 + g * 3;
     const kp = { x: Math.floor((W - kpW) / 2), y: H - P - kpH, w: kpW, h: kpH, kw, kh, g };
@@ -381,7 +402,7 @@ class Game {
   constructor(canvas, style, W, H) {
     this.cv = canvas; this.W = W; this.H = H; canvas.width = W; canvas.height = H;
     this.ctx = canvas.getContext("2d"); this.ctx.imageSmoothingEnabled = false; this.P = pix(this.ctx);
-    this.style = style; this.L = layout(W, H); this.hits = []; this.parts = [];
+    this.style = style; this.L = layout(W, H, !!style.choice); this.hits = []; this.parts = [];
     const R = seeded(W * 7 + H);
     this.stars = Array.from({ length: Math.floor(W * H / 260) }, () => ({ x: R(), y: R(), z: 0.3 + R() * 0.7, a: R() * Math.PI * 2, tw: R() * 6 }));
     this.restart();
@@ -389,13 +410,19 @@ class Game {
   restart() {
     this.probs = makeProblems(); this.i = 0; this.input = ""; this.tries = 0; this.first = 0; this.marks = [];
     this.phase = "play"; this.pt = 0; this.t = 0; this.prog = 0; this.hint = false; this.msg = ""; this.shake = 0; this.enter = 1; this.pressed = null;
-    this.combo = 0; this.flash = 0; this.quake = 0; this.rings = []; this.floats = [];
+    this.combo = 0; this.flash = 0; this.quake = 0; this.rings = []; this.floats = []; this.wrong = new Set(); this.picked = -1;
   }
   get p() { return this.probs[Math.min(this.i, 9)]; }
   key(k) {
     if (this.phase === "result") { if (k === "ok") this.restart(); return; }
     if (this.phase !== "play") return;
     this.pressed = { k, t: 0.12 };
+    if (k[0] === "c") { // 객관식 보기 고르기
+      const n = Number(k.slice(1)); if (this.wrong.has(n)) return;
+      this.input = String(this.p.choices[n]); this.picked = n;
+      if (Number(this.input) !== this.p.ans) this.wrong.add(n);
+      this.submit(); return;
+    }
     if (k === "del") this.input = this.input.slice(0, -1);
     else if (k === "ok") this.submit();
     else if (this.input.length < 3) this.input = (this.input === "0" ? "" : this.input) + k;
@@ -415,7 +442,7 @@ class Game {
     }
   }
   next() {
-    this.i++; this.input = ""; this.tries = 0; this.hint = false; this.msg = ""; this.enter = 0;
+    this.i++; this.input = ""; this.tries = 0; this.hint = false; this.msg = ""; this.enter = 0; this.wrong = new Set(); this.picked = -1;
     if (this.i >= 10) { this.phase = "result"; this.pt = 0; } else this.phase = "play";
   }
   update(dt) {
@@ -452,6 +479,16 @@ class Game {
   }
   drawKeypad(P, kp) {
     const S = this.style;
+    if (this.L.choice) {
+      this.p.choices.forEach((v, n) => {
+        const x = kp.x + (n % 2) * (kp.kw + kp.g), y = kp.y + Math.floor(n / 2) * (kp.kh + kp.g), k = "c" + n;
+        const down = this.pressed && this.pressed.k === k;
+        const state = this.wrong.has(n) ? "wrong" : (this.phase === "ok" && n === this.picked) || (this.phase === "reveal" && v === this.p.ans) ? "right" : "idle";
+        S.drawChoice(this, P, v, x, y, kp.kw, kp.kh, down, state);
+        this.hits.push({ x, y, w: kp.kw, h: kp.kh, k });
+      });
+      return;
+    }
     KEYS.forEach((k, n) => {
       const x = kp.x + (n % 3) * (kp.kw + kp.g), y = kp.y + Math.floor(n / 3) * (kp.kh + kp.g);
       const down = this.pressed && this.pressed.k === k;
@@ -773,14 +810,14 @@ const C = {
 
 /* ───────── 페이지 연결 ───────── */
 const D = {
-  id: "D", name: "B+A 조합", tagline: "B의 운석 부수기 장면 + A의 문제 모니터와 금속 키패드. 연속으로 맞힐수록 폭발이 커져요",
-  eqOnRock: false, reticle: true, big: true, idleText: "정답을 입력하고 발사!",
+  id: "D", name: "B+A 조합", tagline: "B의 운석 부수기 장면 + A의 문제 모니터 + 큰 객관식 버튼 4개. 연속으로 맞힐수록 폭발이 커져요",
+  eqOnRock: false, reticle: true, big: true, choice: true, idleText: "정답을 골라 발사!",
   okKey: { fill: "#d63f86", hi: "#ff7ab5", lo: "#7d1d4b", label: "발사", blink: ["#ffe14d", "#7d1d4b"] },
   pal: { bg: "#120a2e", star: "#ffffff", cyan: "#3ee8ff", pink: "#ff4fa3", yellow: "#ffe14d", text: "#f4ecff",
     panel: "#3a3466", hi: "#5d5596", lo: "#221d40", dark: "#120d26", crt: "#0b1030", crt2: "#0e1438", crtText: "#3ee8ff", amber: "#ffe14d",
     key: "#4a4380", keyHi: "#7a71b8", keyLo: "#2a2552", keyText: "#f1edff", del: "#2f2a58", delHi: "#4a4380", dim: "#8f7ec7" },
   notes: {
-    good: ["정답마다 레이저, 폭발, 화면 번쩍임과 흔들림이 한꺼번에 나와 '맞혔다!'는 느낌이 가장 커요", "연속으로 맞히면 폭발이 점점 커지고 '3연속!'이 떠요", "식을 운석이 아니라 모니터에 넣어 B의 약점(긴 문제가 안 들어감)을 해결했어요", "문제 보는 곳, 누르는 곳, 장면이 나뉘어 눈과 손이 갈 곳이 분명해요"],
+    good: ["정답마다 레이저, 폭발, 화면 번쩍임과 흔들림이 한꺼번에 나와 '맞혔다!'는 느낌이 가장 커요", "연속으로 맞히면 폭발이 점점 커지고 '3연속!'이 떠요", "식을 운석이 아니라 모니터에 넣어 B의 약점(긴 문제가 안 들어감)을 해결했어요", "키패드 대신 큰 객관식 버튼 4개라 장면이 넓어지고, 손 조작이 서툰 아이도 누르기 쉬워요. 틀린 보기는 X로 막혀요"],
     warn: ["효과가 크면 수십 번 반복할 때 시끄럽게 느껴질 수 있어요. 소리 크기와 진동은 설정에서 끌 수 있게 해야 해요", "화면 번쩍임은 빛에 민감한 아이를 위해 약하게 하거나 끌 수 있어야 해요"]
   },
   drawBg(g, P) { const p = this.pal; P.rect(0, 0, g.W, g.H, p.panel); for (let y = 0; y < g.H; y += 2) P.rect(0, y, g.W, 1, (y >> 1) % 3 ? p.panel : "#3f3970"); },
@@ -788,6 +825,14 @@ const D = {
   drawHud(g, P, L) { B.drawHud.call(this, g, P, L); },
   drawProblem(g, P, r) { A.drawProblem.call(this, g, P, r); },
   drawKey(g, P, k, x, y, w, h, down) { A.drawKey.call(this, g, P, k, x, y, w, h, down); },
+  drawChoice(g, P, v, x, y, w, h, down, state) {
+    const p = this.pal;
+    const fill = state === "right" ? "#2fa86a" : state === "wrong" ? "#2a2552" : p.key, hi = state === "right" ? "#6ee7a0" : state === "wrong" ? "#3a3466" : p.keyHi, lo = state === "right" ? "#17613b" : p.keyLo;
+    if (down) P.bevel(x, y + 1, w, h - 1, lo, lo, hi, p.dark); else { P.rect(x, y + h - 1, w, 1, p.dark); P.bevel(x, y, w, h - 1, fill, hi, lo, p.dark); }
+    const col = state === "wrong" ? "#5d5596" : "#ffffff";
+    P.text(String(v), x + w / 2, y + Math.floor((h - FONT_H * 2) / 2) + (down ? 1 : 0), col, { align: "center", scale: 2 });
+    if (state === "wrong") { P.line(x + 6, y + 6, x + w - 7, y + h - 7, "#ff5d7a", 2); P.line(x + w - 7, y + 6, x + 6, y + h - 7, "#ff5d7a", 2); }
+  },
   result: {
     veil: "#05020f", title: "#3ee8ff", text: "#f4ecff", accent: "#ffe14d", star: "#ffe14d", starLine: "#ff4fa3", starOff: "#2a2552", btnText: "#ffffff",
     panel(P, x, y, w, h) { P.bevel(x, y, w, h, "#3a3466", "#5d5596", "#221d40", "#120d26"); P.rect(x + 4, y + 4, w - 8, h - 8, "#0b1030"); },
@@ -841,7 +886,8 @@ function hook(cv, idx) {
 hook(phoneCv, 0); hook(tabCv, 1);
 window.addEventListener("keydown", (e) => {
   if (!active || e.target.closest && e.target.closest(".tab")) return;
-  if (/^[0-9]$/.test(e.key)) active.key(e.key);
+  if (active.L.choice) { if (/^[1-4]$/.test(e.key)) active.key("c" + (Number(e.key) - 1)); }
+  else if (/^[0-9]$/.test(e.key)) active.key(e.key);
   else if (e.key === "Backspace") { active.key("del"); e.preventDefault(); }
   else if (e.key === "Enter") active.key("ok");
 });
