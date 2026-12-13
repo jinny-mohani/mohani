@@ -1,0 +1,380 @@
+<title>우주 오리 픽셀 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* Galmuri © 2019–2025 Lee Minseo (quiple@quiple.dev), SIL Open Font License 1.1 — 시안용 부분 글꼴 */
+@font-face { font-family: "PixelKR"; font-weight: 400; src: url(data:font/woff2;base64,/*FONT_R*/) format("woff2"); }
+@font-face { font-family: "PixelKR"; font-weight: 700; src: url(data:font/woff2;base64,/*FONT_B*/) format("woff2"); }
+
+/* 레이아웃: 머리말 → 배경 전환 → 성장 3단계 × 포즈 6종 → 돌봄(쓰다듬기·놀람·똥 치우기) → 실제 게임 크기 → 확인할 것 */
+:root {
+  --void: #0e0c26; --deck: #17153a; --rail: #2b2860; --ink: #f1efff; --dim: #a9a6d8; --sun: #ffd84a; --leaf: #7fd35a;
+  --sky1: #9fd6f7; --sky2: #d8f0ff; --space1: #120a2e; --space2: #1d1147;
+  --pixel: "PixelKR", "IBM Plex Sans KR", ui-monospace, monospace;
+  --body: "IBM Plex Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: dark;
+}
+html { background: var(--void); }
+body {
+  background: var(--void); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3, .px { font-family: var(--pixel); font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.15; margin: 0; }
+h2 { font-size: 22px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 0; }
+.eyebrow { font-family: var(--pixel); font-size: 12px; color: var(--sun); letter-spacing: .08em; }
+.lead { color: var(--dim); max-width: 64ch; font-size: 16px; }
+header { padding-top: 40px; display: flex; flex-direction: column; gap: 12px; }
+.sub { color: var(--dim); margin-bottom: 14px; max-width: 70ch; }
+.toggle { display: inline-flex; border: 2px solid var(--rail); }
+.toggle button { font-family: var(--pixel); font-size: 13px; background: var(--deck); color: var(--dim); border: 0; padding: 8px 14px; cursor: pointer; }
+.toggle button[aria-pressed="true"] { background: var(--sun); color: #2a1d06; }
+.toggle button:focus-visible, canvas:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.rows { display: flex; flex-direction: column; gap: 14px; }
+.row { background: var(--deck); border: 1px solid var(--rail); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.row-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.row-head .px { color: var(--sun); font-size: 13px; }
+.row-head .note { color: var(--dim); font-size: 13px; }
+.cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.card canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 100%; border: 1px solid var(--rail); }
+.card span { font-family: var(--pixel); font-size: 12px; color: var(--dim); font-weight: 400; text-align: center; max-width: 150px; }
+.card .act { color: var(--sun); }
+.scene-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
+.scene-wrap canvas { image-rendering: pixelated; image-rendering: crisp-edges; border: 2px solid var(--rail); max-width: 100%; display: block; }
+.scene-wrap ul { margin: 0; padding-left: 18px; color: var(--dim); }
+.scene-wrap li + li { margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td, th { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rail); vertical-align: top; }
+th { font-family: var(--pixel); font-weight: 400; color: var(--dim); font-size: 12px; }
+.tbl { overflow-x: auto; }
+.ask { display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.ask li { background: var(--deck); border-left: 4px solid var(--sun); padding: 12px 16px; }
+footer { color: var(--dim); font-size: 12px; border-top: 1px solid var(--rail); padding-top: 16px; }
+@media (max-width: 760px) { .scene-wrap { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .card canvas { animation: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">연산 우주여행 · 캐릭터 · 게임용 픽셀 그림</span>
+    <h1>우주 오리 픽셀 시안</h1>
+    <p class="lead">렛츠 연산 오리를 48 × 48 픽셀로 그렸어요. 색은 정확한 색 코드로 고정하고, 모든 그림에 같은 외곽선을 넣었어요. 세 단계 모두 몸 모양이 같아서 꾸미기 아이템 하나가 모든 단계에 맞아요. 화면에서는 3배로 키워서 보여 줍니다.</p>
+    <div class="toggle" role="group" aria-label="배경">
+      <button type="button" id="bg-sky" aria-pressed="true">하늘 배경 (1부)</button>
+      <button type="button" id="bg-space" aria-pressed="false">우주 배경 (2부)</button>
+    </div>
+  </header>
+
+  <section aria-labelledby="pose-h">
+    <h2 id="pose-h">성장 3단계 × 상황별 포즈</h2>
+    <p class="sub">깃털 두 개는 세 단계 모두 같고, 새싹은 단계마다 자라요. 새싹은 가만히 있을 때 살랑살랑, 정답이면 통통, 오답이면 축 처지고, 날 때는 바람에 뒤로 누워요.</p>
+    <div class="rows" id="stages"></div>
+  </section>
+
+  <section aria-labelledby="care-h">
+    <h2 id="care-h">돌봄: 쓰다듬기와 똥 치우기</h2>
+    <p class="sub">직접 해 보세요. 첫 번째 그림은 오리 위를 문지르면 하트가 나오고, 세 번째 그림은 똥을 눌러 문지르면 깨끗해져요.</p>
+    <div class="row"><div class="cards" id="care"></div></div>
+  </section>
+
+  <section aria-labelledby="real-h">
+    <h2 id="real-h">실제 게임 크기</h2>
+    <p class="sub">휴대폰 화면(가로 180 픽셀)을 2배로 키운 크기예요. 게임에서는 이 정도로 보여요.</p>
+    <div class="scene-wrap">
+      <canvas id="real" width="180" height="150" aria-label="하늘에서 세 단계 오리가 서 있고 다 자란 오리가 날갯짓하는 장면"></canvas>
+      <ul>
+        <li>48 픽셀 오리는 휴대폰 화면 폭의 약 4분의 1이에요. 메인, 결과, 꾸미기 화면에 맞는 크기예요.</li>
+        <li>비행 중에는 오리가 장면 위쪽을 많이 가리지 않게 32 픽셀 정도로 줄인 버전을 따로 만들면 좋아요.</li>
+        <li>하얀 오리도 진한 외곽선 덕분에 밝은 하늘에서 묻히지 않아요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="ask-h">
+    <h2 id="ask-h">확인해 주세요</h2>
+    <ol class="ask">
+      <li><strong>몸 비율:</strong> 머리와 몸이 이어진 둥근 모양, 짧은 날개와 발이 원작 느낌과 맞나요?</li>
+      <li><strong>깃털과 새싹:</strong> 깃털 두 개의 크기, 새싹 잎의 크기와 흔들림이 괜찮나요?</li>
+      <li><strong>표정:</strong> 오답(눈물 한 방울)이 너무 슬프거나 약하지 않나요? 크게 우는 표정은 하트를 모두 잃었을 때만 써요.</li>
+      <li><strong>꼬마 오리 색:</strong> 머리부터 하얘지는 정도가 성장 중간으로 보이나요?</li>
+    </ol>
+  </section>
+
+  <footer>시안용 그림입니다. 생김새 기준: 성장 3단계 시안(점 눈) + 눈 하이라이트 1픽셀, 포즈 기준: 상황별 포즈 시안. 픽셀 글꼴: 갈무리(Galmuri) © Lee Minseo, SIL Open Font License 1.1.</footer>
+</div>
+
+<script>
+"use strict";
+const N = 48, S = 3, BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+const BODY = new Set(["b", "s", "h", "m"]);
+
+/* 색: 단계마다 몸 색만 바뀌고 나머지는 같다 */
+const COMMON = { o: "#3b2a3f", k: "#f59a2e", K: "#c8641a", r: "#e0475f", f: "#f28c28", F: "#c8641a", e: "#1e1a2e", H: "#ffffff", p: "#ffb3be", l: "#7fd35a", L: "#4f9e34", g: "#5fae3d", t: "#7fd3ff", T: "#c9efff" };
+const STAGES = [
+  { id: 1, name: "새끼 오리", note: "노란색, 새싹 없음", b: "#ffd84a", h: "#ffeb94", s: "#efb52a", m: "#fff0b4", w: "#f6c53a" },
+  { id: 2, name: "꼬마 오리", note: "머리부터 하얘짐, 새싹 한 잎", b: "#fff6dc", b2: "#ffe7a0", h: "#ffffff", s: "#ecd08a", m: "#fffaf0", w: "#f5df9c" },
+  { id: 3, name: "다 자란 오리", note: "흰색, 새싹 두 잎 (렛츠 연산 오리)", b: "#ffffff", h: "#ffffff", s: "#d7dbea", m: "#f4f5fb", w: "#e6e8f2" }
+];
+const POSES = [
+  ["idle", "기본", "문제를 기다릴 때"], ["happy", "정답", "맞혔을 때"], ["sad", "오답", "첫 오답, 힌트"],
+  ["cry", "크게 울기", "하트를 모두 잃었을 때만"], ["fly", "날갯짓", "1부 하늘에서 오를 때"], ["helmet", "우주 헬멧", "2부 우주"]
+];
+
+const grid = () => Array.from({ length: N }, () => Array(N).fill(null));
+const put = (g, x, y, k) => { if (y >= 0 && y < N && x >= 0 && x < N) g[y][x] = k; };
+function ell(g, cx, cy, rx, ry, k, ang = 0, onlyEmpty = false) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x + .5 - cx, dy = y + .5 - cy, u = dx * c + dy * s, v = -dx * s + dy * c;
+    if ((u / rx) ** 2 + (v / ry) ** 2 <= 1 && (!onlyEmpty || !g[y][x])) g[y][x] = k;
+  }
+}
+const rect = (g, x, y, w, h, k) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) put(g, i, j, k); };
+const isB = (g, x, y) => g[y] && BODY.has(g[y][x]);
+
+/* 오리 한 장 */
+function duck(st, pose, a) {
+  const g = grid(), droop = pose === "sad" || pose === "cry", sw = a.sway;
+  // 깃털 두 개 (개구쟁이)
+  put(g, 22, 8, "b"); put(g, 21, 7, "b"); put(g, 21, 6, "b"); put(g, 25, 8, "b"); put(g, 26, 7, "b"); put(g, 26, 6, "b");
+  // 몸: 넓은 머리 + 아래 몸이 하나로
+  ell(g, 24, 21, 12.8, 12.2, "b"); ell(g, 24, 32, 15.2, 10.6, "b");
+  // 발
+  if (pose === "fly") { rect(g, 19, 41, 3, 2, "f"); rect(g, 26, 41, 3, 2, "f"); }
+  else { rect(g, 17, 42, 5, 2, "f"); rect(g, 26, 42, 5, 2, "f"); rect(g, 17, 43, 5, 1, "F"); rect(g, 26, 43, 5, 1, "F"); }
+  // 새싹 (꼬마 한 잎, 성체 두 잎)
+  if (st >= 2) {
+    const tx = 24 + (droop ? 0 : sw), mid = 24 + (droop ? 0 : Math.round(sw / 2));
+    put(g, 24, 8, "g"); put(g, 24, 7, "g");
+    if (!droop) { put(g, mid, 6, "g"); put(g, tx, 5, "g"); }
+    if (st === 2) { if (droop) ell(g, 27.2, 7.4, 2.8, 1.5, "l", 0.7); else ell(g, tx + 3.2, 3.6, 2.9, 1.6, "l", -0.4); }
+    else if (droop) { ell(g, 20.6, 7.4, 3.4, 1.7, "l", -0.75); ell(g, 28.4, 7.4, 3.4, 1.7, "l", 0.75); }
+    else { ell(g, tx - 3.2, 3.4, 3.7, 1.9, "l", 0.35); ell(g, tx + 4.2, 3.4, 3.7, 1.9, "l", -0.35); }
+  }
+  // 명암: 아래·오른쪽 끝은 그림자, 위·왼쪽 끝은 밝게
+  const src = g.map(r => r.slice());
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (src[y][x] !== "b") continue;
+    if (!isB(src, x + 2, y + 1) || !isB(src, x + 1, y + 2)) g[y][x] = "s";
+    else if ((!isB(src, x - 1, y - 2) || !isB(src, x - 2, y - 1)) && x < 26 && y < 26) g[y][x] = "h";
+  }
+  // 새싹 잎 명암
+  for (let y = 0; y < 10; y++) for (let x = 0; x < N; x++) if (g[y][x] === "l" && g[y + 1] && g[y + 1][x] !== "l") g[y][x] = "L";
+  // 배
+  ell(g, 24, 35, 8.2, 5.4, "m"); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y][x] === "m" && !isB(src, x, y)) g[y][x] = src[y][x];
+  // 얼굴
+  face(g, pose, a);
+  // 외곽선 (몸 실루엣)
+  const s2 = g.map(r => r.slice());
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (s2[y][x]) continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => s2[y + dy] && s2[y + dy][x + dx])) g[y][x] = "o";
+  }
+  // 날개 (몸 위에 그리고 따로 외곽선)
+  const wg = grid(), wing = (cx, cy, rx, ry, ang) => ell(wg, cx, cy, rx, ry, "w", ang);
+  if (pose === "happy" || pose === "helmet") { wing(9, 25, 2.4, 5, 0.8); if (pose === "happy") wing(39, 25, 2.4, 5, -0.8); else wing(37, 30, 2.4, 4.4, 0.55); }
+  else if (pose === "fly") { if (a.flap) { wing(7.5, 24, 2.5, 6.4, 1.1); wing(40.5, 24, 2.5, 6.4, -1.1); } else { wing(7.5, 33, 2.5, 6.4, -1.0); wing(40.5, 33, 2.5, 6.4, 1.0); } }
+  else if (pose === "cry") { wing(21, 33.5, 2.8, 2.1, 0.3); wing(27, 33.5, 2.8, 2.1, -0.3); }
+  else if (pose === "pet") { wing(10.5, 28, 2.4, 4.6, 0.25); wing(37.5, 28, 2.4, 4.6, -0.25); }
+  else if (pose === "surprise") { wing(9, 24, 2.4, 5, 0.95); wing(39, 24, 2.4, 5, -0.95); }
+  else { wing(11, 30, 2.4, 4.4, -0.5); wing(37, 30, 2.4, 4.4, 0.5); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (wg[y][x]) g[y][x] = "w";
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (wg[y][x]) continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => wg[y + dy] && wg[y + dy][x + dx])) g[y][x] = "o";
+  }
+  // 눈물
+  if (pose === "sad") { const ty = 25 + Math.floor(a.tear * 4); put(g, 33, ty, "t"); put(g, 33, ty + 1, "t"); put(g, 32, ty + 1, "t"); put(g, 34, ty + 1, "T"); put(g, 33, ty + 2, "t"); }
+  if (pose === "cry") { const n = 3 + Math.floor(a.tear * 4); rect(g, 15, 24, 2, n, "t"); rect(g, 31, 24, 2, n, "t"); put(g, 15, 24, "T"); put(g, 32, 24, "T"); }
+  return g;
+}
+function face(g, pose, a) {
+  const eye = (x, open, hlRight) => {
+    if (!open) { rect(g, x - (hlRight ? 0 : 1), 23, 3, 1, "e"); return; }
+    rect(g, x, 21, 2, 3, "e"); put(g, hlRight ? x + 1 : x, 21, "H");
+  };
+  const arc = (x) => { put(g, x - 1, 23, "e"); put(g, x, 22, "e"); put(g, x + 1, 22, "e"); put(g, x + 2, 23, "e"); };
+  if (pose === "happy" || pose === "pet") { arc(16); arc(30); }
+  else if (pose === "cry") { put(g, 16, 21, "e"); put(g, 17, 22, "e"); put(g, 16, 23, "e"); put(g, 31, 21, "e"); put(g, 30, 22, "e"); put(g, 31, 23, "e"); }
+  else if (pose === "surprise") { rect(g, 16, 20, 3, 4, "e"); put(g, 16, 20, "H"); rect(g, 29, 20, 3, 4, "e"); put(g, 29, 20, "H"); }
+  else if (pose === "sad") { eye(17, !a.blink); eye(29, !a.blink); put(g, 15, 19, "e"); put(g, 16, 19, "e"); put(g, 17, 18, "e"); put(g, 32, 19, "e"); put(g, 31, 19, "e"); put(g, 30, 18, "e"); }
+  else { eye(17, !a.blink); eye(29, !a.blink); }
+  // 부리
+  if (pose === "happy" || pose === "surprise" || pose === "cry") {
+    ell(g, 24, 25.6, 4.6, 2.0, "k"); ell(g, 24, 28.4, pose === "surprise" ? 1.6 : 3.0, pose === "surprise" ? 1.6 : 1.8, "r"); rect(g, 21, 27, 6, 1, "K");
+  } else if (pose === "sad") {
+    ell(g, 24, 26.6, 4.4, 2.4, "k"); rect(g, 21, 28, 6, 1, "K"); put(g, 20, 27, "K"); put(g, 27, 27, "K");
+  } else {
+    ell(g, 24, 26.4, 4.8, 2.6, "k"); for (let x = 19; x <= 28; x++) if (g[28] && g[28][x] === "k") g[28][x] = "K"; for (let x = 19; x <= 28; x++) if (g[27][x] === "k" && pose === "pet") g[27][x] = "K";
+  }
+  // 볼
+  const bl = pose === "pet" ? 4 : 3;
+  rect(g, 13, 25, bl, 2, "p"); rect(g, 35 - bl, 25, bl, 2, "p");
+}
+/* 색 칠하기: 꼬마 오리는 머리 쪽이 흰색, 아래로 갈수록 노랑 (점무늬로 섞음) */
+function color(k, x, y, st) {
+  const S0 = STAGES[st - 1];
+  if (k === "b" && st === 2) { const t = (y - 23) / 4; const th = (BAYER[y & 3][x & 3] + .5) / 16; return t > th ? S0.b2 : S0.b; }
+  if (k === "w" && st === 2) return y > 25 ? "#f2d888" : S0.w;
+  if (k === "m" && st === 2) return "#fff3cc";
+  return S0[k] || COMMON[k];
+}
+const cache = new Map();
+function sprite(st, pose, a) {
+  const key = [st, pose, a.blink ? 1 : 0, a.sway, a.flap, Math.floor(a.tear * 4)].join("|");
+  let c = cache.get(key); if (c) return c;
+  c = document.createElement("canvas"); c.width = N; c.height = N;
+  const x = c.getContext("2d"), g = duck(st, pose, a);
+  for (let y = 0; y < N; y++) for (let i = 0; i < N; i++) { const k = g[y][i]; if (!k) continue; x.fillStyle = color(k, i, y, st); x.fillRect(i, y, 1, 1); }
+  if (pose === "helmet") helmet(x);
+  cache.set(key, c); return c;
+}
+function helmet(x) {
+  const cx = 24, cy = 18, r = 17.2;
+  x.fillStyle = "rgba(191,239,255,0.18)";
+  for (let y = 0; y < N; y++) for (let i = 0; i < N; i++) { const d = Math.hypot(i + .5 - cx, y + .5 - cy); if (d < r - 1 && y < 30) x.fillRect(i, y, 1, 1); }
+  for (let t = 0; t < Math.PI * 2; t += 0.01) { const i = Math.floor(cx + Math.cos(t) * r), y = Math.floor(cy + Math.sin(t) * r); if (y < 31) { x.fillStyle = "#8fe2ff"; x.fillRect(i, y, 1, 1); x.fillStyle = "#3a6fa8"; x.fillRect(Math.floor(cx + Math.cos(t) * (r + 1)), Math.floor(cy + Math.sin(t) * (r + 1)), 1, 1); } }
+  x.fillStyle = "#ffffff"; for (const [i, y] of [[11, 10], [12, 9], [13, 8], [11, 11], [14, 7]]) x.fillRect(i, y, 1, 1);
+  x.fillStyle = "#3a6fa8"; x.fillRect(9, 30, 31, 3); x.fillStyle = "#8fe2ff"; x.fillRect(10, 30, 29, 1);
+  x.fillStyle = "#c9cde0"; x.fillRect(38, 2, 1, 6); x.fillStyle = "#7fd3ff"; x.fillRect(37, 0, 3, 3);
+}
+
+/* 배경 */
+let bgMode = "sky";
+function paintBg(ctx, w, h, seed) {
+  if (bgMode === "sky") {
+    const cols = ["#8ccbf2", "#a6d8f6", "#c2e5fa", "#ddf1fd"];
+    for (let y = 0; y < h; y++) { const i = Math.min(3, Math.floor(y / h * 4)); ctx.fillStyle = cols[i]; ctx.fillRect(0, y, w, 1); }
+    ctx.fillStyle = "#ffffff"; for (const [cx, cy, r] of [[8 + seed % 20, h - 6, 7], [18 + seed % 20, h - 9, 8], [30 + seed % 20, h - 5, 6]]) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y * 1.8 <= r * r) ctx.fillRect(cx + x, cy + y, 1, 1);
+  } else {
+    ctx.fillStyle = "#120a2e"; ctx.fillRect(0, 0, w, h);
+    let s = seed * 97 + 13; for (let k = 0; k < w * h / 70; k++) { s = (s * 1103515245 + 12345) >>> 0; const x = s % w; s = (s * 1103515245 + 12345) >>> 0; const y = s % h; ctx.fillStyle = k % 5 ? "#6b5aa8" : "#ffffff"; ctx.fillRect(x, y, 1, 1); }
+  }
+}
+
+/* 카드 만들기 */
+const anims = [];
+function card(parent, label, act) {
+  const d = document.createElement("div"); d.className = "card";
+  const cv = document.createElement("canvas"); cv.width = N + 8; cv.height = N + 10; cv.style.width = (N + 8) * S + "px"; cv.style.height = (N + 10) * S + "px";
+  d.appendChild(cv); const sp = document.createElement("span"); sp.innerHTML = label + (act ? `<br><span class="act">${act}</span>` : ""); d.appendChild(sp); parent.appendChild(d);
+  cv.getContext("2d").imageSmoothingEnabled = false; return cv;
+}
+const stagesEl = document.getElementById("stages");
+STAGES.forEach((st, si) => {
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = `<div class="row-head"><h3><span class="px">${st.id}단계</span> ${st.name}</h3><span class="note">${st.note}</span></div><div class="cards"></div>`;
+  const cards = row.querySelector(".cards");
+  POSES.forEach(([pose, label, when], pi) => {
+    const cv = card(cards, label, when), ctx = cv.getContext("2d"), seed = si * 7 + pi * 3;
+    anims.push(t => drawDuck(ctx, cv, st.id, pose, t + seed * 0.37, seed));
+  });
+  stagesEl.appendChild(row);
+});
+function poseAnim(pose, t) {
+  const blink = ((t % 3.4) < 0.13) && pose !== "happy" && pose !== "cry";
+  let sway = [0, 1, 0, -1][Math.floor(t * 2.6) % 4];
+  if (pose === "happy") sway = [0, 2, 0, -2][Math.floor(t * 6) % 4];
+  if (pose === "fly") sway = -2 + (Math.floor(t * 8) % 2);
+  if (pose === "pet") sway = [0, 1, 2, 1, 0, -1][Math.floor(t * 4) % 6];
+  return { blink, sway, flap: Math.floor(t * 7) % 2, tear: (t * 0.9) % 1 };
+}
+function drawDuck(ctx, cv, st, pose, t, seed) {
+  ctx.clearRect(0, 0, cv.width, cv.height); paintBg(ctx, cv.width, cv.height, seed);
+  const a = poseAnim(pose, t);
+  let oy = 6 + (Math.floor(t * 1.6) % 2);
+  if (pose === "happy") oy = 6 - Math.round(Math.abs(Math.sin(t * 5)) * 3);
+  if (pose === "fly") { oy = 2 + (a.flap ? 0 : 1); ctx.fillStyle = bgMode === "sky" ? "rgba(40,80,140,.25)" : "rgba(0,0,0,.35)"; ctx.fillRect(16, N + 6, 24, 2); ctx.fillRect(18, N + 5, 20, 1); }
+  if (pose === "cry" || pose === "sad") oy = 6 + (Math.floor(t * 4) % 2);
+  ctx.drawImage(sprite(st, pose, a), 4, oy);
+  if (pose === "happy") { const on = Math.floor(t * 4) % 2; ctx.fillStyle = "#ffd84a"; for (const [x, y] of on ? [[6, 10], [7, 9], [48, 10], [47, 9]] : [[5, 12], [49, 12], [6, 11], [48, 11]]) ctx.fillRect(x, y, 2, 2); }
+}
+
+/* 돌봄 */
+const careEl = document.getElementById("care");
+const hearts = [];
+const petCv = card(careEl, "쓰다듬기", "오리 위를 문질러 보세요"), petCtx = petCv.getContext("2d");
+let petting = 0;
+function petMove(e) {
+  const r = petCv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * petCv.width, y = (e.clientY - r.top) / r.height * petCv.height;
+  if (e.type === "pointermove" && !(e.buttons || e.pointerType === "mouse")) return;
+  petting = 1.2; if (Math.random() < 0.35) hearts.push({ x, y: y - 4, life: 1 });
+}
+petCv.addEventListener("pointermove", petMove); petCv.addEventListener("pointerdown", petMove); petCv.style.touchAction = "none"; petCv.style.cursor = "grab";
+anims.push((t, dt) => {
+  petCtx.clearRect(0, 0, petCv.width, petCv.height); paintBg(petCtx, petCv.width, petCv.height, 5);
+  petting = Math.max(0, petting - dt);
+  const pose = petting > 0 ? "pet" : "idle";
+  petCtx.drawImage(sprite(3, pose, poseAnim(pose, t)), 4, 6 + (petting > 0 ? 0 : Math.floor(t * 1.6) % 2));
+  if (petting > 0 && Math.random() < 0.08) hearts.push({ x: 14 + Math.random() * 28, y: 14, life: 1 });
+  for (const h of hearts) { h.y -= dt * 12; h.life -= dt * 0.8; heart(petCtx, Math.round(h.x), Math.round(h.y)); }
+  for (let i = hearts.length - 1; i >= 0; i--) if (hearts[i].life <= 0) hearts.splice(i, 1);
+});
+function heart(c, x, y) { c.fillStyle = "#ff6f91"; for (const [i, j] of [[0, 0], [1, 0], [3, 0], [4, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]]) c.fillRect(x + i - 2, y + j, 1, 1); c.fillStyle = "#ffd1dc"; c.fillRect(x - 2, y, 1, 1); }
+
+const surCv = card(careEl, "놀람 \"뿌직!\"", "미션 실패나 가끔"), surCtx = surCv.getContext("2d");
+anims.push(t => {
+  surCtx.clearRect(0, 0, surCv.width, surCv.height); paintBg(surCtx, surCv.width, surCv.height, 9);
+  const jump = (t % 2.4) < 0.3 ? 3 : 0;
+  surCtx.drawImage(sprite(3, "surprise", poseAnim("surprise", t)), 4, 6 - jump);
+  surCtx.fillStyle = "#ffffff"; surCtx.fillRect(49, 8, 2, 6); surCtx.fillRect(49, 16, 2, 2);
+  if ((t % 2.4) > 0.3) poop(surCtx, 44, 46, 1);
+});
+function poop(c, x, y, scale) { // 귀엽고 단순한 똥 (세 겹)
+  const o = "#3b2a3f", b1 = "#9a5f36", b2 = "#b97a4a", hl = "#d9a27a";
+  const layer = (cx, cy, rx, ry) => { for (let j = -ry - 1; j <= ry + 1; j++) for (let i = -rx - 1; i <= rx + 1; i++) { const d = (i / (rx + .5)) ** 2 + (j / (ry + .5)) ** 2; if (d <= 1.35 && d > 1) { c.fillStyle = o; c.fillRect(cx + i, cy + j, 1, 1); } } for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) if ((i / (rx + .5)) ** 2 + (j / (ry + .5)) ** 2 <= 1) { c.fillStyle = j < 0 ? b2 : b1; c.fillRect(cx + i, cy + j, 1, 1); } };
+  if (scale <= 0) return;
+  layer(x, y, Math.round(5 * scale), Math.round(2 * scale)); layer(x, y - 3, Math.round(4 * scale), Math.round(2 * scale)); layer(x, y - 6, Math.round(2 * scale), Math.round(2 * scale));
+  c.fillStyle = hl; c.fillRect(x - 2, y - 4, 1, 1); c.fillRect(x - 1, y - 7, 1, 1);
+}
+
+const cleanCv = card(careEl, "똥 치우기", "똥을 눌러 문질러 보세요"), cleanCtx = cleanCv.getContext("2d");
+let dirt = 1, bubbles = [], cleanedAt = -9, thanks = 0;
+function scrub(e) {
+  const r = cleanCv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * cleanCv.width, y = (e.clientY - r.top) / r.height * cleanCv.height;
+  if (e.type === "pointermove" && !(e.buttons || e.pointerType === "mouse")) return;
+  if (dirt <= 0 || Math.hypot(x - 46, y - 48) > 12) return;
+  dirt = Math.max(0, dirt - 0.06); bubbles.push({ x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 4, life: 0.8 });
+  if (dirt === 0) { cleanedAt = performance.now() / 1000; thanks = 1.6; for (let k = 0; k < 10; k++) bubbles.push({ x: 40 + Math.random() * 12, y: 40 + Math.random() * 10, life: 1, star: true }); }
+}
+cleanCv.addEventListener("pointermove", scrub); cleanCv.addEventListener("pointerdown", scrub); cleanCv.style.touchAction = "none"; cleanCv.style.cursor = "pointer";
+anims.push((t, dt) => {
+  cleanCtx.clearRect(0, 0, cleanCv.width, cleanCv.height); paintBg(cleanCtx, cleanCv.width, cleanCv.height, 2);
+  thanks = Math.max(0, thanks - dt);
+  if (dirt === 0 && performance.now() / 1000 - cleanedAt > 3) dirt = 1;
+  const pose = thanks > 0 ? "pet" : "idle";
+  cleanCtx.drawImage(sprite(2, pose, poseAnim(pose, t)), -6, 6 + (Math.floor(t * 1.6) % 2));
+  poop(cleanCtx, 46, 50, dirt);
+  for (const b of bubbles) { b.y -= dt * 8; b.life -= dt; cleanCtx.fillStyle = b.star ? "#ffe14d" : "#e8f7ff"; cleanCtx.fillRect(Math.round(b.x), Math.round(b.y), b.star ? 1 : 2, b.star ? 1 : 2); if (!b.star) { cleanCtx.fillStyle = "#9fd8f7"; cleanCtx.fillRect(Math.round(b.x) + 1, Math.round(b.y) + 1, 1, 1); } }
+  bubbles = bubbles.filter(b => b.life > 0);
+  if (thanks > 0 && Math.floor(t * 6) % 2) heart(cleanCtx, 30, 6);
+});
+
+/* 실제 게임 크기 장면 */
+const real = document.getElementById("real"), rctx = real.getContext("2d");
+real.style.width = real.width * 2 + "px"; real.style.height = real.height * 2 + "px";
+anims.push(t => {
+  rctx.clearRect(0, 0, 180, 150); paintBg(rctx, 180, 150, 4);
+  if (bgMode === "sky") { rctx.fillStyle = "#ffffff"; for (const [cx, cy] of [[30, 30], [140, 22]]) for (let y = -4; y <= 4; y++) for (let x = -12; x <= 12; x++) if ((x / 12) ** 2 + (y / 4) ** 2 <= 1) rctx.fillRect(cx + x + Math.round(t * 2) % 180, cy + y, 1, 1); }
+  for (let s = 1; s <= 3; s++) { const a = poseAnim("idle", t + s); rctx.drawImage(sprite(s, s === 3 ? "fly" : "idle", s === 3 ? poseAnim("fly", t) : a), 6 + (s - 1) * 58, (s === 3 ? 60 : 90) + (s === 3 ? Math.round(Math.sin(t * 3) * 3) : Math.floor((t + s) * 1.6) % 2)); }
+});
+
+/* 배경 전환 */
+function setBg(m) { bgMode = m; document.getElementById("bg-sky").setAttribute("aria-pressed", m === "sky"); document.getElementById("bg-space").setAttribute("aria-pressed", m === "space"); }
+document.getElementById("bg-sky").onclick = () => setBg("sky");
+document.getElementById("bg-space").onclick = () => setBg("space");
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  if (!document.hidden) for (const f of anims) f(t, dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
