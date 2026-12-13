@@ -171,13 +171,13 @@ function duck(st, pose, a) {
   // 날개 (몸 위에 그리고 따로 외곽선)
   const wg = grid(), wing = (cx, cy, rx, ry, ang) => ell(wg, cx, cy, rx, ry, "w", ang);
   // 어깨(몸 쪽)는 고정, 날개 끝이 각도 th만큼 위(+)·아래(-)로 돈다
-  const WL = 7.2, WT = 3.4;
+  const WL = 6.0, WT = 2.9;
   const lw = (th) => wing(11 - WL * Math.cos(th), 29 - WL * Math.sin(th), WL, WT, th);
   const rw = (th) => wing(37 + WL * Math.cos(th), 29 - WL * Math.sin(th), WL, WT, -th);
   if (pose === "happy") { lw(0.95); rw(0.95); }
   else if (pose === "helmet") { lw(0.95); rw(-0.95); }
   else if (pose === "fly") { lw(a.flapAng); rw(a.flapAng); }
-  else if (pose === "cry") { wing(20.5, 33.5, 3.8, 2.8, 0.3); wing(27.5, 33.5, 3.8, 2.8, -0.3); }
+  else if (pose === "cry") { wing(20.8, 33.5, 3.3, 2.5, 0.3); wing(27.2, 33.5, 3.3, 2.5, -0.3); }
   else if (pose === "pet") { lw(-0.55); rw(-0.55); }
   else if (pose === "surprise") { lw(0.75); rw(0.75); }
   else if (pose === "sad") { lw(-1.15); rw(-1.15); }
