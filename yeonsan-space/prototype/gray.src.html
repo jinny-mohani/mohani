@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>연산 우주여행 — 회색 시제품</title>
+<meta name="claude:search" content="미취학 아이를 위한 픽셀 연산 게임의 회색 시제품. 오리를 따라 숲속 스테이지에서 수 세기, 모으기·가르기, 덧셈·뺄셈 문제를 큰 객관식 버튼으로 풀고, 코인을 모으고 오리를 키워 비눗방울을 타고 우주로 간다. 회색 상자와 픽셀 오리 그림으로 된 흐름 확인용 게임.">
 <style>
 /* Galmuri © 2019–2025 Lee Minseo (quiple@quiple.dev), SIL Open Font License 1.1 — 시제품용 부분 글꼴 */
 @font-face { font-family: "PixelKR"; font-weight: 400; src: url(data:font/woff2;base64,/*FONT_R*/) format("woff2"); }
@@ -1080,7 +1081,8 @@ $("parentClose").onclick = () => show("home");
 $("copyLog").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S.log, null, 1)); toast("복사했어요"); } catch (e) { $("logPre").textContent = JSON.stringify(S.log, null, 1); toast("아래 글을 직접 복사해 주세요"); } };
 $("soundBtn").onclick = () => { S.sound = !S.sound; save(); SCREENS.parent(); };
 $("unlockAll").onclick = () => { S.cleared.n = 19; save(); toast("보통 19번까지 깬 상태로 바꿨어요"); SCREENS.parent(); };
-$("resetAll").onclick = () => { if (!confirm("진행과 기록을 모두 지울까요?")) return; S = DEFAULT(); save(); show("intro"); };
+let resetArm = 0;
+$("resetAll").onclick = () => { if (Date.now() - resetArm > 3000) { resetArm = Date.now(); $("resetAll").textContent = "한 번 더 누르면 모두 지워요"; setTimeout(() => $("resetAll").textContent = "처음부터 (초기화)", 3000); return; } S = DEFAULT(); save(); show("intro"); };
 
 /* 시작 */
 show(S.introSeen ? (S.age ? "home" : "start") : "intro");

@@ -1,6 +1,7 @@
 # 회색 시제품 (3단계-2)
 
 - 파일: `prototype/gray.src.html` (원본) → `prototype/gray.html` (글꼴을 넣은 한 파일, 휴대폰 브라우저에서 바로 열림)
+- 링크(비공개 아티팩트, 휴대폰으로 열기): https://claude.ai/artifact/TNANwH6tCAuCMcfAw8NVPm
 - 빌드: `python3 tools/build_prototype.py <galmuri dist> gray`
 - 목적: 그림은 다듬지 않고, **학습 뼈대와 화면 흐름이 아이에게 통하는지** 끝까지 놀아 보며 확인한다.
 
