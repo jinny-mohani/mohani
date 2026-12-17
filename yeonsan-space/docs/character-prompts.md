@@ -6,10 +6,11 @@
 | 순서 | 시트 | 게임에서 쓰는 곳 |
 |---|---|---|
 | 1 | 앞·3/4·옆·뒤 돌려보기 | 모든 그림의 기준. 옆모습은 하늘 비행, 뒷모습은 우주선 탈 때·떠날 때 |
-| 2 | 옆모습 날갯짓 3장 | 1부 하늘에서 정답마다 한 칸 날아오를 때 |
+| 2 | 옆모습 날갯짓 3장 | ~~1부 하늘에서 한 칸 날아오를 때~~ → 꼬마 오리가 걷다가 퍼덕일 때, 20번 이륙 (2026-12-17 걷기로 바뀜) |
 | 3 | 돌봄 표정 4종 | 쓰다듬기, 똥 쌀 때 놀람, 고마움, 첫 오답 |
 | 4 | 똥과 치우기 효과 | 미션 실패·가끔 똥 → 문질러 닦기 |
 | 5 | 성장 순간 3장 | 8번(꼬마 오리), 20번(다 자란 오리) 클리어 때 |
+| 6 | **옆모습 걷기 4장** | **1부 숲속에서 정답마다 한 걸음** (2026-12-17 추가, 메타 뮤즈용) |
 
 - 한 번에 시트 하나만 요청한다. 여러 개를 한꺼번에 시키면 캐릭터 모양이 조금씩 달라진다.
 - 1번 결과가 마음에 들면, 2번부터는 **기준 그림 + 1번 결과**를 함께 첨부한다. 기준이 많을수록 일관성이 좋다.
@@ -79,3 +80,51 @@
 몸 모양은 바꾸지 말고 색과 새싹만 바뀌어야 해.
 (공통 규칙 붙이기. 단, ③은 '크림색 몸' 대신 '흰 몸, 새싹 두 잎')
 ```
+
+## 6. 옆모습 걷기 (4장) — 메타 뮤즈용 (2026-12-17)
+쓰임: 1부 지구 숲속에서 정답마다 오리가 오른쪽으로 한 걸음 걷는다. 4장을 1-2-3-4로 돌리면 뒤뚱뒤뚱 걷는 모습이 된다.
+
+**첨부**: 기준 앞모습 + 돌려보기 v3(뮤즈) 옆모습. 뮤즈는 앞서 돌려보기를 뽑은 도구라 같은 채팅에서 이어 요청하면 모양이 덜 바뀐다.
+
+**옆모습 기준 (characters.md 결정 반영)**: 꼬리는 둥글게(뾰족하면 귀여움이 사라짐), 날개는 v2의 물방울 모양, 실루엣은 동그랗게.
+
+### 한국어
+```
+첨부한 꼬마 오리의 오른쪽 옆모습으로, 오른쪽을 향해 걷는 동작 4장을 가로 한 줄로 그려 줘.
+오리답게 뒤뚱뒤뚱, 짧은 다리로 아장아장 걷는 느낌이야.
+① 오른발을 앞으로 내딛음, 몸은 기본 높이
+② 두 발이 모임, 몸이 1픽셀 내려가며 살짝 납작
+③ 왼발을 앞으로 내딛음, 몸은 기본 높이
+④ 두 발이 모임, 몸이 1픽셀 올라감
+- 몸통 모양과 크기는 네 장 모두 같고, 발 위치와 몸 높이(위아래 1픽셀)만 달라져.
+- 몸은 앞뒤로 아주 살짝만 기울여(뒤뚱거림). 크게 기울이지 마.
+- 날개는 몸 옆에 붙인 채 걸음에 맞춰 살짝 들썩. 새싹은 걸음 반대로 살짝 흔들림.
+- 꼬리는 작고 둥글게. 뾰족하게 그리지 마.
+- 표정은 즐겁게 웃는 얼굴, 눈은 앞(오른쪽)을 봐.
+- 네 칸의 바닥선과 칸 크기를 똑같이 맞춰 줘. 이어 붙이면 제자리에서 걷는 움직임이 되도록.
+(공통 규칙 붙이기)
+```
+
+### English (뮤즈가 영어를 더 잘 따르면 이쪽)
+```
+Using the attached baby duck character, draw a 4-frame walk cycle in right-facing side view, in one horizontal row.
+A cute duck waddle: short legs, toddling steps.
+1) right foot steps forward, body at base height
+2) feet together, body 1 pixel lower and slightly squashed
+3) left foot steps forward, body at base height
+4) feet together, body 1 pixel higher
+- Body shape and size identical in all 4 frames; only the feet and body height (±1 px) change.
+- Very slight forward/back tilt for the waddle, not a big lean.
+- Wings stay against the body and bob slightly with each step. The sprout on the head sways slightly opposite to the step.
+- Small, round tail. Not pointed.
+- Happy smiling face, eye looking forward (right).
+- Same frame size and same ground line in every frame, so the frames loop as walking in place.
+Same character as the attachment: round 2-head-tall body, cream body, orange beak and feet, pink cheek, dark brown outline, one green sprout leaf on the head.
+Pixel art, uniform pixel size, no anti-aliasing, no gradients, no blur, limited palette. Transparent background (or plain white). No text.
+```
+
+### 받고 나서 확인
+- 네 장의 몸통이 같은 크기·같은 자리인지 (다르면 걸을 때 몸이 출렁거림)
+- 발이 번갈아 나가는지 (①과 ③의 발이 반대인지)
+- GIF로 볼 때 한 장에 **120ms** 정도. 너무 느리면 걷는 게 아니라 끊겨 보인다.
+- 새끼 오리(1~7번)용은 꼬마 오리 결과를 첨부하고 "새싹 없이, 몸을 조금 더 작고 둥글게"로 다시 요청한다.
