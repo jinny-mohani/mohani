@@ -21,6 +21,7 @@
 | GPT 시안 1번 | `reference/characters/gpt-v1.webp` |
 | GPT 시안 2번 | `reference/characters/gpt-v2.webp` |
 | Firefly 시안 | (내일 추가) |
+| 오리 추가 그림 GPT 요청문 (돌려보기·날갯짓·돌봄 표정·똥·성장) | `character-prompts.md` |
 
 ## 정한 방향
 - 단순한 둥근 덩어리 몸, 긴 귀 두 개, 짧고 가는 팔다리, 작은 점 눈. 너무 자세한 장식은 넣지 않는다.
