@@ -58,9 +58,11 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 /* 문제풀기 */
 .topbar { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; }
 .topbar .back { width: 44px; height: 40px; font-size: 20px; padding: 0; }
-.bar { position: relative; height: 18px; background: var(--card); border: 2px solid var(--dark); border-radius: 999px; overflow: hidden; }
-.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--mid); transition: width .35s; }
-.bar i.flash { animation: barflash .5s; }
+.bar { position: relative; height: 20px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.bar .seg { background: var(--card); border: 2px solid var(--dark); border-radius: 5px; }
+.bar .seg.on { background: var(--mid); }
+.bar .seg.new { animation: barflash .5s; }
+.bar .coin { font-size: 18px; line-height: 20px; padding-left: 2px; }
 @keyframes barflash { 50% { background: #c8c8c8; } }
 .hearts { font-size: 22px; letter-spacing: 2px; color: #555; min-width: 74px; text-align: right; }
 .hearts .lost { color: #c4c4c4; }
@@ -70,7 +72,16 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 .scene { position: relative; border: 2px solid var(--dark); border-radius: 10px; overflow: hidden; background: var(--soft); }
 .scene canvas { width: 100%; }
 .card { position: relative; background: var(--card); border: 2px solid var(--dark); border-radius: 10px; min-height: 150px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
-.card .retry { position: absolute; left: 8px; top: 8px; background: var(--mid); color: #fff; border-radius: 8px; padding: 2px 8px; font-size: 15px; }
+.card .retry { position: absolute; left: 8px; top: 8px; background: var(--dark); color: #fff; border-radius: 8px; padding: 3px 10px; font-size: 15px; }
+.card.again { animation: againIn .5s; }
+@keyframes againIn { 0% { transform: translateX(-30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.again-tip { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); background: var(--dark); color: #fff; border-radius: 10px; padding: 4px 12px; font-size: 15px; white-space: nowrap; animation: tipOut 2.2s forwards; z-index: 3; }
+@keyframes tipOut { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+.tries { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; font-size: 18px; }
+.tries .msg { font-weight: 700; animation: popin .35s; }
+.tries .pip { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--dark); background: var(--card); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #888; }
+.tries .pip.used { background: var(--soft); border-color: #bbb; }
+.tries .pip.last { animation: must .8s infinite; background: #555; }
 .q-pic { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 22px; }
 .q-eq { font-size: 30px; font-weight: 700; letter-spacing: 1px; }
 .q-ask { font-size: 16px; color: var(--dark); }
@@ -83,7 +94,7 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 .dot.gone::after { content: ""; position: absolute; left: -2px; right: -2px; top: 6px; height: 2px; background: #999; transform: rotate(-40deg); }
 .dot.dim { background: #c9c9c9; }
 .dot.hl { animation: dothl .3s both; }
-.dot i { position: absolute; left: 0; right: 0; top: 20px; font-size: 11px; font-style: normal; color: #2f7d2f; text-align: center; opacity: 0; }
+.dot i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; font-style: normal; color: #fff; opacity: 0; }
 .dot.hl i { opacity: 1; }
 @keyframes dothl { 50% { transform: scale(1.5); background: #2f7d2f; } }
 .frame10 { display: grid; grid-template-columns: repeat(5, 20px); gap: 3px; padding: 4px; border: 2px solid var(--dark); border-radius: 6px; }
@@ -117,7 +128,8 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 .dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 20; }
 .dim.on { display: flex; }
 .dialog { width: 82%; background: var(--card); border: 2px solid var(--dark); border-radius: 14px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
-.dialog .bar { height: 14px; }
+.dialog .bar { height: 22px; }
+.dialog canvas { align-self: center; width: 120px; height: 120px; }
 .dialog .stay { padding: 14px; font-size: 20px; }
 .dialog .leave { align-self: center; font-size: 14px; padding: 6px 18px; }
 
@@ -190,7 +202,7 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
   <section class="screen" id="home">
     <div class="row" style="justify-content:space-between">
       <span class="pill" id="homeCoins">🪙 0</span>
-      <button id="parentBtn" style="font-size:12px;padding:6px 10px">보호자</button>
+      <button id="parentBtn" style="font-size:12px;padding:6px 10px">📋 학습 기록</button>
     </div>
     <div class="homeduck"><canvas id="homeDuck" width="120" height="64" style="width:360px;height:192px;max-width:100%"></canvas></div>
     <div class="tabs">
@@ -204,13 +216,14 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
   <section class="screen" id="play">
     <div class="topbar">
       <button class="back" id="backBtn" aria-label="뒤로 가기">←</button>
-      <div class="bar" id="progBar"><i></i></div>
+      <div class="bar" id="progBar"></div>
       <div class="hearts" id="hearts"></div>
     </div>
     <div class="mode" id="modeTag"></div>
     <div class="scene"><canvas id="sceneCv" width="180" height="64"></canvas></div>
     <div class="card" id="qcard"></div>
     <div class="grow"></div>
+    <div class="tries" id="tries"></div>
     <div class="choices" id="choices"></div>
   </section>
 
@@ -272,11 +285,10 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 
   <div class="dim" id="exitDim">
     <div class="dialog">
-      <div style="font-size:20px">🪙 코인이 사라져요!</div>
-      <div class="bar" id="exitBar"><i></i></div>
-      <div id="exitLeft" style="font-size:16px"></div>
-      <div style="font-size:16px">그만할까요?</div>
-      <button class="primary stay" id="exitStay">계속하기</button>
+      <canvas id="exitDuck" width="48" height="48" aria-label="아쉬워하는 오리"></canvas>
+      <div class="bar" id="exitBar"></div>
+      <div style="font-size:20px;font-weight:700">그만할까요?</div>
+      <button class="primary stay" id="exitStay">계속 ▶</button>
       <button class="leave" id="exitLeave">나가기</button>
     </div>
   </div>
@@ -442,6 +454,9 @@ const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const MINUS = "−";
+/* 받침 있는 숫자(일·삼·육·칠·팔·십·영)는 과/은, 없으면 와/는 */
+const hasF = (n) => [0, 1, 3, 6, 7, 8].includes(n % 10);
+const jw = (n) => n + (hasF(n) ? "과" : "와"), jn = (n) => n + (hasF(n) ? "은" : "는");
 
 /* 그림 */
 const dot = (cls = "", n = 0) => `<span class="dot ${cls}">${n ? `<i>${n}</i>` : ""}</span>`;
@@ -485,15 +500,15 @@ const G = {
   },
   combine({ min, max, pic = true }) {
     const t = R(Math.max(2, min), max), a = R(1, t - 1), b = t - a;
-    const body = pic ? `<div class="q-pic">${dotsRow(a)}<span class="word">와</span>${dotsRow(b)}</div>` : "";
+    const body = pic ? `<div class="q-pic">${dotsRow(a)}<span class="word">${hasF(a) ? "과" : "와"}</span>${dotsRow(b)}<span class="word">모으면</span></div>` : `<div class="q-ask">모으면</div>`;
     return { type: "combine", rtype: "combsplit", answer: t, cands: [t - 1, t + 1, a, b], range: [1, 10],
-      prompt: `${body}<div class="q-eq">${a} 와 ${b} → <span class="blank">?</span></div><div class="q-ask">모으면?</div>`, hint: "combine", ab: [a, b] };
+      prompt: `${body}<div class="q-eq">${jw(a)} ${b} → <span class="blank">?</span></div>`, hint: "combine", ab: [a, b] };
   },
   split({ min, max, pic = true }) {
     const t = R(Math.max(2, min), max), a = R(1, t - 1), ans = t - a;
-    const body = pic ? `<div class="q-pic">${dotsRow(t)}</div>` : "";
+    const body = pic ? `<div class="q-pic">${dotsRow(t)}<span class="word">가르면</span></div>` : `<div class="q-ask">가르면</div>`;
     return { type: "split", rtype: "combsplit", answer: ans, cands: [ans - 1, ans + 1, a], range: [1, 10],
-      prompt: `${body}<div class="q-eq">${t} 는 ${a} 와 <span class="blank">?</span></div>`, hint: "split", ab: [t, a] };
+      prompt: `${body}<div class="q-eq">${jn(t)} ${jw(a)} <span class="blank">?</span></div>`, hint: "split", ab: [t, a] };
   },
   add({ min, max, pic = "both", aMin = 1 }) {
     let a, b, t; do { t = R(Math.max(2, min), max); a = R(Math.min(aMin, t - 1), t - 1); b = t - a; } while (b < 1);
@@ -509,8 +524,8 @@ const G = {
       prompt: `${body}<div class="q-eq">${a} ${MINUS} ${b} = <span class="blank">?</span></div>`, hint: "sub", ab: [a, b] };
   }
 };
-const mix = (pic, max = 10) => Math.random() < .5 ? G.add({ min: 2, max, pic: pic ? "both" : "none" }) : G.sub({ max, pic });
-const mix4 = () => pick([() => G.combine({ min: 2, max: 10, pic: false }), () => G.split({ min: 2, max: 10, pic: false }), () => G.add({ min: 2, max: 10, pic: "none" }), () => G.sub({ max: 10, pic: false })])();
+const mix = (pic, max = 10, min = 4) => Math.random() < .5 ? G.add({ min: Math.min(min, max), max, pic: pic ? "both" : "none" }) : G.sub({ max, pic, min: Math.min(min, max) });
+const mix4 = () => pick([() => G.combine({ min: 5, max: 10, pic: false }), () => G.split({ min: 5, max: 10, pic: false }), () => G.add({ min: 5, max: 10, pic: "none" }), () => G.sub({ max: 10, min: 5, pic: false })])();
 
 /* 보통 스테이지 표 (1-1절). i = 이 판에서 몇 번째 새 문제인지 */
 function normalNew(s, i) {
@@ -547,16 +562,19 @@ function normalEasier(s, i) {
     case 7: return G.split({ min: 2, max: 4 });
     case 9: return G.add({ min: 2, max: 4 });
     case 13: return G.sub({ max: 4 });
-    case 17: return mix(true, 5);
+    case 17: return mix(true, 6, 3);
     default: return normalNew(s, i);
   }
 }
 /* 복습: 유형마다 단계 1~3 (4절 표) */
+/* 복습도 스테이지가 오를수록 바닥을 올림: 17번에서 1+1이 나오지 않게 */
+const floorOf = (s) => s >= 17 ? 5 : s >= 13 ? 4 : s >= 9 ? 3 : 2;
 function reviewGen(cat, lv, s) {
+  const fl = floorOf(s);
   if (cat === "count") return lv === 1 ? G.count({ min: 1, max: 5, layout: "row" }) : lv === 2 ? G.count({ min: 1, max: 5, layout: "scatter" }) : G.count({ min: 6, max: 10, layout: "frame" });
   if (cat === "compare") return lv === 1 ? G.compareGroups({ minDiff: 3, maxDiff: 9 }) : lv === 2 ? G.compareGroups({ minDiff: 1, maxDiff: 2 }) : G.compareNums();
-  if (cat === "combsplit") { const f = Math.random() < .5 || s <= 7 ? G.combine : G.split; return lv === 1 ? f({ min: 2, max: 5 }) : lv === 2 ? f({ min: 2, max: 10 }) : f({ min: 2, max: 10, pic: false }); }
-  if (cat === "addsub") { const add = s < 13 || Math.random() < .5; return lv === 1 ? (add ? G.add({ min: 2, max: 5 }) : G.sub({ max: 5 })) : lv === 2 ? (add ? G.add({ min: 2, max: 10 }) : G.sub({ max: 10 })) : (add ? G.add({ min: 2, max: 10, pic: "none" }) : G.sub({ max: 10, pic: false })); }
+  if (cat === "combsplit") { const f = Math.random() < .5 || s <= 7 ? G.combine : G.split; return lv === 1 ? f({ min: Math.min(fl, 4), max: 5 }) : lv === 2 ? f({ min: fl + 1, max: 10 }) : f({ min: fl + 1, max: 10, pic: false }); }
+  if (cat === "addsub") { const add = s < 13 || Math.random() < .5; return lv === 1 ? (add ? G.add({ min: Math.min(fl, 4), max: 5 }) : G.sub({ max: 5, min: Math.min(fl, 4) })) : lv === 2 ? (add ? G.add({ min: fl + 1, max: 10 }) : G.sub({ max: 10, min: fl + 1 })) : (add ? G.add({ min: fl + 1, max: 10, pic: "none" }) : G.sub({ max: 10, min: fl + 1, pic: false })); }
 }
 const REVIEW_CATS = { 3: ["count"], 4: ["count"], 5: ["count", "compare"], 6: ["count", "compare"], 7: ["combsplit"], 8: ["combsplit", "count"], 9: ["combsplit"], 10: ["combsplit"], 11: ["combsplit", "addsub"], 12: ["combsplit", "addsub"], 13: ["addsub"], 14: ["addsub"], 15: ["addsub", "combsplit"], 16: ["addsub"], 17: ["combsplit"], 18: ["combsplit"], 19: ["addsub", "combsplit", "count", "compare"] };
 function initLevel(cat, s) { if (cat === "count" || cat === "compare") return 3; if (cat === "combsplit") return s <= 6 ? 1 : 2; return s <= 10 ? 1 : 2; }
@@ -578,7 +596,7 @@ const H = {
     const big = Math.random() < .5, set = shuffle([...Array(10).keys()].map(x => x + 1)).slice(0, 4), ans = big ? Math.max(...set) : Math.min(...set);
     return { type: "extreme", answer: ans, fixed: set, prompt: `<div class="q-ask" style="font-size:18px">가장 ${big ? "큰" : "작은"} 수는?</div>`, hint: "extreme", set };
   },
-  combineBlank({ max }) { const t = R(2, max), a = R(1, t - 1), ans = t - a; return { type: "combineBlank", answer: ans, cands: [ans - 1, ans + 1, t, a], range: [0, 10], prompt: `<div class="q-eq">${a} 와 <span class="blank">?</span> → ${t}</div><div class="q-ask">모으면 ${t}</div>`, hint: "split", ab: [t, a] }; },
+  combineBlank({ max }) { const t = R(2, max), a = R(1, t - 1), ans = t - a; return { type: "combineBlank", answer: ans, cands: [ans - 1, ans + 1, t, a], range: [0, 10], prompt: `<div class="q-ask">모으면</div><div class="q-eq">${jw(a)} <span class="blank">?</span> → ${t}</div>`, hint: "split", ab: [t, a] }; },
   splitNum({ max }) { const g = G.split({ min: 2, max, pic: false }); g.rtype = undefined; return g; },
   addEq() { const g = G.add({ min: 2, max: 10, pic: "none" }); g.rtype = undefined; return g; },
   addBlank({ front = false, ten = false }) {
@@ -777,7 +795,8 @@ function startRound(mode, stage) {
   else if (stage === 20) slots = Array(6).fill("s20");
   else if (stage <= 3) slots = Array(6).fill("new");
   else slots = ["new", "new", "rev", "new", "new", "rev"];
-  RD = { mode, stage, space, seq: slots.map((slot, i) => ({ slot, idx: i, main: true })), pos: 0, hearts: 3, earned: 0, firstOk: 0, newFirstWrong: 0, newCount: 0, reasks: 0, streak: 0, t0: Date.now(),
+  const replay = space ? S.space1 : (mode === "n" ? S.cleared.n >= stage : !!S.cleared.h[stage]);
+  RD = { replay, mode, stage, space, seq: slots.map((slot, i) => ({ slot, idx: i, main: true })), pos: 0, hearts: 3, earned: 0, firstOk: 0, newFirstWrong: 0, newCount: 0, reasks: 0, streak: 0, t0: Date.now(),
     log: { stage, mode: mode === "h" ? "어려움" : "보통", start: new Date().toISOString(), age: S.age, problems: [], result: "" } };
   show("play");
 }
@@ -808,9 +827,11 @@ let P = null, locked = false, pStart = 0;
 SCREENS.play = () => { renderTop(); drawScene(); nextProblem(true); };
 function mainTotal() { return RD.seq.filter(e => e.main).length; }
 function mainDone() { return RD.seq.slice(0, RD.pos).filter(e => e.main).length; }
+function segBar(el, done, total, flash, coin) {
+  el.innerHTML = Array.from({ length: total }, (_, i) => `<i class="seg${i < done ? " on" : ""}${flash && i === done - 1 ? " new" : ""}"></i>`).join("") + (coin ? `<span class="coin">🪙</span>` : "");
+}
 function renderTop(flash) {
-  const pct = mainDone() / mainTotal() * 100, bar = $("progBar").querySelector("i");
-  bar.style.width = pct + "%"; if (flash) { bar.classList.remove("flash"); void bar.offsetWidth; bar.classList.add("flash"); }
+  segBar($("progBar"), mainDone(), mainTotal(), flash, false);
   $("hearts").innerHTML = [0, 1, 2].map(i => i < RD.hearts ? "♥" : `<span class="lost">♡</span>`).join("");
   $("modeTag").textContent = RD.space ? "2부 우주 · 1" : `${RD.mode === "h" ? "어려움" : "보통"} · ${RD.stage}`;
 }
@@ -843,12 +864,21 @@ function nextProblem(first) {
 function labelOf(v) { if (P.label) return P.label(v); return String(v); }
 function renderProblem() {
   const card = $("qcard");
-  card.innerHTML = (P.entry.reask ? `<span class="retry">↻</span>` : "") + P.prompt + `<div class="hint" id="hintBox"></div>`;
+  card.innerHTML = (P.entry.reask ? `<span class="retry">↻ 다시</span><span class="again-tip">아까 그 문제! 💪</span>` : "") + P.prompt + `<div class="hint" id="hintBox"></div>`;
+  card.classList.remove("again"); if (P.entry.reask) { void card.offsetWidth; card.classList.add("again"); }
+  renderTries();
   const box = $("choices"); box.innerHTML = ""; box.className = "choices c" + P.choices.length;
   P.choices.forEach(v => {
     const b = document.createElement("button"); b.className = "choice" + (P.expr ? " expr" : ""); b.innerHTML = labelOf(v); b.dataset.v = v;
     b.onclick = () => onChoice(b, v); box.appendChild(b);
   });
+}
+/* 기회 표시: 한 문제에 두 번. 틀리면 "한 번 더!" + 남은 기회 */
+function renderTries() {
+  const el = $("tries"), w = P.wrongs || 0;
+  if (P.mustTap) { el.innerHTML = `<span class="msg">정답을 눌러요 👇</span>`; return; }
+  const pips = [0, 1].map(i => `<span class="pip${i < w ? " used" : ""}${w === 1 && i === 1 ? " last" : ""}">${i < w ? "✕" : ""}</span>`).join("");
+  el.innerHTML = w === 0 ? pips : `<span class="msg">한 번 더! 👇</span>${pips}`;
 }
 function fillBlank() { const bl = $("qcard").querySelector(".blank"); if (bl && !P.expr && !P.label && P.type !== "compareNums" && P.type !== "extreme") { bl.textContent = P.answer; bl.classList.add("filled"); } }
 function onChoice(btn, v) {
@@ -858,14 +888,14 @@ function onChoice(btn, v) {
   if (right) return onCorrect(btn);
   P.wrongs++;
   if (P.wrongs === 1) { // 첫 오답: ✕, 하트 그대로, 힌트
-    btn.classList.add("x"); setPose("sad", 1400); showHint();
+    btn.classList.add("x"); setPose("sad", 1400); showHint(); renderTries();
     if (P.entry.slot === "new") RD.newFirstWrong++;
     reviewLevel(false);
   } else { // 두 번째 오답: 하트 −1, 정답 공개, 아이가 정답을 직접 누름
     btn.classList.add("x"); RD.hearts--; renderTop();
     const hs = $("hearts").querySelectorAll(".lost"); if (hs.length) hs[0].classList.add("broke");
     fillBlank();
-    const okBtn = [...$("choices").children].find(b => b.dataset.v === String(P.answer)); okBtn.classList.add("must"); P.mustTap = true;
+    const okBtn = [...$("choices").children].find(b => b.dataset.v === String(P.answer)); okBtn.classList.add("must"); P.mustTap = true; renderTries();
     if (P.entry.reask) queueReview(); else if (RD.reasks < 2) { insertReask(); }
     logProblem(false);
     if (RD.hearts <= 0) { locked = true; okBtn.classList.remove("must"); okBtn.classList.add("ok"); later(missionFail, 900); }
@@ -915,7 +945,7 @@ function showHint() {
     case "count": case "countRev": h = dotsRow(P.hintN || P.answer); break;
     case "compareNums": case "oneMore": h = `<span class="q-pic">${P.ab.map(v => `<span>${v}<br>${dotsRow(v)}</span>`).join("")}</span>`; break;
     case "combine": case "add": case "counton": h = `<span class="q-pic">${dotsRow(P.ab[0])}<span class="word">+</span>${dotsRow(P.ab[1])}</span>`; break;
-    case "split": h = `<span class="q-pic">${dotsRow(P.ab[0] - P.ab[1])}<span class="word">와</span>${(() => { let s = ""; for (let i = 0; i < P.ab[1]; i++) s += dot("dim"); return `<span class="dots">${s}</span>`; })()}</span>`; break;
+    case "split": h = `<span class="q-pic">${dotsRow(P.ab[0] - P.ab[1])}<span class="word">${hasF(P.ab[0] - P.ab[1]) ? "과" : "와"}</span>${(() => { let s = ""; for (let i = 0; i < P.ab[1]; i++) s += dot("dim"); return `<span class="dots">${s}</span>`; })()}</span>`; break;
     case "sub": h = `<span class="q-pic">${dotsRow(P.ab[0] - P.ab[1], P.ab[1])}</span>`; break;
     case "seq": h = `<span class="q-ask">${P.seq.join(" → ")} 의 규칙을 세어 봐요</span>`.replace(String(P.answer), "?"); break;
     case "extreme": h = `<span class="q-pic">${P.set.map(v => `<span>${v}<br>${dotsRow(v)}</span>`).join("")}</span>`; break;
@@ -927,10 +957,10 @@ function showHint() {
 /* 나가기: 1문제도 안 풀었으면 바로, 아니면 확인 팝업 */
 $("backBtn").onclick = () => {
   if (mainDone() === 0 && RD.log.problems.length === 0) { quitRound(); return; }
-  const left = mainTotal() - mainDone();
-  $("exitBar").querySelector("i").style.width = (mainDone() / mainTotal() * 100) + "%";
-  $("exitLeft").textContent = left + "문제만 더 하면 받아요";
+  segBar($("exitBar"), mainDone(), mainTotal(), false, !RD.replay);
   $("exitDim").classList.add("on");
+  const c = ctxOf("exitDuck");
+  anims.push(t => { if (!$("exitDim").classList.contains("on")) return; c.clearRect(0, 0, 48, 48); c.drawImage(sprite(S.duckStage, "sad", poseAnim("sad", t)), 0, 0); });
 };
 $("exitStay").onclick = () => { sfx.tap(); $("exitDim").classList.remove("on"); };
 $("exitLeave").onclick = () => quitRound();
@@ -945,6 +975,7 @@ function finishRound() {
   if (RD.space) S.space1 = true;
   else if (mode === "n") { if (stage === S.cleared.n + 1) { S.cleared.n = stage; if (stage === 8 && S.duckStage < 2) growPending = 2; if (stage === 20 && S.duckStage < 3) growPending = 3; } }
   else S.cleared.h[stage] = true;
+  if (RD.replay) RD.earned = 0;
   S.coins += RD.earned; save();
   show("result");
 }
@@ -953,7 +984,7 @@ SCREENS.result = () => {
   $("resHead").textContent = RD.space ? "2부 우주 · 1" : `스테이지 ${RD.stage} · ${RD.mode === "h" ? "어려움" : "보통"}`;
   $("praise").textContent = ok >= 6 ? "멋져요!" : ok >= 4 ? "잘했어요!" : "끝까지 해냈어요!";
   $("score").textContent = "●".repeat(ok) + "○".repeat(total - ok) + `  ${ok} / ${total}`;
-  $("resCoins").textContent = "🪙 0";
+  $("resCoins").textContent = RD.replay ? "🪙 ✓ 이미 받았어요" : "🪙 0";
   sfx.fanfare(); if (ok >= 6) confetti();
   let shown = 0; const target = RD.earned;
   const tick = () => { if (shown >= target) return; shown++; $("resCoins").textContent = "🪙 +" + shown; sfx.coin(0); later(tick, 160); };
@@ -1001,8 +1032,8 @@ SCREENS.fail = () => {
     dirt = Math.max(0, dirt - 0.05); sfx.scrub(); bubbles.push({ x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 4, life: .8 });
     if (dirt === 0) {
       done = true; thanks = 99; for (let k = 0; k < 12; k++) bubbles.push({ x: 42 + Math.random() * 12, y: 40 + Math.random() * 10, life: 1, star: true });
-      const half = Math.floor(RD.earned / 2); S.coins += half; save(); sfx.coin(0); sfx.coin(1);
-      $("failCoins").textContent = `고마워! 🪙 +${half}`; later(() => { $("failBtns").style.visibility = "visible"; }, 700);
+      const half = RD.replay ? 0 : Math.floor(RD.earned / 2); S.coins += half; save(); sfx.coin(0); sfx.coin(1);
+      $("failCoins").textContent = RD.replay ? "고마워!" : `고마워! 🪙 +${half}`; later(() => { $("failBtns").style.visibility = "visible"; }, 700);
     }
   };
   cv.onpointermove = scrub; cv.onpointerdown = scrub;
