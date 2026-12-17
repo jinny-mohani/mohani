@@ -10,7 +10,7 @@
 | 3 | 돌봄 표정 4종 | 쓰다듬기, 똥 쌀 때 놀람, 고마움, 첫 오답 |
 | 4 | 똥과 치우기 효과 | 미션 실패·가끔 똥 → 문질러 닦기 |
 | 5 | 성장 순간 3장 | 8번(꼬마 오리), 20번(다 자란 오리) 클리어 때 |
-| 6 | **옆모습 걷기 4장** | **1부 숲속에서 정답마다 한 걸음** (2026-12-17 추가, 메타 뮤즈용) |
+| 6 | **3/4 모습 걷기 4장** (6-1 우선, 옆모습은 예비) | **1부 숲속에서 정답마다 한 걸음** (2026-12-17 추가, 메타 뮤즈용) |
 
 - 한 번에 시트 하나만 요청한다. 여러 개를 한꺼번에 시키면 캐릭터 모양이 조금씩 달라진다.
 - 1번 결과가 마음에 들면, 2번부터는 **기준 그림 + 1번 결과**를 함께 첨부한다. 기준이 많을수록 일관성이 좋다.
@@ -81,7 +81,29 @@
 (공통 규칙 붙이기. 단, ③은 '크림색 몸' 대신 '흰 몸, 새싹 두 잎')
 ```
 
-## 6. 옆모습 걷기 (4장) — 메타 뮤즈용 (2026-12-17)
+## 6-1. 3/4 모습 걷기 (4장) — 메타 뮤즈용, **우선** (2026-12-17)
+허진희 의견: 뒤뚱뒤뚱은 완전 옆모습보다 앞에 가까운 모습에서 더 잘 보인다 → 맞음.
+- 근거: 오리의 뒤뚱걸음은 몸이 **좌우로** 기우뚱하는 움직임이라, 옆에서 보면 거의 안 보이고 앞에서 보면 잘 보인다. 또 얼굴(두 눈·두 볼)이 보여야 귀엽고 감정이 읽힌다(아기 얼굴 특징).
+- 완전 앞모습은 '아이 쪽으로 걸어오는' 것처럼 보여 '오리를 따라간다'는 이야기와 방향이 어긋난다. 그래서 **오른쪽으로 비스듬한 3/4 모습**: 얼굴과 좌우 기우뚱이 보이면서 오른쪽으로 나아가는 방향도 읽힌다.
+- 첨부: 기준 앞모습 + 돌려보기 v3의 3/4 모습.
+
+```
+첨부한 꼬마 오리가 오른쪽으로 비스듬히 선 3/4 모습(첨부 돌려보기의 2번째 칸)으로, 오른쪽 앞으로 걷는 동작 4장을 가로 한 줄로 그려 줘.
+오리답게 뒤뚱뒤뚱: 몸 전체가 좌우로 기우뚱하며 짧은 다리로 아장아장.
+① 오른발을 내딛음, 몸이 왼쪽으로 살짝 기울어짐
+② 두 발이 모임, 몸이 곧게 서고 1픽셀 내려가며 살짝 납작
+③ 왼발을 내딛음, 몸이 오른쪽으로 살짝 기울어짐
+④ 두 발이 모임, 몸이 곧게 서고 1픽셀 올라감
+- 기울기는 아주 조금(몇 도). 몸통 모양과 크기는 네 장 모두 같아.
+- 두 눈과 두 볼이 보이게, 즐겁게 웃는 얼굴.
+- 날개는 몸 옆에 붙인 채 걸음에 맞춰 살짝 들썩. 새싹은 몸이 기우는 반대쪽으로 살짝 흔들림.
+- 네 칸의 바닥선과 칸 크기를 똑같이. 이어 붙이면 제자리에서 걷는 움직임이 되도록.
+- 첨부와 같은 캐릭터: 둥근 2등신, 크림색 몸, 주황 부리·발, 분홍 볼, 진갈색 외곽선, 머리 위 초록 새싹 한 잎.
+- 픽셀 아트, 픽셀 크기 일정, 안티에일리어싱·그라데이션·흐림 없음, 색은 적게. 배경 투명(안 되면 흰색), 글자 없음.
+```
+English: Same attached baby duck, 3/4 view turned toward the right (like frame 2 of the turnaround). 4-frame walk cycle in one row, a cute waddle where the whole body rocks side to side: 1) right foot steps, body tilts slightly left 2) feet together, upright, 1 px lower, slightly squashed 3) left foot steps, body tilts slightly right 4) feet together, upright, 1 px higher. Tilt only a few degrees; body shape and size identical in all frames. Both eyes and both cheeks visible, happy smile. Wings bob slightly; sprout sways opposite to the tilt. Same frame size and ground line so it loops in place. Round 2-head-tall body, cream body, orange beak and feet, pink cheeks, dark brown outline, one green sprout leaf. Pixel art, uniform pixel size, no anti-aliasing, no gradients, no blur, limited palette, transparent or white background, no text.
+
+## 6. 옆모습 걷기 (4장) — 메타 뮤즈용, 예비 (2026-12-17)
 쓰임: 1부 지구 숲속에서 정답마다 오리가 오른쪽으로 한 걸음 걷는다. 4장을 1-2-3-4로 돌리면 뒤뚱뒤뚱 걷는 모습이 된다.
 
 **첨부**: 기준 앞모습 + 돌려보기 v3(뮤즈) 옆모습. 뮤즈는 앞서 돌려보기를 뽑은 도구라 같은 채팅에서 이어 요청하면 모양이 덜 바뀐다.
