@@ -36,9 +36,9 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 
 /* 도입 이야기 */
 #intro { padding: 0; }
-#intro canvas { width: 100%; height: 100%; }
+#intro canvas { width: 100%; height: 100%; object-fit: cover; background: #3a3a3a; }
 #intro .skip { position: absolute; right: 12px; top: max(12px, env(safe-area-inset-top)); font-size: 14px; padding: 6px 12px; background: rgba(255,255,255,.85); }
-#intro .tap { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; color: #fff; font-size: 15px; animation: blink 1.2s infinite; text-shadow: 0 1px 0 #000; }
+#intro .tap { position: absolute; left: 50%; transform: translateX(-50%); top: 30%; color: #fff; font-size: 16px; background: rgba(0,0,0,.6); padding: 8px 18px; border-radius: 999px; white-space: nowrap; animation: blink 1.4s infinite; }
 @keyframes blink { 50% { opacity: .25; } }
 
 /* 메인 */
@@ -816,23 +816,27 @@ let introScene = 0, introT0 = 0;
 SCREENS.intro = () => {
   introScene = 0; introT0 = performance.now() / 1000;
   $("introSkip").style.display = S.introSeen ? "block" : "none";
-  const c = ctxOf("introCv"), W = 180, Hh = 320;
+  const c = ctxOf("introCv"), W = 180, Hh = 320, GY = 296; // 숲은 2배로 크게 그리고, 땅은 화면 아래 GY
+  // 위쪽을 덮는 나뭇잎 지붕: 빈 하늘이 너무 넓지 않게
+  const canopy = () => { c.fillStyle = "#6f6f6f"; for (let x = -6; x < 96; x += 13) hspan(c, x, 6 + (x * 7 % 5), 11, 10); c.fillStyle = "#8a8a8a"; for (let x = 0; x < 96; x += 17) hspan(c, x, 16 + (x % 4), 8, 6); };
+  const forest = (cam) => { c.save(); c.scale(2, 2); paintForest(c, 90, 160, cam); canopy(); c.restore(); };
+  const duckAt = (x, lt) => { const a = poseAnim("walk", lt); c.drawImage(sprite(1, "walk", a), Math.round(x), GY - 44 + (a.step ? -1 : 0)); };
   anims.push((t) => {
     const lt = t - introT0;
     c.fillStyle = "#3a3a3a"; c.fillRect(0, 0, W, Hh);
-    if (introScene === 0) { // 숲속에서 길을 잃음: 나무 사이, 멀리서 무언가 반짝
-      paintForest(c, W, Hh, lt * 6);
-      if (Math.floor(lt * 3) % 2) { c.fillStyle = "#ffd84a"; c.fillRect(120, 250, 3, 3); }
+    if (introScene === 0) { // 숲속에서 길을 잃음: 나무 사이를 걸어감, 멀리서 무언가 반짝
+      forest(lt * 3);
+      if (Math.floor(lt * 3) % 2) { c.fillStyle = "#ffd84a"; c.fillRect(128, 270, 4, 4); c.fillRect(126, 272, 8, 1); c.fillRect(129, 267, 1, 10); }
     } else if (introScene === 1) { // 새끼 오리 발견 → 오리가 걸어감, 화면이 따라감
-      paintForest(c, W, Hh, 40 + lt * 14);
-      const a = poseAnim("walk", lt), x = Math.min(70, 20 + lt * 14);
-      c.drawImage(sprite(1, "walk", a), Math.round(x), 250 - 44 + (a.step ? -1 : 0));
-    } else { // 돌 테두리 + 나무 문, 틈으로 빛 → 오리가 들어감
-      paintForest(c, W, Hh, 200);
-      c.fillStyle = "#777"; c.fillRect(60, 160, 60, 100); c.fillStyle = "#6b4a2b"; c.fillRect(68, 170, 44, 90);
-      const open = Math.min(1, lt / 1.2); c.fillStyle = "#fff3b0"; c.fillRect(68, 170, Math.round(12 * open), 90);
-      const x = Math.max(66, 20 + lt * 22), vis = x < 90;
-      if (vis) c.drawImage(sprite(1, "walk", poseAnim("walk", lt)), Math.round(x - 24), 216);
+      forest(20 + lt * 7);
+      duckAt(Math.min(66, 10 + lt * 18), lt);
+    } else { // 돌 테두리 + 나무 문, 틈으로 빛 → 오리가 문 안으로 들어감
+      forest(100);
+      c.fillStyle = "#7a7a7a"; c.fillRect(52, 196, 76, GY - 196); c.fillStyle = "#5f5f5f"; for (let y = 200; y < GY; y += 12) c.fillRect(52, y, 76, 1);
+      c.fillStyle = "#6b4a2b"; c.fillRect(62, 208, 56, GY - 208);
+      const open = Math.min(1, lt / 1.2); c.fillStyle = "#fff3b0"; c.fillRect(62, 208, Math.round(26 * open), GY - 208);
+      const x = 6 + Math.max(0, lt - 0.8) * 24;
+      if (x < 70) duckAt(x, lt);
     }
   });
 };
